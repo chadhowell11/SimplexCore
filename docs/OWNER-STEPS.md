@@ -46,6 +46,13 @@ Nothing new to set: both use the keys from step 3.
 - [ ] *Optional, per business:* tick **Approve this business's monthly rescans automatically** if you trust them to go
       to the platform without reading them first. A rescan with too little to score is never approved this way.
 
+## 4b. The console on your iPhone (PR 8)
+Nothing to set.
+- [ ] *Test:* open the console in Safari on your iPhone, **Share > Add to Home Screen**. Expect the teal "S" icon and
+      the name SimplexCore. Open it from the home screen: it opens on its own, without Safari's bars, so sign in once
+      there (a home-screen app keeps its own sign-in, separate from Safari). Tap a field: the page must not zoom. Open
+      the menu: it sits under the top bar, and Sign out is reachable above the home bar.
+
 ## 5. Later, your call per platform
 - [ ] *Optional* **Tenants, domains and sign-in counts.** An additive change to that platform's production database
       (a schema of views and a read-only login; no table, row or code changes; two statements remove it). Not OwnHealth.

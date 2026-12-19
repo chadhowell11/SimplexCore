@@ -58,8 +58,7 @@ doc sets out.
 
 ## Standards — UI/UX (written, D13)
 `docs/UI-UX-STANDARD.md`: navigation, icons, no emoji, layout, wrapping, phones and the home-screen app, refresh,
-feedback, theme and testing, each rule with its source. **Next:** bring SimplexCore's own console up to it (`dvh`,
-16 px fields, touch icon and manifest), then close each platform's gaps in §13 one at a time with the owner's go-ahead,
+feedback, theme and testing, each rule with its source. SimplexCore's own console meets it (D16). **Next:** close each platform's gaps in §13 one at a time with the owner's go-ahead,
 and ship the shared front-end pieces it names as part of the Core Kit's admin UI.
 
 ## Phase 3 — Core Kit and the platform template
