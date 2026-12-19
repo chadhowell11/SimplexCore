@@ -24,6 +24,16 @@ Every platform has live production users. Until the owner says otherwise for a n
 5. Every console page has an entry in `console/js/nav.js` and calls `initPage('<key>')`.
 6. Migrations are numbered, idempotent and append-only; `migrations/.checksums` fails the build on an edited one.
 
+## The Presence Score (D11, D12)
+- Google is called only from `lib/presence.js`; the Anthropic SDK is imported only in `lib/ai.js`, and every call is
+  reserved against its monthly budget first (static guards). A business's website is fetched only through
+  `lib/site-fetch.js`.
+- An industry's differences live in `lib/logic/presence/profiles.js` as data. Changing a profile's checks or weights
+  bumps its `version`; changing the engine's rules bumps `RUBRIC_VERSION`. The restaurant profile must keep exact parity
+  with Restful (`npm test`; `node scripts/presence-parity.mjs ../rest-platform` after Restful's rubric changes).
+- A scan is a draft until an operator approves it. The feed serves only approved scans, only to a linked tenant, only
+  with that platform's key; never a health-only platform. Google's details are dropped after 30 days.
+
 ## Failure is not absence
 - A collector that could not read is `failed`, not "no tenants"; the last good copy stays, marked stale.
 - Not configured is its own state, never failed. Unknown health is never "up" or "down".

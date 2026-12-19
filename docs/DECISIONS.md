@@ -41,3 +41,20 @@ own state, never "failed", and the console has a test button.
 `sslmode=no-verify` (encrypted, unverified). With Supabase's CA certificate in `SXC_DATABASE_CA`, every connection
 checks it and an address's `sslmode` can no longer turn that off. Left unset, behaviour is unchanged, so the switch
 is the owner's.
+
+**D11 (2026-12-19) — The Presence Score is built in SimplexCore for every industry (Phase 2a).** Owner: "Go" on
+building the shared engine from Restful's. It is Restful's rubric with the restaurant-specific parts moved into
+industry profiles (data, versioned): restaurant, martial arts school, and a general profile for anything else. The
+industry is detected from Google's type, the name and the page, and an operator can override it. Scans are drafts
+until an operator approves them; platforms read approved scans through a read-only feed with a key per platform, so
+SimplexCore still never writes to a platform. A health-only platform (OwnHealth) can't be linked. Google, PageSpeed
+and the model are each called from one file, and the design grade is reserved against its own monthly budget. Restful
+is unchanged and keeps its own copy until the owner says to switch it.
+
+**D12 (2026-12-19) — Parity with Restful is proven case by case, not "within a point".** The coordinator's bar was
+"within about a point". The restaurant profile was instead held to exact agreement: a seeded corpus of 1,500 pages and
+fact sets scored by Restful's own engine (read from a checkout, never changed) and by SimplexCore agrees on every
+score, check state, point, word and fix order, and 300 search-word cases agree on the words and the five searches. The
+only allowed difference is the wording of the three checks only a platform can answer ("on Restful" reads "on a
+SimplexIT platform"). Restful's answers are kept in `test/fixtures/presence-parity.json`, so `npm test` holds parity
+without Restful; a change to Restful's rubric is caught by re-running `scripts/presence-parity.mjs`.

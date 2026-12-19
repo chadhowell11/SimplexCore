@@ -1,3 +1,4 @@
 # sha256  file (append-only; see scripts/migrate.js)
 bd944d1a0bdde68108900e2d3ad55128fa68e76ee469185dcb5aa3f50b3159f4  0001_core.sql
 acc1c1cdf57307c4db27f7695a36bb9d46f9e392f8278044f69b6db050e90543  0002_alerts.sql
+1f5fe19162a693ec61d8285af035212641dc6acac3e35ea1e664540d9dd4d201  0003_presence.sql

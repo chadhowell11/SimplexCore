@@ -9,6 +9,8 @@ import { errorHandler } from './lib/errors.js';
 import { sameOriginWrites } from './lib/auth/session.js';
 import { authRoutes } from './routes/auth.js';
 import { apiRoutes } from './routes/api.js';
+import { presenceRoutes } from './routes/presence.js';
+import { feedRoutes } from './routes/feed.js';
 import { isProduction } from './lib/env.js';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -51,7 +53,8 @@ export function healthz({ pool = corePool } = {}) {
   };
 }
 
-export function createApp() {
+/** @param {{ presence?: Parameters<typeof presenceRoutes>[0] }} [deps] tests and probes only */
+export function createApp(deps = {}) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1); // Render's edge
@@ -60,7 +63,9 @@ export function createApp() {
   app.get('/robots.txt', (_req, res) => res.type('text/plain').send('User-agent: *\nDisallow: /\n'));
   app.use('/api', express.json({ limit: '32kb' }), sameOriginWrites);
   app.use('/api/auth', authRoutes());
+  app.use('/api/presence', presenceRoutes(deps.presence));
   app.use('/api', apiRoutes());
+  app.use('/feed', feedRoutes());
   app.use(express.static(join(ROOT, 'console'), { extensions: ['html'], index: 'index.html', setHeaders: (res) => res.set('Cache-Control', 'no-cache') }));
   app.use((_req, res) => res.status(404).sendFile(join(ROOT, 'console', '404.html')));
   app.use(errorHandler);
