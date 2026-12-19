@@ -75,7 +75,7 @@ const scored = scores.filter((s) => s !== null);
 console.log(`${cases.length} pages and fact sets: ${cases.length - diffs} identical, ${diffs} different (score, points checked, every check's state, points and words, and the order of fixes).`);
 console.log(`  ${scored.length} scored (${Math.min(...scored)} to ${Math.max(...scored)}), ${cases.length - scored.length} too thin to score.`);
 console.log(`${searches.length} search-word cases: ${searches.length - searchDiffs} identical, ${searchDiffs} different.`);
-// The Social score (D13): Restful's lib/logic/socialScore.js against the restaurant profile's words.
+// The Social score (D14): Restful's lib/logic/socialScore.js against the restaurant profile's words.
 const RS = await import(pathToFileURL(join(restRoot, 'lib', 'logic', 'socialScore.js')).href);
 /** @param {any} res @param {(k: string) => string} keyOf */
 const socialSummary = (res, keyOf) => ({ score: res.score, checked: res.checkedPoints, why: res.why,

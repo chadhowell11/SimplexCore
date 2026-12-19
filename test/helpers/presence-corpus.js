@@ -132,7 +132,7 @@ export function toCoreFacts(f, signals) {
 /** Check keys that were renamed when the engine left restaurants behind. */
 export const KEY_MAP = Object.freeze({ menu: 'offer', direct_order: 'key_action' });
 
-/* ---------------- the Social score's corpus (D13) ---------------- */
+/* ---------------- the Social score's corpus (D14) ---------------- */
 
 const CATS = ['food_photo', 'special_offer', 'event', 'hours_news', 'question_poll', 'behind_scenes', 'guests', 'local_community', 'contest', 'video', 'timely_fun'];
 const WORDS = ['Fresh pizza tonight!', 'Who is coming to trivia on Thursday? Tell us below', 'Meet Ana, our new pastry chef', 'Closed Monday for the holiday',

@@ -1,4 +1,4 @@
-// The social deep-dive (D13) and the monthly rescans' trend (D14): parity with Restful's Social score on 600 seeded
+// The social deep-dive (D14) and the monthly rescans' trend (D15): parity with Restful's Social score on 600 seeded
 // cases, the industry words, the export reader, the AI answer's checks, and when a rescan is due.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -120,7 +120,7 @@ test('a recheck is compared with the kickoff only when both were scored the same
   assert.equal(socialView(k, k).compare, null);
 });
 
-/* ---------------- monthly rescans (D14) ---------------- */
+/* ---------------- monthly rescans (D15) ---------------- */
 
 const at = (s) => new Date(s);
 test('rescan due: once a calendar month (UTC); the baseline counts; a failed month stays due', () => {

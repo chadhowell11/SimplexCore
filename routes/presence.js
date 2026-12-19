@@ -74,7 +74,7 @@ export function presenceRoutes(deps = {}) {
     }));
   }
 
-  // The social deep-dive (D13): an operator uploads a company's Meta Business Suite export. Its body limit is set in
+  // The social deep-dive (D14): an operator uploads a company's Meta Business Suite export. Its body limit is set in
   // app.js (256 kB) before the API's 32 kB parser.
   r.post('/companies/:id/social', wrap(async (req, res) => {
     if (!status().enabled) throw new HttpError(409, 'PRESENCE_OFF', 'Presence scans are switched off on this server (SXC_PRESENCE).');
@@ -88,7 +88,7 @@ export function presenceRoutes(deps = {}) {
     }));
   }
 
-  // Monthly rescans (D14): approve this company's without reading them first, or not.
+  // Monthly rescans (D15): approve this company's without reading them first, or not.
   r.put('/companies/:id/auto-approve', wrap(async (req, res) => {
     res.json(await setAutoApprove(String(req.params.id), (req.body || {}).on, who(req)));
   }));

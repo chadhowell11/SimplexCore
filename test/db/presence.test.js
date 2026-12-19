@@ -248,7 +248,7 @@ test('baseline and comparison; Google\'s details are dropped after 30 days, the 
   assert.equal(await store.pruneGoogleDetails(), 0, 'once only');
 });
 
-/* ---------------- the social deep-dive (D13) ---------------- */
+/* ---------------- the social deep-dive (D14) ---------------- */
 
 const day = (n) => new Date(Date.now() - n * 86_400_000);
 const mdy = (d) => `${String(d.getUTCMonth() + 1).padStart(2, '0')}/${String(d.getUTCDate()).padStart(2, '0')}/${d.getUTCFullYear()} 10:00`;
@@ -337,7 +337,7 @@ test('social: the AI\'s budget, switched off and not configured are their own st
   assert.ok(st.body.socialSpentCents >= 1);
 });
 
-/* ---------------- monthly rescans (D14) ---------------- */
+/* ---------------- monthly rescans (D15) ---------------- */
 
 const rescans = await import('../../lib/presence-rescans.js');
 const monitor = await import('../../lib/monitor.js');

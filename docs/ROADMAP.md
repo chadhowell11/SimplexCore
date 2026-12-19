@@ -16,8 +16,8 @@ one platform at a time, behind that platform's own switch, only with the owner's
 
 ### 2a. Presence Score as a service (owner request, 2026-12-19, D7; engine built, D11, D12)
 **Built (D11):** the engine, three industry profiles, detection, the console page, the approval gate and the feed, with
-exact parity with Restful's restaurant scores (D12); the social deep-dive per industry (D13) and monthly rescans with
-an optional auto-approve (D14). **Next:** the printed one-pager and Restful's social strategy page; then, with the owner's go-ahead, switch Restful to read the
+exact parity with Restful's restaurant scores (D12); the social deep-dive per industry (D14) and monthly rescans with
+an optional auto-approve (D15). **Next:** the printed one-pager and Restful's social strategy page; then, with the owner's go-ahead, switch Restful to read the
 feed and retire its copy, and add profiles as TatamiWay and MorphSight need them.
 
 **Today:** Restful has it (`lib/presence.js`, `lib/logic/presenceScore.js`, `presenceSite.js`, `presenceStrategy.js`,

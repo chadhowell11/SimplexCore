@@ -1,6 +1,6 @@
 // The Presence Score (D11): scan any business, read its report, approve it for the platforms, and link it to a tenant.
-// A list of scans, one scan's report at ?scan=<id> (with its trend over the monthly rescans, D14), and one social
-// deep-dive at ?social=<id> (D13).
+// A list of scans, one scan's report at ?scan=<id> (with its trend over the monthly rescans, D15), and one social
+// deep-dive at ?social=<id> (D14).
 import { initPage, showLoadError } from '../shell.js';
 import { h } from '../dom.js';
 import { apiFetch } from '../api.js';
@@ -215,7 +215,7 @@ async function showScan(id) {
   body.querySelectorAll('.meter .fill').forEach((el) => { el.style.width = `${el.dataset.pct}%`; });
 }
 
-/* ---------------- over time: the monthly rescans (D14) ---------------- */
+/* ---------------- over time: the monthly rescans (D15) ---------------- */
 
 const SOURCE_LABEL = { console: 'Scan', monthly: 'Monthly rescan' };
 
@@ -250,7 +250,7 @@ function trendPanel(d) {
     errBox);
 }
 
-/* ---------------- the social deep-dive (D13) ---------------- */
+/* ---------------- the social deep-dive (D14) ---------------- */
 
 const SOCIAL_STATE = { read: 'Read by the AI', off: 'AI switched off', not_configured: 'AI not connected', budget: 'AI budget used up', refused: 'AI declined', bad: 'Unreadable AI answer', unreachable: 'AI didn\'t answer', none: 'No posts to read' };
 

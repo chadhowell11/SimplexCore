@@ -61,7 +61,7 @@ Node 22, Express 5, ESM, `pg`. No build step; the console is vanilla ES modules.
   industry was decided, score, facts and result as JSON, `is_baseline`, who approved or withdrew and why,
   `google_pruned_at`), `company_links` (platform + tenant id to a company; never a health-only platform), `ai_usage`
   (each model call's reservation and real cost, per purpose and month).
-- Migration 0004 (D13, D14): `presence_social` (one reading of a company's last 90 days of Facebook posts: `kickoff` or
+- Migration 0004 (D14, D15): `presence_social` (one reading of a company's last 90 days of Facebook posts: `kickoff` or
   `recheck`, the same draft/approved/withdrawn gate as a scan, rubric and profile versions, followers, score, parts,
   checks, the mix, the three best posts, a slim list of posts without their words, the export's columns and the AI's
   state; the export itself is never kept) and `companies.auto_approve_monthly` (the operator's choice, per company).
@@ -129,7 +129,7 @@ Presence Score (its D330, D335, D343) and made to work for any industry.
   approved baseline with the comparison; never facts, drafts or withdrawn scans. SimplexCore never calls a platform.
 - **Google's terms.** After 30 days a scan keeps only Google's ids; its Google checks keep their result with the words
   replaced (`pruneGoogleDetails`, hourly with the monitor's pruning).
-- **Social posts** (D13, `lib/presence-social.js`, `lib/logic/presence/social.js`). An operator uploads a company's
+- **Social posts** (D14, `lib/presence-social.js`, `lib/logic/presence/social.js`). An operator uploads a company's
   Meta Business Suite export (CSV, last 90 days, at most 120,000 characters; the upload route alone takes a 256 kB
   body) with the Page's follower count. The model sorts every post into one of the profile's categories ("shows the
   business" or "invites people in") and rates the newest 20 on four quality items (`readPosts`, purpose
@@ -138,14 +138,14 @@ Presence Score (its D330, D335, D343) and made to work for any industry.
   readable AI answer leaves its checks out, never a miss; under 40 checkable points there is no score. Kept beside the
   Presence Score, never in it. The company's first reading is its kickoff and later ones are compared with it (like
   with like only). Draft until approved; the feed carries the latest approved one.
-- **Monthly rescans** (D14, `lib/presence-rescans.js`, `lib/logic/presence/trend.js`). A company with a baseline is
+- **Monthly rescans** (D15, `lib/presence-rescans.js`, `lib/logic/presence/trend.js`). A company with a baseline is
   rescanned once a calendar month (UTC), the way its baseline was (its listing, its website, the baseline's industry),
   by the monitor at 09:00 UTC under its own lock. A failed rescan stays due for the next day. Each rescan is a draft,
   unless the operator ticked auto-approve for that company and it has a score. The report's **Over time** panel draws
   every scan scored the same way from the baseline on; the feed's `trend` is approved scans only.
 - **Parity with Restful** (D12). `scripts/presence-parity.mjs <rest-platform>` scores a seeded corpus of 1,500 pages
   and fact sets with Restful's own engine and with the restaurant profile; every score, check, point, word and fix order
-  matches, and 300 search-word cases match; 600 Social cases match Restful's `socialScore.js` (D13). `test/fixtures/presence-parity.json` keeps Restful's answers so `npm test`
+  matches, and 300 search-word cases match; 600 Social cases match Restful's `socialScore.js` (D14). `test/fixtures/presence-parity.json` keeps Restful's answers so `npm test`
   checks parity without Restful.
 
 ## 6. Environment

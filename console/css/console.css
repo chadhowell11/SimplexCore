@@ -141,7 +141,7 @@ textarea { resize: vertical; }
 .meter { height: 8px; border-radius: 999px; background: var(--panel-2); overflow: hidden; }
 .meter .fill { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--muted); }
 .meter .fill.good { background: var(--good); } .meter .fill.warn { background: var(--warn); } .meter .fill.bad { background: var(--bad); }
-/* Over time (D14) and the social deep-dive (D13) */
+/* Over time (D15) and the social deep-dive (D14) */
 .trend { margin: 0 0 12px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
 .trend li { display: grid; grid-template-columns: 120px minmax(80px, 1fr) 36px auto auto; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 8px; }
 .trend li.here { background: var(--panel-2); }

@@ -1,4 +1,4 @@
--- The social deep-dive and monthly rescans (D13, D14).
+-- The social deep-dive and monthly rescans (D14, D15).
 --
 -- core.presence_social: one reading of a company's last 90 days of Facebook posts, from a Meta Business Suite export
 -- (the file is never kept, only a slim list of posts without their words), scored under the company's industry profile

@@ -59,7 +59,7 @@ only allowed difference is the wording of the three checks only a platform can a
 SimplexIT platform"). Restful's answers are kept in `test/fixtures/presence-parity.json`, so `npm test` holds parity
 without Restful; a change to Restful's rubric is caught by re-running `scripts/presence-parity.mjs`.
 
-**D13 (2026-12-19) — The social deep-dive is ported, per industry.** Owner: "Yes proceed" on porting Restful's social
+**D14 (2026-12-19) — The social deep-dive is ported, per industry.** Owner: "Yes proceed" on porting Restful's social
 post variety reading (its D338, D341). Restful's Social score is kept as it is (the four parts, the eight checks and
 their thresholds); what a post is about, the quality questions and the words come from the industry profile, so a
 dojo's posts are sorted into class photos, trial invitations and so on. The restaurant profile matches Restful on 600
@@ -68,7 +68,7 @@ kept, the AI reserved against its own monthly budget (the same size as the desig
 use up the other), and "not configured", "switched off" and "budget used up" are their own states. Today is the UTC
 date, since SimplexCore doesn't know a company's time zone. Restful's printed strategy page is not ported yet.
 
-**D14 (2026-12-19) — Monthly rescans, with auto-approve as an operator's choice per company.** Owner: same message.
+**D15 (2026-12-19) — Monthly rescans, with auto-approve as an operator's choice per company.** Owner: same message.
 After Restful's D347: a company with a baseline is rescanned once a calendar month, the way its baseline was, and a
 failure stays due. Unlike Restful, a rescan reaches a platform only through the approval gate (D11), so each is a draft
 unless the operator ticks "approve automatically" for that company; even then a rescan with no score is never
