@@ -19,6 +19,14 @@ services:
         sync: false
       - key: SXC_PUBLIC_ORIGIN
         sync: false
+      - key: SXC_RESEND_KEY
+        sync: false
+      - key: SXC_ALERT_FROM
+        sync: false
+      - key: SXC_ALERT_TO
+        sync: false
+      - key: SXC_DATABASE_CA
+        sync: false
       - key: SXC_READER_RESTFUL
         sync: false
       - key: SXC_READER_TATAMIWAY

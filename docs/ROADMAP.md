@@ -7,9 +7,8 @@ toward the platforms until the owner approves a change to a named platform (D1).
 Health and uptime for all four platforms; tenants, domains and sign-in counts for the three that allow it; one console
 with authenticator sign-in. See `ARCHITECTURE.md`.
 
-## Phase 1b — tell me when something breaks
-Email (and later SMS) to the owner when a platform goes down, recovers, or a collector has failed for an hour.
-Uses the attention rules already in `lib/logic/attention.js`.
+## Phase 1b — tell me when something breaks (built, D9)
+Email to the owner when a platform goes down or recovers, or a data read has failed for an hour or recovers. SMS later.
 
 ## Phase 2 — shared services the platforms call
 Services that live in SimplexCore once and that each platform calls instead of keeping its own copy. Each is adopted by

@@ -1,6 +1,6 @@
 # SimplexCore — architecture
 
-Last updated: 2026-12-19 (Phase 1, watch-only control plane).
+Last updated: 2026-12-19 (Phase 1, watch-only control plane; Phase 1b, alerts).
 
 ## 1. What it is
 One service and one console where the owner watches every SimplexIT platform: is it up, which tenants and domains it
@@ -28,7 +28,8 @@ Node 22, Express 5, ESM, `pg`. No build step; the console is vanilla ES modules.
 | `lib/env.js` | The only reader of `SXC_*` |
 | `lib/db.js` | The only `pg` client factory: `corePool()`, `readerPool(key)`, `readOnly(pool, fn)` |
 | `lib/monitor.js` | Health probes, collectors, pruning, the advisory-lock ticks |
-| `lib/logic/` | Pure rules: `health.js` (states), `attention.js` (what needs the owner), `directory.js` (normalising reads) |
+| `lib/alerts.js` | The alert outbox: `enqueue` inside the change's transaction, `sendPending` through Resend |
+| `lib/logic/` | Pure rules: `health.js` (states), `attention.js` (what needs the owner), `alerts.js` (when to email, and the words), `directory.js` (normalising reads) |
 | `lib/auth/` | `password.js` (scrypt), `totp.js` (RFC 6238, sealed secrets), `session.js` (cookies, guards) |
 | `lib/audit.js`, `lib/errors.js` | Audit log writer; `HttpError` and the JSON error handler |
 | `routes/auth.js`, `routes/api.js` | Sign-in; the operator API |
@@ -45,6 +46,9 @@ Node 22, Express 5, ESM, `pg`. No build step; the console is vanilla ES modules.
 - `tenants`, `domains` — the last good copy of each platform's directory; `gone_at` marks one that disappeared.
 - `activity_daily` — per product per day: accounts, new in 30 days, signed in within 1, 7 and 30 days.
 - `audit_log` — every operator action with `{from, to}`.
+- `alerts` (migration 0002) — the email outbox: kind (`down`, `recovered`, `read_failing`, `read_recovered`, `test`),
+  state (`pending`, `sent`, `failed` after 5 tries, `not_configured`), attempts, last error. `collector_runs` gained
+  `failing_since` and `alerted_at`.
 - `heartbeat` — written by `/healthz` so the health check proves writes work.
 
 ## 4. API (all JSON; everything under `/api` except `/api/auth/*` needs a full session)
@@ -58,6 +62,8 @@ Node 22, Express 5, ESM, `pg`. No build step; the console is vanilla ES modules.
 | `GET /api/products/:key/checks` | Recent health checks |
 | `PATCH /api/products/:key` | Health URL, base URL, watched on/off (audited) |
 | `GET /api/tenants`, `/api/domains`, `/api/activity`, `/api/audit` | Directory, domains, sign-in counts, change log |
+| `GET /api/alerts` | Whether alerts are set up, who they go to (never the key), the last 50 |
+| `POST /api/alerts/test` | Sends a test alert now; 409 when not set up, 502 with Resend's reason when refused (audited) |
 | `GET /healthz` | 200 only when the database reads and writes |
 
 ## 5. How a platform is read
@@ -69,6 +75,13 @@ Node 22, Express 5, ESM, `pg`. No build step; the console is vanilla ES modules.
   string redacted.
 - Each tick takes a Postgres advisory lock, so two instances never double-poll.
 
+## 5b. Alerts
+A platform reaching **down** (3 failed checks in a row) or recovering from it, and a data read failing for an hour or
+working again after that, each write one row to `core.alerts` in the same transaction as the change. After each tick
+`sendPending` posts it to Resend with `simplexcore-alert-<id>` as the idempotency key, so a retry never sends twice.
+Degraded alone (one or two failed checks) emails nobody. Without the three alert variables, rows are kept as
+`not_configured` and nothing is called.
+
 ## 6. Environment
 | Variable | What |
 |---|---|
@@ -77,6 +90,8 @@ Node 22, Express 5, ESM, `pg`. No build step; the console is vanilla ES modules.
 | `SXC_PUBLIC_ORIGIN` | The console's https address; writes from any other origin are refused |
 | `SXC_MONITOR` | `off` stops all polling (kill switch) |
 | `SXC_READER_RESTFUL`, `SXC_READER_TATAMIWAY`, `SXC_READER_MORPHSIGHT` | Read-only database addresses (optional) |
+| `SXC_RESEND_KEY`, `SXC_ALERT_FROM`, `SXC_ALERT_TO` | Alert email through Resend; `SXC_ALERT_TO` takes several addresses, comma-separated. All three or alerts are off |
+| `SXC_DATABASE_CA` | Supabase's CA certificate (PEM). When set, every database connection checks the server's certificate and any `sslmode` in an address is ignored |
 | `NODE_ENV=production` | Secure cookies, HSTS |
 
 ## 7. Security
@@ -92,4 +107,4 @@ else), the monitor, sign-in, CSRF, audit and lockout.
 - The four health URLs are the expected ones and are not yet confirmed against production.
 - "Signed in" counts come from Supabase's `last_sign_in_at`, which only moves on a fresh sign-in, so people who stay
   signed in are undercounted.
-- No alerting yet (email or SMS when a platform goes down) — roadmap.
+- Alerts are email only; SMS is not built.

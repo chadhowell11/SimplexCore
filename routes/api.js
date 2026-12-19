@@ -8,6 +8,7 @@ import { audit } from '../lib/audit.js';
 import { requireOperator } from '../lib/auth/session.js';
 import { attentionItems } from '../lib/logic/attention.js';
 import { readerEnvName } from '../lib/env.js';
+import { enqueue, sendPending, alertTargets } from '../lib/alerts.js';
 
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 const q = (sql, params = []) => corePool().query(sql, params).then((r) => r.rows);
@@ -126,6 +127,23 @@ export function apiRoutes() {
                            where a.day > current_date - $1::int order by p.sort, a.day`, [days]);
     const runs = await q(`select product_key, state, last_ok_at, last_error, last_attempt_at from core.collector_runs where collector = 'activity'`);
     res.json({ activity: rows, runs });
+  }));
+
+  r.get('/alerts', wrap(async (_req, res) => {
+    res.json({ ...alertTargets(), alerts: await q(
+      `select a.id, a.kind, a.subject, a.state, a.attempts, a.last_error, a.created_at, a.sent_at, p.name as product_name
+         from core.alerts a left join core.products p on p.key = a.product_key order by a.created_at desc, a.id desc limit 50`) });
+  }));
+
+  r.post('/alerts/test', wrap(async (req, res) => {
+    const t = alertTargets();
+    if (!t.configured) throw new HttpError(409, 'ALERTS_NOT_CONFIGURED', 'Alerts are not set up yet: SXC_RESEND_KEY, SXC_ALERT_FROM and SXC_ALERT_TO are needed on the server.');
+    const id = await enqueue(corePool(), 'test', null, {});
+    await sendPending({ only: id });
+    const row = (await q('select id, state, last_error, sent_at from core.alerts where id = $1', [id]))[0];
+    await audit({ operatorId: /** @type {any} */ (req).operator.id, action: 'alerts.test', target: t.to.join(', '), detail: { state: row.state }, ip: req.ip || null });
+    if (row.state !== 'sent') throw new HttpError(502, 'ALERT_NOT_SENT', `The test alert was not sent: ${row.last_error || 'unknown reason'}. It will be retried with the next check.`);
+    res.json({ alert: row, to: t.to });
   }));
 
   r.get('/audit', wrap(async (_req, res) => {

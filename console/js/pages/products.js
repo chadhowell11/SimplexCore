@@ -46,8 +46,37 @@ function openEditor(p, onSaved) {
   health.focus();
 }
 
+const ALERT_STATE = { sent: ['good', 'Sent'], pending: ['note', 'Retrying'], failed: ['bad', 'Not sent'], not_configured: ['plain', 'Not set up'] };
+
+let testResult = null; // { ok, text } of the last test alert, kept across the redraw that follows it
+
+function alertsPanel(a) {
+  const test = h('button', { class: 'btn', type: 'button', disabled: !a.configured }, 'Send a test alert');
+  const msg = h('p', { class: testResult ? `small ${testResult.ok ? '' : 'err'}` : 'small', role: 'status', hidden: !testResult }, testResult ? testResult.text : '');
+  test.addEventListener('click', () => withBtn(test, 'Sending…', async () => {
+    try {
+      const r = await apiFetch('/api/alerts/test', { method: 'POST' });
+      testResult = { ok: true, text: `Sent to ${r.to.join(', ')}. Check that inbox (and its spam folder).` };
+    } catch (x) { testResult = { ok: false, text: x.message }; }
+    await render().catch((e) => showLoadError(body, e));
+  }));
+  const status = a.configured
+    ? h('p', {}, 'Emails go to ', h('strong', {}, a.to.join(', ')), ` from ${a.from} when a platform goes down or comes back, and when a data read has failed for an hour.`)
+    : h('div', { class: 'notice note' }, h('strong', {}, 'Alerts are not set up. '),
+        'Add SXC_RESEND_KEY, SXC_ALERT_FROM and SXC_ALERT_TO on Render. Until then the console still shows everything; nobody is emailed.');
+  return h('section', { class: 'panel' }, h('h2', {}, 'Alerts'), status, h('div', { class: 'toolbar' }, test), msg,
+    a.alerts.length ? h('div', { class: 'table-wrap' }, h('table', {},
+      h('thead', {}, h('tr', {}, ['When', 'Alert', 'Platform', 'Email'].map((t) => h('th', { scope: 'col' }, t)))),
+      h('tbody', {}, a.alerts.map((x) => {
+        const [cls, label] = ALERT_STATE[x.state] || ['plain', x.state];
+        return h('tr', {}, h('td', {}, ago(x.created_at)), h('td', {}, x.subject), h('td', {}, x.product_name || ''),
+          h('td', {}, h('span', { class: `chip ${cls}` }, label), x.last_error && x.state !== 'sent' ? h('div', { class: 'small muted' }, x.last_error) : null));
+      }))))
+      : h('p', { class: 'muted' }, 'No alerts yet.'));
+}
+
 async function render() {
-  const [{ products }, { entries }] = await Promise.all([apiFetch('/api/overview'), apiFetch('/api/audit')]);
+  const [{ products }, { entries }, alerts] = await Promise.all([apiFetch('/api/overview'), apiFetch('/api/audit'), apiFetch('/api/alerts')]);
   const rows = await Promise.all(products.map(async (p) => {
     const dir = readState(p.runs.find((r) => r.collector === 'directory'));
     return h('tr', {},
@@ -62,6 +91,7 @@ async function render() {
     h('div', { class: 'table-wrap' }, h('table', {},
       h('thead', {}, h('tr', {}, ['Platform', 'Health', 'Last checks', 'Tenants, domains, activity', ''].map((t) => h('th', { scope: 'col' }, t)))),
       h('tbody', {}, rows))),
+    alertsPanel(alerts),
     h('section', { class: 'panel' }, h('h2', {}, 'Change log'),
       entries.length ? h('div', { class: 'table-wrap' }, h('table', {},
         h('thead', {}, h('tr', {}, ['When', 'Who', 'What', 'Detail'].map((t) => h('th', { scope: 'col' }, t)))),
