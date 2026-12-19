@@ -53,6 +53,7 @@ Node 22, Express 5, ESM, `pg`. No build step; the console is vanilla ES modules.
 | `POST /api/auth/login` | Email + password. Answers `next: 'enroll'` (with QR) or `next: 'code'` |
 | `POST /api/auth/code` | The authenticator code; upgrades the session to full |
 | `POST /api/auth/logout`, `GET /api/auth/me` | |
+| `POST /api/auth/password` | Change your own password: current one, new one (12+). Other devices are signed out; audited |
 | `GET /api/overview` | Products with status, 24 h pass rate, counts, collector state, attention items |
 | `GET /api/products/:key/checks` | Recent health checks |
 | `PATCH /api/products/:key` | Health URL, base URL, watched on/off (audited) |

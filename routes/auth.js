@@ -6,15 +6,16 @@
 //   POST /api/auth/code    { code }              → { ok: true } and the signed-in cookie
 //   POST /api/auth/logout
 //   GET  /api/auth/me                             → { operator } | 401
+//   POST /api/auth/password { current, next }     → { ok: true }; other sessions of this operator are signed out
 import { Router } from 'express';
 import qrcode from 'qrcode-generator';
 import { corePool } from '../lib/db.js';
 import { totpKey } from '../lib/env.js';
 import { HttpError } from '../lib/errors.js';
 import { audit } from '../lib/audit.js';
-import { verifyPassword } from '../lib/auth/password.js';
+import { verifyPassword, hashPassword, MIN_PASSWORD } from '../lib/auth/password.js';
 import { newSecret, otpauthUrl, sealSecret, openSecret, matchStep } from '../lib/auth/totp.js';
-import { createSession, endSession, currentSession, setCookie, readCookie } from '../lib/auth/session.js';
+import { createSession, endSession, currentSession, setCookie, readCookie, tokenHash } from '../lib/auth/session.js';
 
 export const FAIL_WINDOW_MIN = 15;
 export const MAX_FAILS_PER_EMAIL = 5;
@@ -111,6 +112,38 @@ export function authRoutes() {
     const s = await currentSession(req);
     if (!s || s.stage !== 'full') throw new HttpError(401, 'NOT_SIGNED_IN', 'Sign in to continue.');
     res.json({ operator: { id: s.operator_id, email: s.email, name: s.name } });
+  }));
+
+  r.post('/password', wrap(async (req, res) => {
+    const s = await currentSession(req);
+    if (!s || s.stage !== 'full') throw new HttpError(401, 'NOT_SIGNED_IN', 'Sign in to continue.');
+    const current = String(req.body?.current || '');
+    const next = String(req.body?.next || '');
+    if (next.length < MIN_PASSWORD) throw new HttpError(400, 'VALIDATION', `The new password needs at least ${MIN_PASSWORD} characters.`);
+    if (next === current) throw new HttpError(400, 'VALIDATION', 'The new password is the same as the current one.');
+    const op = (await corePool().query('select id, email, password_hash from core.operators where id = $1 and disabled_at is null', [s.operator_id])).rows[0];
+    if (!op) throw new HttpError(401, 'NOT_SIGNED_IN', 'Sign in to continue.');
+    const ip = req.ip || null;
+    if (await tooManyFails(op.email, ip)) throw new HttpError(429, 'TOO_MANY_ATTEMPTS', `Too many tries. Wait ${FAIL_WINDOW_MIN} minutes and try again.`);
+    const ok = await verifyPassword(current, op.password_hash);
+    await recordAttempt(op.email, ip, ok);
+    // 403, not 401: the operator is signed in; the current password they typed is what's wrong.
+    if (!ok) throw new HttpError(403, 'BAD_PASSWORD', "Your current password isn't right. Nothing was changed.");
+
+    const hash = await hashPassword(next);
+    const client = await corePool().connect();
+    try {
+      await client.query('begin');
+      await client.query('update core.operators set password_hash = $2 where id = $1', [op.id, hash]);
+      // Every other session of this operator ends; this one stays signed in.
+      await client.query('delete from core.sessions where operator_id = $1 and token_hash <> $2', [op.id, tokenHash(s.token)]);
+      await client.query('commit');
+    } catch {
+      await client.query('rollback').catch(() => {});
+      throw new HttpError(503, 'STORE_UNAVAILABLE', "Couldn't save the new password. Nothing was changed; try again.");
+    } finally { client.release(); }
+    await audit({ operatorId: op.id, action: 'operator.password_changed', target: op.email, ip });
+    res.json({ ok: true });
   }));
 
   return r;

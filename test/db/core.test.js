@@ -157,6 +157,47 @@ test('writes from another origin are refused; product edits are audited with fro
   assert.equal((await call('/api/tenants?product=zzz')).status, 404);
 });
 
+test('change password: needs the current one, 12+ characters, signs out other devices and keeps this one', async () => {
+  const email = 'pw@example.com', old = 'first password 123', next = 'a phrase I remember';
+  await q('insert into core.operators (email, name, password_hash) values ($1, $2, $3)', [email, 'Pw', await hashPassword(old)]);
+  const signIn = async () => {
+    const call = jar();
+    const first = await call('/api/auth/login', { method: 'POST', body: { email, password: old } });
+    let secret = first.body.secret;
+    if (!secret) {
+      const { openSecret } = await import('../../lib/auth/totp.js');
+      secret = openSecret((await q('select totp_secret_enc from core.operators where email = $1', [email]))[0].totp_secret_enc, Buffer.from(process.env.SXC_TOTP_KEY, 'hex'));
+      // the first device used this step's code; this one moves the step on so the code isn't a replay
+      await q('update core.operators set totp_last_step = totp_last_step - 1 where email = $1', [email]);
+    }
+    assert.equal((await call('/api/auth/code', { method: 'POST', body: { code: codeAt(secret, stepOf(new Date())) } })).status, 200);
+    return call;
+  };
+  const here = await signIn();
+  const other = await signIn();
+  assert.equal((await other('/api/overview')).status, 200, 'control: the other device is signed in');
+
+  assert.equal((await jar()('/api/auth/password', { method: 'POST', body: { current: old, next } })).status, 401);
+  assert.equal((await here('/api/auth/password', { method: 'POST', body: { current: old, next: 'too short' } })).status, 400);
+  const wrong = await here('/api/auth/password', { method: 'POST', body: { current: 'not my password', next } });
+  assert.equal(wrong.status, 403);
+  assert.match(wrong.body.message, /Nothing was changed/);
+  assert.equal((await here('/api/auth/password', { method: 'POST', body: { current: old, next } })).status, 200);
+
+  assert.equal((await here('/api/overview')).status, 200, 'this device stays signed in');
+  assert.equal((await other('/api/overview')).status, 401, 'other devices are signed out');
+  assert.equal((await jar()('/api/auth/login', { method: 'POST', body: { email, password: old } })).status, 401);
+  assert.equal((await jar()('/api/auth/login', { method: 'POST', body: { email, password: next } })).status, 200);
+  assert.equal((await q(`select count(*)::int n from core.audit_log where action = 'operator.password_changed' and target = $1`, [email]))[0].n, 1);
+});
+
+test('the console and the server agree on the shortest password', async () => {
+  const { MIN_PASSWORD } = await import('../../lib/auth/password.js');
+  const { readFileSync } = await import('node:fs');
+  const shell = readFileSync(new URL('../../console/js/shell.js', import.meta.url), 'utf8');
+  assert.equal(Number(shell.match(/const MIN_PASSWORD = (\d+)/)[1]), MIN_PASSWORD);
+});
+
 test('five wrong passwords lock the email for fifteen minutes', async () => {
   const call = jar();
   for (let i = 0; i < 5; i++) await call('/api/auth/login', { method: 'POST', body: { email: 'lock@example.com', password: 'nope nope nope' } });
