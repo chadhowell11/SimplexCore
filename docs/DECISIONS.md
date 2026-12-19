@@ -100,3 +100,25 @@ transparency. Standalone means an operator signs in once inside the home-screen 
 Safari, so nothing else changes. `test/static/ui-standard.test.js` holds all of it, each guard mutation-checked; a
 Playwright probe at 1280, 390 x 844 and 390 x 560 checked the drawer, Sign out on screen, Esc and the scrim, 16 px
 fields, the pre-paint theme and the served icon and manifest, with no page errors.
+
+**D17 (2026-12-19) — The Core Kit: nine small packages, derived from the three platforms, adopted by none yet.** Owner
+chose "build the Core Kit packages" (plan Layer 2). `packages/` holds `@simplexit/tenancy`, `features`, `stripe`,
+`email`, `domains`, `ops`, `audit`, `guards` and `admin-ui`, each written from how Restful, TatamiWay and MorphSight do the
+job today (read only; no platform repository was changed) and from PLATFORM-STANDARD v2 where they disagree. Choices:
+(1) plain ES modules checked with JSDoc, no build step and no dependencies, so Restful imports them as they are,
+TatamiWay through Node's `require(esm)` (Node 20.19+ / 22.12+) and MorphSight through `allowJs`; (2) a package never
+reads the environment, never builds a database client and never imports an SDK: the platform's own boundary file passes
+config, `query` and the Stripe class in, so each platform's env and client guards keep holding; (3) SQL ships beside
+the code and is copied into the platform's next numbered migration, never run from here; (4) where the platforms drift,
+the kit follows the standard and says so (`packages/README.md` has the table): reserved slugs are the union, unknown
+stored switches are kept and every problem reported, every Stripe write needs an idempotency key and a pinned API
+version, health is `{ok, ts, checks}` with timeouts and a 5 s cache, domains are proven by TXT plus MorphSight's HMAC
+proof, audit row ids are text. Where a platform has to choose (an unknown host lands or 404s; an unset Stripe kill
+switch means on or off), the package takes it as an option rather than changing a live platform's behaviour. Each
+package has its own tests; the SQL is applied twice to a real Postgres and driven there (two drainers never send one
+row, the audit trigger's diffs and masking, the ledger); `test/static/core-kit.test.js` holds the kit's own rules, each
+with a positive control; the admin shell was driven at 1280 and 390 by `scripts/probe-admin-ui.mjs`. Not decided here:
+how the packages are distributed (GitHub Packages or a git tag) and which platform adopts first; both are the owner's,
+in `docs/OWNER-STEPS.md` §6. Three findings for the owner, unchanged: Restful's domain check passes for any server that
+answers like Restful, MorphSight's Stripe writes mostly carry no idempotency key and its kill switch reads unset as off,
+and TatamiWay's Stripe API version follows its SDK.

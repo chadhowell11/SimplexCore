@@ -1,0 +1,23 @@
+{
+  "name": "@simplexit/tenancy",
+  "version": "0.1.0",
+  "description": "Which tenant a request belongs to: host and slug resolution, reserved slugs, redirects, the registry and its middleware.",
+  "type": "module",
+  "exports": {
+    ".": "./index.js"
+  },
+  "files": [
+    "index.js",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/chadhowell11/SimplexCore.git",
+    "directory": "packages/tenancy"
+  },
+  "license": "UNLICENSED"
+}

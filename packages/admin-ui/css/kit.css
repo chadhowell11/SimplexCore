@@ -1,0 +1,126 @@
+/* @simplexit/admin-ui: tokens, the frame and the shared parts (UI-UX-STANDARD). Dark by default, light optional.
+   Every colour is a token. A tenant's brand overrides --accent and --accent-ink in its own tokens file, loaded after
+   this one; shared pages carry no tenant names or colours. */
+:root, [data-theme="dark"] {
+  --bg: #0f1419; --panel-bg: #161d24; --panel-2: #1c252e; --panel-inset: #1c252e; --panel-line: #2a3642; --ink: #e6edf3; --muted: #93a1af;
+  --accent: #4fb3bf; --accent-ink: #062a2e; --accent-soft: #15343a;
+  --good: #5fd08f; --good-soft: #143222; --warn: #e8b85c; --warn-soft: #3a2e13; --bad: #f2877f; --bad-soft: #3d1f1d;
+  --panel-shadow: 0 1px 2px rgba(0,0,0,.35);
+  color-scheme: dark;
+}
+[data-theme="light"] {
+  --bg: #f4f6f8; --panel-bg: #ffffff; --panel-2: #f7f9fb; --panel-inset: #f2f5f8; --panel-line: #d8dfe6; --ink: #17212b; --muted: #5a6878;
+  --accent: #0b6e77; --accent-ink: #ffffff; --accent-soft: #e0f0f1;
+  --good: #1d6b43; --good-soft: #e1f1e8; --warn: #8a5a00; --warn-soft: #f8ecd2; --bad: #a1322d; --bad-soft: #f7e2e0;
+  --panel-shadow: 0 1px 2px rgba(16,24,32,.08);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif; }
+a { color: var(--accent); }
+/* [hidden] must actually hide, whatever display a class sets (UI-UX-STANDARD §4.5). */
+[hidden] { display: none !important; }
+:root { --topbar-h: 56px; }
+
+.kit-layout { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; min-height: 100dvh; }
+.kit-content { min-width: 0; }
+.kit-side { background: var(--panel-bg); border-right: 1px solid var(--panel-line); padding: 18px 12px; display: flex; flex-direction: column; gap: 4px; }
+.kit-brand, .kit-brand-mini { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 15px; }
+.kit-brand { padding: 4px 10px 16px; }
+.mark { width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-weight: 700; flex: none; }
+.kit-nav a { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; color: var(--muted); text-decoration: none; min-height: 40px; }
+.kit-nav a:hover { background: var(--panel-2); color: var(--ink); }
+.kit-nav a[aria-current="page"] { background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+.nav-group + .nav-group { margin-top: 10px; }
+.nav-group-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); padding: 6px 10px 4px; }
+.icon, .kit-nav svg { width: 18px; height: 18px; flex: none; }
+.kit-side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 6px; padding: 10px; border-top: 1px solid var(--panel-line); color: var(--muted); font-size: 12.5px; }
+.kit-side-foot .who { overflow-wrap: anywhere; }
+.kit-main { padding: 24px 32px 48px; min-width: 0; }
+.kit-page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.kit-page-head h1 { margin: 0; font-size: 22px; font-weight: 650; }
+.kit-page-head p { margin: 4px 0 0; color: var(--muted); }
+.kit-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.kit-stack > * + * { margin-top: 16px; }
+.kit-topbar { display: none; }
+
+/* Panels stand off the page (UI-UX-STANDARD §4.1). */
+.panel { background: var(--panel-bg); border: 1px solid var(--panel-line); border-radius: 12px; box-shadow: var(--panel-shadow); padding: 16px 18px; }
+.panel h2 { margin: 0 0 12px; font-size: 15px; font-weight: 650; }
+.panel .inset { background: var(--panel-inset); border-radius: 10px; padding: 10px 12px; }
+.muted { color: var(--muted); }
+.notice { border-radius: 10px; padding: 10px 14px; border: 1px solid var(--panel-line); background: var(--panel-2); }
+.notice.warn { background: var(--warn-soft); border-color: transparent; }
+.notice.bad { background: var(--bad-soft); border-color: transparent; }
+.notice.good { background: var(--good-soft); border-color: transparent; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; background: var(--panel-2); color: var(--muted); }
+.chip.good { background: var(--good-soft); color: var(--good); }
+.chip.warn { background: var(--warn-soft); color: var(--warn); }
+.chip.bad { background: var(--bad-soft); color: var(--bad); }
+.empty { padding: 28px; text-align: center; color: var(--muted); }
+.err { color: var(--bad); font-weight: 600; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 8px; padding: 8px 14px; min-height: 40px; font: inherit; font-weight: 600; cursor: pointer; border: 1px solid var(--panel-line); background: var(--panel-2); color: var(--ink); text-decoration: none; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.btn.danger { background: var(--bad); color: #fff; border-color: transparent; }
+.btn.ghost { background: transparent; }
+.btn[aria-busy="true"] { opacity: .75; cursor: progress; }
+.btn:disabled { cursor: not-allowed; opacity: .6; }
+input:focus-visible, button:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input[type="text"], input[type="email"], input[type="password"], input[type="search"], input[type="url"], input[type="number"], input[type="tel"], select, textarea {
+  background: var(--panel-2); color: var(--ink); border: 1px solid var(--panel-line); border-radius: 8px; padding: 9px 12px; font: inherit; min-height: 40px; width: 100%;
+}
+label.field { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 13px; }
+label.field .hint { font-weight: 400; color: var(--muted); font-size: 12.5px; }
+
+.kit-tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--panel-line); margin-bottom: 16px; }
+.kit-tabs [role="tab"] { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; min-height: 40px; background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; color: var(--muted); font: inherit; cursor: pointer; }
+.kit-tabs [role="tab"][aria-selected="true"] { color: var(--ink); border-color: var(--accent); font-weight: 600; }
+.kit-tabs.level-2 { border-bottom: 0; }
+.kit-tabs.level-2 [role="tab"] { border: 1px solid var(--panel-line); border-radius: 999px; margin: 0; min-height: 34px; }
+.kit-tabs.level-2 [role="tab"][aria-selected="true"] { background: var(--accent-soft); border-color: transparent; }
+.tab-count { font-size: 11.5px; background: var(--panel-2); border-radius: 999px; padding: 0 7px; }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--panel-line); border-radius: 12px; background: var(--panel-bg); box-shadow: var(--panel-shadow); }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--panel-line); vertical-align: top; }
+th { font-size: 12px; color: var(--muted); font-weight: 600; background: var(--panel-2); white-space: nowrap; }
+tbody tr:last-child td { border-bottom: 0; }
+
+dialog.kit-dialog { border: 1px solid var(--panel-line); border-radius: 14px; background: var(--panel-bg); color: var(--ink); padding: 20px 22px; max-width: 460px; width: calc(100% - 32px); box-shadow: 0 20px 60px rgba(0,0,0,.4); }
+dialog.kit-dialog::backdrop { background: rgba(0,0,0,.45); }
+dialog.kit-dialog h2 { margin: 0 0 8px; font-size: 17px; }
+dialog.kit-dialog .actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+
+@media (max-width: 900px) {
+  .kit-layout { grid-template-columns: minmax(0, 1fr); }
+  /* Phones (UI-UX-STANDARD §2.7, §6): a sticky top bar clear of the status bar; the menu a drawer beneath it. */
+  .kit-topbar { display: flex; align-items: center; gap: 10px; height: calc(var(--topbar-h) + env(safe-area-inset-top, 0px));
+    padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));
+    background: var(--panel-bg); border-bottom: 1px solid var(--panel-line); position: sticky; top: 0; z-index: 31; }
+  .kit-menu-btn { margin-left: auto; min-width: 44px; min-height: 44px; padding: 0; }
+  .kit-menu-btn svg { width: 24px; height: 24px; }
+  .kit-side { position: fixed; top: calc(var(--topbar-h) + env(safe-area-inset-top, 0px)); bottom: 0; left: 0;
+    max-height: calc(100dvh - var(--topbar-h) - env(safe-area-inset-top, 0px)); width: min(280px, 85vw);
+    padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    overflow-y: auto; z-index: 30; transform: translateX(-105%); transition: transform .2s; }
+  .kit-side .kit-brand { display: none; }
+  .kit-side.open { transform: none; box-shadow: 12px 0 40px rgba(0,0,0,.4); }
+  .kit-scrim { position: fixed; inset: 0; z-index: 29; background: rgba(0,0,0,.45); }
+  /* iOS zooms into any field under 16 px and stays zoomed. */
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]), select, textarea { font-size: 16px !important; }
+  input[type=checkbox], input[type=radio] { width: 20px; height: 20px; }
+  .btn { min-height: 44px; }
+  .kit-main { padding: 18px 16px 40px; }
+  .kit-page-head { flex-direction: column; }
+}
+@media (max-width: 640px) {
+  .table-wrap table, .table-wrap tbody, .table-wrap tr, .table-wrap td { display: block; width: 100%; }
+  .table-wrap thead { display: none; }
+  .table-wrap tr { padding: 10px 14px; border-bottom: 1px solid var(--panel-line); }
+  .table-wrap td { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; padding: 4px 0; border: 0; }
+  .table-wrap td[data-label]::before { content: attr(data-label); color: var(--muted); font-weight: 600; font-size: 12px; }
+  .table-wrap td > .chip { justify-self: start; }
+}
+@media (prefers-reduced-motion: reduce) { .kit-side { transition: none; } }

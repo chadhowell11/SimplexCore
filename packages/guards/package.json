@@ -1,0 +1,23 @@
+{
+  "name": "@simplexit/guards",
+  "version": "0.1.0",
+  "description": "The portfolio static rules as data, each with a positive control.",
+  "type": "module",
+  "exports": {
+    ".": "./index.js"
+  },
+  "files": [
+    "index.js",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/chadhowell11/SimplexCore.git",
+    "directory": "packages/guards"
+  },
+  "license": "UNLICENSED"
+}

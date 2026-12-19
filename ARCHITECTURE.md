@@ -41,7 +41,8 @@ Node 22, Express 5, ESM, `pg`. No build step; the console is vanilla ES modules.
 | `lib/logic/presence/` | Pure: `profiles.js` (the industry profiles), `industry.js` (detection), `site.js` (reading a page), `score.js` (the rubric), `assemble.js` (facts) |
 | `console/` | Pages: Overview, Tenants, Domains, Activity, Platforms, sign-in; `js/` shell, nav, dialogs, icons; `js/head.js` (theme before first paint); `manifest.webmanifest`, `icon.svg` and the home-screen PNGs made from it by `scripts/make-icons.mjs` (D16) |
 | `setup/<platform>.sql` | What the owner runs in a platform's database to let SimplexCore read it |
-| `scripts/` | `migrate.js`, `grant-operator.js`, `dev-db.sh`, `presence-parity.mjs` (compares with Restful's engine, D12) |
+| `scripts/` | `migrate.js`, `grant-operator.js`, `dev-db.sh`, `presence-parity.mjs` (compares with Restful's engine, D12), `probe-admin-ui.mjs` (drives the kit's admin shell, D17) |
+| `packages/` | The Core Kit (§5d, D17): `@simplexit/*` packages for the platforms. The console does not import them. |
 
 ## 3. Data (schema `core`, migration 0001)
 - `operators`, `sessions` (sha256 of the token), `login_attempts` — the people who can open the console.
@@ -148,6 +149,27 @@ Presence Score (its D330, D335, D343) and made to work for any industry.
   matches, and 300 search-word cases match; 600 Social cases match Restful's `socialScore.js` (D14). `test/fixtures/presence-parity.json` keeps Restful's answers so `npm test`
   checks parity without Restful.
 
+## 5d. The Core Kit (D17)
+Nine packages in `packages/`, for the platforms to import instead of copying each other's code. No platform uses them
+yet, and SimplexCore's own server does not import them. `packages/README.md` is the index, with the per-platform drift
+table and how each stack imports them.
+
+| Package | Exports (main) | SQL |
+|---|---|---|
+| `tenancy` | `createRegistry`, `tenantMiddleware`, `resolveHost`, `redirectFor`, `buildRegistry`, `normalizeHost`, `checkSlug`, `RESERVED_SLUGS` | none (the platform owns its tenant tables) |
+| `features` | `createFeatures` → `featureOn`, `effectiveFeatures`, `changeFeatures`, `planSwitches`, `requireFeature`; `unknownFeatureNames` | none |
+| `stripe` | `createStripe`, `createWebhook`, `sqlLedger`, `idempotencyKey`, `fromEnv`, `stripeCallsIn`, `billingEventOf` | `platform.stripe_events` |
+| `email` | `createMailer`, `createOutbox`, `enqueue`, `verifySvix`, `suppressionFrom`, `senderFor` | `platform.email_outbox`, `platform.email_suppressions` |
+| `domains` | `dnsInstructions`, `checkTxt`, `proofBody`, `checkProof`, `checkDomain`, `nextStatus`, `renderProvider`, `manualProvider` | none (the platform keeps its own domain table) |
+| `ops` | `createHealth`, `errorHandler`, `HttpError`, `fromStoreError`, `securityHeaders` | `platform.health_checks` |
+| `audit` | `createAudit`, `sqlInsert`, `changeDiff` | `platform.audit_log`, `platform.audit()` trigger, `platform.attach_audit()` |
+| `guards` | `walk`, `runRule`, `RULES`, `envBoundary`, `importBoundary`, `constructorBoundary`, `unknownNames` | none |
+| `admin-ui` | browser modules: `createShell`, `createApi`, `tabs`, `withBtn`, dialogs, `h`, `icon`, `checkNav`; `css/kit.css` | none |
+
+Rules (held by `test/static/core-kit.test.js`): no dependencies; only `node:` built-ins and the package's own files;
+never `process.env`; never a database client; the admin shell keeps the rules it hands out (no native dialogs, no
+`innerHTML`, no emoji, no inline script or style); every package has a README and ships its SQL.
+
 ## 6. Environment
 | Variable | What |
 |---|---|
@@ -175,7 +197,8 @@ migrations, the three setup scripts against fixture platform databases (the read
 else), the monitor, sign-in, CSRF, audit and lockout, and a Presence scan end to end against local fakes of Google,
 PageSpeed, a website and the model (draft, approve, feed, withdraw, budget, pruning), a social reading through the API
 (kickoff, recheck, approval, the feed, bad files, budget and off), and monthly rescans (due, failure stays due,
-auto-approve and its audit, the monitor's hour).
+auto-approve and its audit, the monitor's hour). `npm test` also runs each Core Kit package's tests and
+the kit's static rules; `npm run test:db` applies the kit's SQL twice and drives it (`test/db/core-kit.test.js`).
 
 ## 9. Known gaps
 - The four health URLs are the expected ones and are not yet confirmed against production.

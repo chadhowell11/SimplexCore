@@ -1,0 +1,25 @@
+{
+  "name": "@simplexit/email",
+  "version": "0.1.0",
+  "description": "The email transport, the outbox drainer and the suppression list.",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./sql/*": "./sql/*"
+  },
+  "files": [
+    "index.js",
+    "sql",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/chadhowell11/SimplexCore.git",
+    "directory": "packages/email"
+  },
+  "license": "UNLICENSED"
+}
