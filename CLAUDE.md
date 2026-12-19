@@ -1,0 +1,50 @@
+# CLAUDE.md — standing instructions for SimplexCore
+
+SimplexCore is the shared core for the SimplexIT platforms (Restful, TatamiWay, MorphSight, OwnHealth, and the ones
+to come). Read `ARCHITECTURE.md` for how it works, `docs/DECISIONS.md` for why, `docs/ROADMAP.md` for what is next,
+and `PLATFORM-STANDARD.md` (an unchanged copy of the portfolio master; never edit it here).
+
+## The one rule that outranks the rest: SimplexCore watches, it does not touch
+Every platform has live production users. Until the owner says otherwise for a named change:
+- SimplexCore never writes to a platform's database, never calls a platform's write API, and no PR here changes a
+  platform's repository.
+- A platform is read in exactly two ways: its public health URL, and the `simplexcore.*` views that the owner
+  installs with `setup/<platform>.sql` (role `simplexcore_reader`, SELECT only, read-only transactions, 15 s timeout).
+- **OwnHealth is health-only.** It is a HIPAA platform: no setup script, no reader address, no tenant, user or
+  activity data, ever. `products.data_scope = 'health_only'` and a test hold this.
+- Anything in Render, Supabase, DNS, Stripe or a platform's database is the owner's step. Write it in
+  `docs/OWNER-STEPS.md`; never do it.
+
+## Invariants (a static test enforces each)
+1. Only `lib/env.js` reads `process.env.SXC_*`. Only `lib/db.js` constructs a `pg` client.
+2. A reader pool is used only through `readOnly()`; setup scripts grant `select` only.
+3. No `alert` / `confirm` / `prompt` (use `console/js/dialog.js`); no `innerHTML` (use `h()` from `console/js/dom.js`);
+   no inline script, style or event-handler attributes (the CSP forbids them anyway).
+4. No emoji in the product. Icons are line icons in `console/js/icons.js`, `currentColor`, 24 px grid.
+5. Every console page has an entry in `console/js/nav.js` and calls `initPage('<key>')`.
+6. Migrations are numbered, idempotent and append-only; `migrations/.checksums` fails the build on an edited one.
+
+## Failure is not absence
+- A collector that could not read is `failed`, not "no tenants"; the last good copy stays, marked stale.
+- Not configured is its own state, never failed. Unknown health is never "up" or "down".
+- A tenant or domain missing from a read is marked `gone_at`, never deleted.
+- A datastore failure is 503 and says nothing was saved. Errors are `{code, message, request_id}`.
+
+## Security
+- Operators only, invited with `scripts/grant-operator.js`. Password (12+) then an authenticator code, always; there is
+  no way to skip it. Codes are single use; secrets are sealed with `SXC_TOTP_KEY`.
+- Sessions: HttpOnly, SameSite=Strict, stored hashed, 12 h absolute and 2 h idle. Writes must be same-origin JSON.
+- Every operator change is in `core.audit_log` with `{from, to}`; an audit failure is logged and never fails the change.
+
+## Tests
+- `npm test` (unit + static) and `npm run test:db` (needs Postgres: `npm run db:dev`, or set `TEST_PG_ADMIN_URL`).
+- New logic gets a mutation check (break it, watch the test fail, restore). A guard ships with a positive control.
+- Anything a person sees is driven in Playwright at 1280 and 390 wide with `pageerror` and `console.error` captured.
+- Read the TAP summary (`# fail 0`), not a wrapper's exit code. The harness clears every `SXC_*` variable.
+
+## Shipping
+- One change per branch and pull request. Open it as a draft, run the local ladder, mark it ready, and merge it yourself
+  once CI is green (portfolio standard). Never push to `main` directly.
+- "Shipped" means merged to `main` and deployed (Render shows `/healthz` 200 with `"db":"ok"`). Otherwise say
+  "on branch `<name>`, unmerged".
+- Update `ARCHITECTURE.md` and add to `docs/DECISIONS.md` (append-only, numbered) in the same PR.

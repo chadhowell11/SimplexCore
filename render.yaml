@@ -1,0 +1,27 @@
+# Render blueprint for SimplexCore. Secrets are set in the dashboard (sync: false), never committed.
+services:
+  - type: web
+    name: simplexcore
+    runtime: node
+    plan: starter
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeployTrigger: checksPass  # deploy main only after GitHub CI is green
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: SXC_DATABASE_URL
+        sync: false
+      - key: SXC_TOTP_KEY
+        sync: false
+      - key: SXC_PUBLIC_ORIGIN
+        sync: false
+      - key: SXC_READER_RESTFUL
+        sync: false
+      - key: SXC_READER_TATAMIWAY
+        sync: false
+      - key: SXC_READER_MORPHSIGHT
+        sync: false
