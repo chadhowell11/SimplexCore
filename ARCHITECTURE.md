@@ -41,7 +41,7 @@ Node 22, Express 5, ESM, `pg`. No build step; the console is vanilla ES modules.
 | `lib/logic/presence/` | Pure: `profiles.js` (the industry profiles), `industry.js` (detection), `site.js` (reading a page), `score.js` (the rubric), `assemble.js` (facts) |
 | `console/` | Pages: Overview, Tenants, Domains, Activity, Platforms, sign-in; `js/` shell, nav, dialogs, icons; `js/head.js` (theme before first paint); `manifest.webmanifest`, `icon.svg` and the home-screen PNGs made from it by `scripts/make-icons.mjs` (D16) |
 | `setup/<platform>.sql` | What the owner runs in a platform's database to let SimplexCore read it |
-| `scripts/` | `migrate.js`, `grant-operator.js`, `dev-db.sh`, `presence-parity.mjs` (compares with Restful's engine, D12), `probe-admin-ui.mjs` (drives the kit's admin shell, D17) |
+| `scripts/` | `migrate.js`, `grant-operator.js`, `dev-db.sh`, `presence-parity.mjs` (compares with Restful's engine, D12), `probe-admin-ui.mjs` (drives the kit's admin shell, D17), `package-tags.sh` (the kit's release tags, D18) |
 | `packages/` | The Core Kit (§5d, D17): `@simplexit/*` packages for the platforms. The console does not import them. |
 
 ## 3. Data (schema `core`, migration 0001)
@@ -169,6 +169,11 @@ table and how each stack imports them.
 Rules (held by `test/static/core-kit.test.js`): no dependencies; only `node:` built-ins and the package's own files;
 never `process.env`; never a database client; the admin shell keeps the rules it hands out (no native dialogs, no
 `innerHTML`, no emoji, no inline script or style); every package has a README and ships its SQL.
+
+Releases (D18): each package is a git tag `<package>-v<version>` whose root is the package folder (`git subtree split`),
+made by `.github/workflows/release-packages.yml` after a merge to main; platforms install
+`github:chadhowell11/SimplexCore#<package>-v<version>`. CI's last step (`scripts/package-tags.sh --check`) fails a
+package that changed since its tag without a new version. Tags are never moved.
 
 ## 6. Environment
 | Variable | What |

@@ -67,9 +67,11 @@ Nothing to set.
 
 ## 6. The Core Kit packages (D17)
 Nothing to set: no platform uses the packages yet, and nothing here changes a platform.
-- [ ] *Decide* how platforms will get them: **GitHub Packages** (versioned installs, needs a read token in each
-      platform's Render build) or **a git dependency pinned to a tag** (no token while this repository is public; upgrades
-      are a tag bump). Either works; tell me which and I'll set up the publishing.
+- [x] *Decided* (19 Dec): platforms get them from **git tags** (D18). Nothing to set: each package is tagged
+      automatically after a merge (`tenancy-v0.1.0` and so on, under **Tags** on GitHub), and installing needs no token
+      while this repository is public. If you ever make it private, each platform's Render build will need a read token.
+- [ ] *Test, after this merges:* on GitHub, SimplexCore > **Tags** lists nine tags ending in `-v0.1.0`. If it doesn't,
+      **Actions > Release Core Kit packages** shows why.
 - [ ] *Decide* the first adoption, if any, and say "go" for that platform and package. Each one is a separate pull
       request to that platform, behind its own tests, merged the way that platform's changes always are.
 - [ ] *Before TatamiWay adopts one:* on its Render service, check the Node version is 20.19 or later (or 22.12+), so

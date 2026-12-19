@@ -1,0 +1,29 @@
+name: Release Core Kit packages
+# After a merge to main, each package whose version has no tag yet gets one: <package>-v<version>, a commit whose root
+# is that package (D18). Platforms install from the tag; a tag is never moved.
+on:
+  push:
+    branches: [main]
+    paths: ['packages/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: release-packages
+  cancel-in-progress: false
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tag new package versions
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          scripts/package-tags.sh --push

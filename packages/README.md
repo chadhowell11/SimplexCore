@@ -40,7 +40,22 @@ go-ahead, one platform and one package at a time (`docs/OWNER-STEPS.md` §6). Ow
 | TatamiWay | Node 20+, Express 4, CommonJS | `require('@simplexit/tenancy')` works on Node 20.19+ / 22.12+ (`require(esm)`, no flag). Check Render's Node version first (owner step). |
 | MorphSight | Next.js 16, TypeScript | Import directly; the JSDoc types are read with `allowJs` + `checkJs`, or add `transpilePackages: ['@simplexit/*']` to `next.config`. |
 
-How they are distributed (GitHub Packages, or a git dependency pinned to a tag) is the owner's call, `docs/OWNER-STEPS.md` §6.
+## Getting a package (git tags, D18)
+
+Each package is released as its own git tag, `<package>-v<version>`, whose root is that package's folder. A platform
+pins the exact version in its `package.json`:
+
+```json
+"dependencies": {
+  "@simplexit/tenancy": "github:chadhowell11/SimplexCore#tenancy-v0.1.0",
+  "@simplexit/ops": "github:chadhowell11/SimplexCore#ops-v0.1.0"
+}
+```
+
+Upgrading is changing the tag. Releasing: raise `version` in the package's `package.json` in the same pull request as
+the change (CI fails a changed package whose version already has a tag), and after the merge the **Release Core Kit
+packages** workflow tags it (`scripts/package-tags.sh`). A tag is never moved or deleted, so a platform's install never
+changes under it. No token is needed while this repository is public.
 
 ## Where the platforms drift, and what the kit does
 

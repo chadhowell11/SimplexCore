@@ -24,6 +24,8 @@ jobs:
       TEST_PG_ADMIN_URL: postgres://postgres:postgres@localhost:5432/postgres
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -33,3 +35,5 @@ jobs:
         run: npm test
       - name: Database
         run: npm run test:db
+      - name: Core Kit versions (a changed package needs a new version, D18)
+        run: scripts/package-tags.sh --check
