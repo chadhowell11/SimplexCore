@@ -31,11 +31,24 @@ export async function initPage(key, ...actions) {
     h('div', { class: 'page-head' }, h('div', {}, h('h1', {}, entry.label), h('p', {}, entry.desc)), h('div', { class: 'toolbar' }, actions)));
   const body = h('div', { class: 'stack' });
   main.append(body);
+  // Phones (UI-UX-STANDARD §2.7): mark and name on the left, the menu button on the right; it turns into a close
+  // button while the drawer (under the bar) is open. The scrim, Esc and choosing a page close it.
+  const menuBtn = h('button', { class: 'btn ghost menu-btn', type: 'button', 'aria-label': 'Open menu', 'aria-expanded': 'false', 'aria-controls': 'console-nav' }, icon('menu'));
+  const scrim = h('div', { class: 'scrim', hidden: true });
+  const setOpen = (open) => {
+    side.classList.toggle('open', open);
+    scrim.hidden = !open;
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    menuBtn.replaceChildren(icon(open ? 'close' : 'menu'));
+  };
+  side.id = 'console-nav';
+  menuBtn.addEventListener('click', () => setOpen(!side.classList.contains('open')));
+  scrim.addEventListener('click', () => setOpen(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && side.classList.contains('open')) { setOpen(false); menuBtn.focus(); } });
   const top = h('div', { class: 'topbar' },
-    h('button', { class: 'btn ghost', type: 'button', 'aria-label': 'Open menu', onclick: () => side.classList.toggle('open') }, icon('menu')),
-    h('strong', {}, 'SimplexCore'));
-  document.body.replaceChildren(h('div', { class: 'layout' }, side, h('div', {}, top, main)));
-  document.addEventListener('click', (e) => { if (side.classList.contains('open') && !side.contains(e.target) && !top.contains(e.target)) side.classList.remove('open'); });
+    h('span', { class: 'brand-mini' }, h('span', { class: 'mark', 'aria-hidden': 'true' }, 'S'), 'SimplexCore'), menuBtn);
+  document.body.replaceChildren(h('div', { class: 'layout' }, side, scrim, h('div', {}, top, main)));
   return { body, operator };
 }
 

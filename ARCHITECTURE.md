@@ -39,7 +39,7 @@ Node 22, Express 5, ESM, `pg`. No build step; the console is vanilla ES modules.
 | `lib/ai.js` | The only file that imports the Anthropic SDK; every call reserved against a monthly budget first |
 | `lib/site-fetch.js` | Fetches a business's home page: no private addresses, 4 redirects, 2 MB, 8 s |
 | `lib/logic/presence/` | Pure: `profiles.js` (the industry profiles), `industry.js` (detection), `site.js` (reading a page), `score.js` (the rubric), `assemble.js` (facts) |
-| `console/` | Pages: Overview, Tenants, Domains, Activity, Platforms, sign-in; `js/` shell, nav, dialogs, icons |
+| `console/` | Pages: Overview, Tenants, Domains, Activity, Platforms, sign-in; `js/` shell, nav, dialogs, icons; `js/head.js` (theme before first paint); `manifest.webmanifest`, `icon.svg` and the home-screen PNGs made from it by `scripts/make-icons.mjs` (D16) |
 | `setup/<platform>.sql` | What the owner runs in a platform's database to let SimplexCore read it |
 | `scripts/` | `migrate.js`, `grant-operator.js`, `dev-db.sh`, `presence-parity.mjs` (compares with Restful's engine, D12) |
 
@@ -185,5 +185,3 @@ auto-approve and its audit, the monitor's hour).
 - Presence: Restful's social deep-dive (a Meta Business Suite export sorted by the model into a post-variety score) is
   not ported yet; the three "on the platform" checks (review replies, recent posts, fresh content) are "not checked"
   until a platform sends them. No monthly rescans and no printed one-pager yet. Restful still runs its own copy.
-- The console does not yet meet three rules of its own UI/UX standard (`docs/UI-UX-STANDARD.md` §13, D13): its two
-  `100vh` heights have no `dvh` after them, phone fields are not held to 16 px, and it names no touch icon or manifest.

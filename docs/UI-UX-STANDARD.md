@@ -469,8 +469,7 @@ is shown.
 | No native dialogs (§8.2) | yes | yes | yes | yes |
 
 "Not checked" means this audit did not find it either way. Each gap is its own change, made only with the owner's
-go-ahead for that platform. SimplexCore's own console has three: no `dvh` on its two `100vh` heights, no 16 px field
-rule, and no touch icon or manifest.
+go-ahead for that platform. SimplexCore's own console meets the standard since D16 (`test/static/ui-standard.test.js`).
 
 ## 14. Adjusting the standard for a platform
 

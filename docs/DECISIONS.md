@@ -87,3 +87,16 @@ failure stays due. Unlike Restful, a rescan reaches a platform only through the 
 unless the operator ticks "approve automatically" for that company; even then a rescan with no score is never
 approved, and the approval is audited as automatic. The trend compares only scans scored with the same rubric,
 industry and profile version.
+
+**D16 (2026-12-19) — The console meets the UI/UX standard, and opens as its own app from the home screen.** Owner:
+"Proceed" on bringing the console up to `docs/UI-UX-STANDARD.md`, leaving both of D13's defaults as they were (the
+drawer below 900 px; the signed-in app standalone). Changes: every `vh` height has a `dvh` after it; on phones every
+field is 16 px so iOS does not zoom, ticks are 20 px; the top bar clears the status bar and the menu drawer opens beneath
+it (sized to the visible screen, its foot clear of the home indicator), with the menu button on the right turning into a
+close button, a scrim, and Esc; the theme is set before first paint by `console/js/head.js` (a file, since the CSP forbids
+inline scripts); every page names the touch icon, a manifest (`display: standalone`, start `/`) and the app title. The
+icons are made from `console/icon.svg` by `scripts/make-icons.mjs` with `sharp` (already a dependency), flattened, no
+transparency. Standalone means an operator signs in once inside the home-screen app; sessions are cookies there as in
+Safari, so nothing else changes. `test/static/ui-standard.test.js` holds all of it, each guard mutation-checked; a
+Playwright probe at 1280, 390 x 844 and 390 x 560 checked the drawer, Sign out on screen, Esc and the scrim, 16 px
+fields, the pre-paint theme and the served icon and manifest, with no page errors.
