@@ -1,0 +1,138 @@
+// @ts-check
+// The console's data, for signed-in operators only. Everything here reads SimplexCore's own database; nothing
+// calls a platform. The one write is to SimplexCore's own product registry (health address, on/off), audited.
+import { Router } from 'express';
+import { corePool } from '../lib/db.js';
+import { HttpError } from '../lib/errors.js';
+import { audit } from '../lib/audit.js';
+import { requireOperator } from '../lib/auth/session.js';
+import { attentionItems } from '../lib/logic/attention.js';
+import { readerEnvName } from '../lib/env.js';
+
+const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+const q = (sql, params = []) => corePool().query(sql, params).then((r) => r.rows);
+
+async function productKeys() {
+  return (await q('select key from core.products')).map((r) => r.key);
+}
+
+/** @param {unknown} v @param {string[]} keys */
+async function productParam(v, keys) {
+  if (v == null || v === '') return null;
+  const k = String(v);
+  if (!keys.includes(k)) throw new HttpError(404, 'NO_SUCH_PRODUCT', `There is no product "${k}". Products: ${keys.join(', ')}.`);
+  return k;
+}
+
+export function apiRoutes() {
+  const r = Router();
+  r.use(requireOperator);
+
+  r.get('/overview', wrap(async (_req, res) => {
+    const [products, status, runs, tenantCounts, domainRows, activity, uptime] = await Promise.all([
+      q('select key, name, base_url, health_url, kind, data_scope, enabled, sort from core.products order by sort, key'),
+      q('select * from core.product_status'),
+      q('select * from core.collector_runs'),
+      q(`select product_key, count(*)::int as tenants,
+                count(*) filter (where status in ('live','active'))::int as live
+           from core.tenants where gone_at is null group by product_key`),
+      q('select product_key, host, state, first_seen_at, last_check_error, gone_at from core.domains'),
+      q(`select distinct on (product_key) * from core.activity_daily order by product_key, day desc`),
+      q(`select product_key, count(*)::int as checks, count(*) filter (where ok)::int as passed
+           from core.health_checks where checked_at > now() - interval '24 hours' group by product_key`),
+    ]);
+    const items = attentionItems({ products, status, runs, domains: domainRows }, new Date());
+    res.json({
+      products: products.map((p) => ({
+        ...p,
+        reader_env: p.data_scope === 'directory' ? readerEnvName(p.key) : null,
+        status: status.find((s) => s.product_key === p.key) || null,
+        runs: runs.filter((x) => x.product_key === p.key),
+        counts: {
+          tenants: tenantCounts.find((t) => t.product_key === p.key) || null,
+          domains: domainRows.filter((d) => d.product_key === p.key && !d.gone_at).length,
+        },
+        activity: activity.find((a) => a.product_key === p.key) || null,
+        uptime_24h: uptime.find((u) => u.product_key === p.key) || null,
+      })),
+      attention: items,
+      generated_at: new Date().toISOString(),
+    });
+  }));
+
+  r.get('/products/:key/checks', wrap(async (req, res) => {
+    const key = await productParam(req.params.key, await productKeys());
+    const hours = Math.min(Math.max(Number(req.query.hours) || 24, 1), 24 * 30);
+    res.json({ checks: await q(
+      `select checked_at, ok, http_status, latency_ms, error from core.health_checks
+        where product_key = $1 and checked_at > now() - make_interval(hours => $2) order by checked_at desc limit 2000`, [key, hours]) });
+  }));
+
+  r.patch('/products/:key', wrap(async (req, res) => {
+    const key = await productParam(req.params.key, await productKeys());
+    const b = req.body || {};
+    const sets = {};
+    for (const f of ['health_url', 'base_url']) {
+      if (b[f] === undefined) continue;
+      const v = String(b[f]).trim();
+      if (!/^https?:\/\/[^\s]+$/.test(v)) throw new HttpError(400, 'VALIDATION', `${f === 'health_url' ? 'The health address' : 'The address'} must start with https:// or http://.`);
+      sets[f] = v;
+    }
+    if (b.enabled !== undefined) {
+      if (typeof b.enabled !== 'boolean') throw new HttpError(400, 'VALIDATION', 'enabled must be true or false.');
+      sets.enabled = b.enabled;
+    }
+    if (!Object.keys(sets).length) throw new HttpError(400, 'VALIDATION', 'Nothing to change.');
+    const before = (await q('select health_url, base_url, enabled from core.products where key = $1', [key]))[0];
+    const cols = Object.keys(sets);
+    const row = (await q(`update core.products set ${cols.map((c, i) => `${c} = $${i + 2}`).join(', ')}, updated_at = now() where key = $1 returning *`,
+      [key, ...cols.map((c) => sets[c])]))[0];
+    const from = Object.fromEntries(cols.map((c) => [c, before[c]]));
+    await audit({ operatorId: /** @type {any} */ (req).operator.id, action: 'product.update', target: key, detail: { from, to: sets }, ip: req.ip || null });
+    res.json({ product: row });
+  }));
+
+  r.get('/tenants', wrap(async (req, res) => {
+    const keys = await productKeys();
+    const product = await productParam(req.query.product, keys);
+    const includeGone = req.query.include_gone === '1';
+    const search = String(req.query.q || '').trim().toLowerCase();
+    const rows = await q(
+      `select t.*, p.name as product_name,
+              (select count(*)::int from core.domains d where d.product_key = t.product_key and d.tenant_id = t.tenant_id and d.gone_at is null) as domains
+         from core.tenants t join core.products p on p.key = t.product_key
+        where ($1::text is null or t.product_key = $1) and ($2 or t.gone_at is null)
+          and ($3 = '' or lower(t.name) like '%' || $3 || '%' or lower(coalesce(t.slug, '')) like '%' || $3 || '%')
+        order by p.sort, lower(t.name) limit 2000`, [product, includeGone, search]);
+    const runs = await q(`select product_key, state, last_ok_at, last_error, last_attempt_at from core.collector_runs where collector = 'directory'`);
+    res.json({ tenants: rows, runs });
+  }));
+
+  r.get('/domains', wrap(async (req, res) => {
+    const product = await productParam(req.query.product, await productKeys());
+    const rows = await q(
+      `select d.*, p.name as product_name, t.name as tenant_name
+         from core.domains d join core.products p on p.key = d.product_key
+         left join core.tenants t on t.product_key = d.product_key and t.tenant_id = d.tenant_id
+        where ($1::text is null or d.product_key = $1) and d.gone_at is null
+        order by p.sort, d.state, d.host limit 5000`, [product]);
+    const runs = await q(`select product_key, state, last_ok_at, last_error, last_attempt_at from core.collector_runs where collector = 'directory'`);
+    res.json({ domains: rows, runs });
+  }));
+
+  r.get('/activity', wrap(async (req, res) => {
+    const days = Math.min(Math.max(Number(req.query.days) || 30, 1), 365);
+    const rows = await q(`select a.*, p.name as product_name from core.activity_daily a join core.products p on p.key = a.product_key
+                           where a.day > current_date - $1::int order by p.sort, a.day`, [days]);
+    const runs = await q(`select product_key, state, last_ok_at, last_error, last_attempt_at from core.collector_runs where collector = 'activity'`);
+    res.json({ activity: rows, runs });
+  }));
+
+  r.get('/audit', wrap(async (_req, res) => {
+    res.json({ entries: await q(`select a.at, a.action, a.target, a.detail, o.email as operator from core.audit_log a
+                                   left join core.operators o on o.id = a.operator_id order by a.at desc limit 200`) });
+  }));
+
+  r.use((req, _res, next) => next(new HttpError(404, 'NOT_FOUND', `No such API: ${req.method} ${req.originalUrl}`)));
+  return r;
+}

@@ -1,0 +1,23 @@
+{
+  "name": "simplexcore",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SimplexIT control plane: one console to watch every platform.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "migrate": "node scripts/migrate.js",
+    "test": "node --import ./test/helpers/clear-env.js --test 'test/unit/*.test.js' 'test/static/*.test.js'",
+    "test:db": "node --import ./test/helpers/clear-env.js --test --test-concurrency=1 'test/db/*.test.js'",
+    "db:dev": "bash scripts/dev-db.sh",
+    "grant-operator": "node scripts/grant-operator.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "pg": "^8.16.0",
+    "qrcode-generator": "^1.4.4"
+  }
+}

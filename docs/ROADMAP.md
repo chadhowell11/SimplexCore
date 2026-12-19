@@ -1,0 +1,57 @@
+# Roadmap
+
+The full plan and its reasoning: https://claude.ai/artifact/WZzEtmwdFDE887VYg8Z84E. Every phase below is read-only
+toward the platforms until the owner approves a change to a named platform (D1).
+
+## Phase 1 — watch (built, this repository)
+Health and uptime for all four platforms; tenants, domains and sign-in counts for the three that allow it; one console
+with authenticator sign-in. See `ARCHITECTURE.md`.
+
+## Phase 1b — tell me when something breaks
+Email (and later SMS) to the owner when a platform goes down, recovers, or a collector has failed for an hour.
+Uses the attention rules already in `lib/logic/attention.js`.
+
+## Phase 2 — shared services the platforms call
+Services that live in SimplexCore once and that each platform calls instead of keeping its own copy. Each is adopted by
+one platform at a time, behind that platform's own switch, only with the owner's go-ahead for that platform.
+
+### 2a. Presence Score as a service (owner request, 2026-12-19, D7)
+**Today:** Restful has it (`lib/presence.js`, `lib/logic/presenceScore.js`, `presenceSite.js`, `presenceStrategy.js`,
+`presence-social.js`; console pages Presence scan and kickoff; D330, D335, D341). It scores a restaurant out of 100 on
+four pillars (Found, Trusted, Chosen, Active), 30 checks, from Google Places, PageSpeed, the website itself, an AI
+design grade from PageSpeed's screenshots, and its social posts. Its rules are good and worth keeping as they are:
+couldn't-check is never a fail, no dollar figure, a versioned rubric, competitors by a stated rule, Google details not
+kept past 30 days, AI spend reserved against a budget.
+
+**What is restaurant-specific** and becomes an *industry profile* instead:
+- the searches a nearby customer would make ("best {cuisine} in {area}" becomes "{service} near {area}" with the
+  industry's own words),
+- the "storefront" checks (menu as a page, order or book directly) become the industry's key action (book a class,
+  request a quote, view the catalogue, book an appointment),
+- the schema.org types Google should see (Restaurant becomes SportsActivityLocation, PetStore, MedicalBusiness…),
+- the eight design-grade questions and the pillar weights.
+
+**Shape:**
+- **Industry detection.** From Google's place types and the site's own schema.org data, mapped to a profile; the
+  operator confirms or picks one before the score is final. An unknown industry uses a general profile and says so.
+- **Profiles as data, not code.** A profile is a versioned record (terms, key actions, schema types, design questions,
+  weights). The rubric version and the profile version are both kept on every scan, so a trend never jumps because the
+  rules changed.
+- **One engine in SimplexCore.** Scan any company from the console (sales prospecting for any industry), keep
+  baselines and a monthly trend, print the one-pager branded for whichever platform is selling.
+- **Feeding the platforms.** A platform tenant is linked to a company in SimplexCore. A scan is a draft until the owner
+  approves it; only an approved scan is published to the platform, which shows it to that tenant. The platform reads it
+  through a signed, read-only call (or receives it), never by SimplexCore writing to the platform's database.
+- **Keys and budget** (Google, PageSpeed, the model) live once in SimplexCore, with one monthly budget per use.
+
+**Migration:** build it in SimplexCore with Restful's restaurant rules as the first profile and check that it scores
+the same restaurants within a point of Restful's own engine. Only then, with the owner's go-ahead, switch Restful's
+console to call it and retire Restful's copy. TatamiWay (dojos) and MorphSight (breeders) get profiles next.
+
+### 2b. Others in the plan
+Domains and TLS status, social posting, transactional email, billing events, AI budget and keys — in the order the plan
+doc sets out.
+
+## Phase 3 — Core Kit and the platform template
+Shared packages (tenancy, feature switches, Stripe, email, domains, health, admin UI) and a starter repository, so a new
+client platform starts with all of it working and is watched by SimplexCore from its first deploy.

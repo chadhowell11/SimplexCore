@@ -1,0 +1,68 @@
+// @ts-check
+// The Express app (no listening, no timers: server.js does those, so tests can mount the app alone).
+import express from 'express';
+import { randomUUID } from 'node:crypto';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { corePool } from './lib/db.js';
+import { errorHandler } from './lib/errors.js';
+import { sameOriginWrites } from './lib/auth/session.js';
+import { authRoutes } from './routes/auth.js';
+import { apiRoutes } from './routes/api.js';
+import { isProduction } from './lib/env.js';
+
+const ROOT = dirname(fileURLToPath(import.meta.url));
+export const CSP = "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; " +
+  "font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+
+/** @type {import('express').RequestHandler} */
+function securityHeaders(req, res, next) {
+  /** @type {any} */ (req).requestId = randomUUID();
+  res.set({
+    'Content-Security-Policy': CSP,
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'no-referrer',
+    'X-Robots-Tag': 'noindex, nofollow',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+  });
+  if (isProduction()) res.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  next();
+}
+
+/**
+ * GET /healthz (Render's health check): 200 only when SimplexCore's database can be read AND written.
+ * @param {{ pool?: () => import('pg').Pool }} [deps]
+ * @returns {import('express').RequestHandler}
+ */
+export function healthz({ pool = corePool } = {}) {
+  return async (_req, res) => {
+    const out = { ok: false, db: 'error', write: 'error' };
+    try {
+      await pool().query('select 1');
+      out.db = 'ok';
+      await pool().query('insert into core.heartbeat (id, at) values (1, now()) on conflict (id) do update set at = excluded.at');
+      out.write = 'ok';
+    } catch (e) {
+      console.error('healthz:', /** @type {Error} */ (e).message);
+    }
+    out.ok = out.db === 'ok' && out.write === 'ok';
+    res.set('Cache-Control', 'no-store').status(out.ok ? 200 : 503).json(out);
+  };
+}
+
+export function createApp() {
+  const app = express();
+  app.disable('x-powered-by');
+  app.set('trust proxy', 1); // Render's edge
+  app.use(securityHeaders);
+  app.get('/healthz', healthz());
+  app.get('/robots.txt', (_req, res) => res.type('text/plain').send('User-agent: *\nDisallow: /\n'));
+  app.use('/api', express.json({ limit: '32kb' }), sameOriginWrites);
+  app.use('/api/auth', authRoutes());
+  app.use('/api', apiRoutes());
+  app.use(express.static(join(ROOT, 'console'), { extensions: ['html'], index: 'index.html', setHeaders: (res) => res.set('Cache-Control', 'no-cache') }));
+  app.use((_req, res) => res.status(404).sendFile(join(ROOT, 'console', '404.html')));
+  app.use(errorHandler);
+  return app;
+}
