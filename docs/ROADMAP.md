@@ -67,8 +67,7 @@ client platform starts with all of it working and is watched by SimplexCore from
 
 ### 3a. Core Kit packages (built, D17)
 `packages/`: tenancy, features, stripe, email, domains, ops, audit, guards, admin-ui, with tests, SQL and a drift table
-per platform (`packages/README.md`). No platform uses them yet. **Next, each the owner's call:** how they are published
-(§6 of `docs/OWNER-STEPS.md`); the first adoption, one package on one platform behind its own tests (the guards and
+per platform (`packages/README.md`). No platform uses them yet. Published as git tags (D18). **Next, the owner's call** (§6 of `docs/OWNER-STEPS.md`): the first adoption, one package on one platform behind its own tests (the guards and
 `ops` health are the smallest steps; Restful is closest to the kit, being ESM and on v2 of the standard); then the
 platform template built from the kit. Not in the kit yet: telemetry (the plan's ninth piece; it waits on the
 read-only monitoring being confirmed against production) and generated `.d.ts` files for MorphSight.

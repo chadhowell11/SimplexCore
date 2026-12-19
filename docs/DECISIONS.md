@@ -122,3 +122,13 @@ how the packages are distributed (GitHub Packages or a git tag) and which platfo
 in `docs/OWNER-STEPS.md` §6. Three findings for the owner, unchanged: Restful's domain check passes for any server that
 answers like Restful, MorphSight's Stripe writes mostly carry no idempotency key and its kill switch reads unset as off,
 and TatamiWay's Stripe API version follows its SDK.
+
+**D18 (2026-12-19) — The Core Kit is published as git tags, one per package version.** Owner: "Let's go with git tags"
+(over GitHub Packages). Each package is released as `<package>-v<version>`, an annotated tag on a commit whose root is
+that package's folder (`git subtree split`), because npm can't install a sub-folder of a repository; a platform depends
+on `github:chadhowell11/SimplexCore#tenancy-v0.1.0`. No registry and, while this repository is public, no token. The
+`Release Core Kit packages` workflow tags every package version that has no tag yet after a merge to main; a tag is
+never moved or deleted, so an install never changes under a platform. A change to a package needs a new version in its
+`package.json` in the same pull request: CI's last step fails a package whose content differs from its existing tag
+(mutation-checked). Installing from a tag was tried with npm 10 on Node 22: `import` and `require()` both work, and only
+the package's `files` arrive (no tests). The first adoption is still the owner's call.
