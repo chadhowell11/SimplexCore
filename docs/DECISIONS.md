@@ -27,3 +27,7 @@ not enough. There is no "skip"; a lost authenticator is reset with `grant-operat
 Restful should be generic, available from SimplexCore for any company in any industry, and able to feed the platforms
 so a tenant sees its score once the owner approves, instead of copying it into each platform. Restful is unchanged for
 now; see `docs/ROADMAP.md`.
+
+**D8 (2026-12-19) — Operators change their own password in the console.** The printed one-time password is for the
+first sign-in. "Change password" (sidebar) needs the current password, counts a wrong one toward the sign-in lockout,
+signs out every other device and keeps this one. A forgotten password is still `grant-operator.js --reset`.

@@ -15,7 +15,7 @@ Things only the owner can do (accounts, money, production data, DNS). In order; 
 3. **Point the console's domain at Render** (a CNAME to the service, then add it under the service's Custom Domains).
 4. **Make your operator account.** In the Render service's Shell:
    `node scripts/grant-operator.js you@yourdomain.com "Your Name"`. It prints a password once. Sign in, scan the QR
-   with your authenticator app, enter the code.
+   with your authenticator app, enter the code. Then use **Change password** in the sidebar to pick one you can remember.
 5. **Check the four health URLs** on the Platforms page (Edit to correct one). Expected: `restful.menu/healthz`,
    `tatamiway.com/healthz`, `morphsight.net/api/health`, `ownhealth.fit/healthz`.
 
