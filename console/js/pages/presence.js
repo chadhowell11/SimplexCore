@@ -1,5 +1,6 @@
 // The Presence Score (D11): scan any business, read its report, approve it for the platforms, and link it to a tenant.
-// A list of scans, and one scan's report at ?scan=<id>.
+// A list of scans, one scan's report at ?scan=<id> (with its trend over the monthly rescans, D14), and one social
+// deep-dive at ?social=<id> (D13).
 import { initPage, showLoadError } from '../shell.js';
 import { h } from '../dom.js';
 import { apiFetch } from '../api.js';
@@ -33,8 +34,9 @@ function setupNotices() {
   if (!status.enabled) out.push(h('div', { class: 'notice warn' }, 'Scans are switched off on this server (SXC_PRESENCE=off).'));
   else {
     if (!status.google) out.push(h('div', { class: 'notice note' }, h('strong', {}, 'Google isn\'t connected. '), 'Add SXC_GOOGLE_KEY on the server to search for businesses and check their Google listing and local searches. A website can still be scanned by its address.'));
-    if (!status.design) out.push(h('div', { class: 'notice note' }, h('strong', {}, 'The design grade is off. '), 'Add SXC_AI_KEY on the server to grade each home page\'s design from its screenshots.'));
-    else if (status.spentCents != null && status.spentCents >= status.budgetCents) out.push(h('div', { class: 'notice warn' }, `This month's design-grade budget ($${(status.budgetCents / 100).toFixed(2)}) is used up. Scans still run without the design grade.`));
+    if (!status.design) out.push(h('div', { class: 'notice note' }, h('strong', {}, 'The design grade is off. '), 'Add SXC_AI_KEY on the server to grade each home page\'s design and to read social posts.'));
+    else if (status.socialSpentCents != null && status.socialSpentCents >= status.budgetCents) out.push(h('div', { class: 'notice warn' }, `This month's social-reading budget ($${(status.budgetCents / 100).toFixed(2)}) is used up. Social posts are still scored, without the AI's reading.`));
+    if (status.design && status.spentCents != null && status.spentCents >= status.budgetCents) out.push(h('div', { class: 'notice warn' }, `This month's design-grade budget ($${(status.budgetCents / 100).toFixed(2)}) is used up. Scans still run without the design grade.`));
   }
   return out;
 }
@@ -108,13 +110,13 @@ async function showList() {
 
 /* ---------------- one scan's report ---------------- */
 
-function withdrawDialog() {
+function withdrawDialog(what = 'scan') {
   return new Promise((resolve) => {
     const input = h('textarea', { name: 'reason', rows: 3, required: true, minlength: 3, maxlength: 500 });
     const go = h('button', { class: 'btn primary', type: 'submit' }, 'Withdraw');
-    const form = h('form', { class: 'form' }, h('label', { class: 'field' }, 'Why is it withdrawn?', input, h('span', { class: 'hint' }, 'Kept on record with the scan. A platform stops showing it.')),
+    const form = h('form', { class: 'form' }, h('label', { class: 'field' }, 'Why is it withdrawn?', input, h('span', { class: 'hint' }, `Kept on record with the ${what}. A platform stops showing it.`)),
       h('div', { class: 'actions' }, h('button', { class: 'btn', type: 'button', onclick: () => { dlg.close(); } }, 'Cancel'), go));
-    const dlg = h('dialog', { 'aria-labelledby': 'wd-title' }, h('h2', { id: 'wd-title' }, 'Withdraw this scan'), form);
+    const dlg = h('dialog', { 'aria-labelledby': 'wd-title' }, h('h2', { id: 'wd-title' }, `Withdraw this ${what}`), form);
     let value = null;
     form.addEventListener('submit', (e) => { e.preventDefault(); value = input.value.trim(); dlg.close(); });
     dlg.addEventListener('close', () => { dlg.remove(); resolve(value); });
@@ -209,8 +211,155 @@ async function showScan(id) {
 
   body.replaceChildren(...[h('p', {}, h('a', { href: '/presence' }, 'All scans')), head, pillarsPanel(r), cmp, fixes,
     h('section', { 'aria-labelledby': 'checks-title' }, h('h2', { id: 'checks-title', class: 'section-title' }, 'Every check'), checks),
-    h('div', { class: 'grid' }, sources, searches, design), await linksPanel(d)].filter(Boolean));
+    h('div', { class: 'grid' }, sources, searches, design), trendPanel(d), socialPanel(d), await linksPanel(d)].filter(Boolean));
   body.querySelectorAll('.meter .fill').forEach((el) => { el.style.width = `${el.dataset.pct}%`; });
+}
+
+/* ---------------- over time: the monthly rescans (D14) ---------------- */
+
+const SOURCE_LABEL = { console: 'Scan', monthly: 'Monthly rescan' };
+
+function trendPanel(d) {
+  const t = d.trend; const c = d.company;
+  const errBox = h('p', { class: 'err', role: 'alert', hidden: true });
+  const auto = h('input', { type: 'checkbox', checked: c.auto_approve_monthly });
+  auto.addEventListener('change', async () => {
+    errBox.hidden = true;
+    const want = auto.checked;
+    auto.disabled = true;
+    try { await apiFetch(`/api/presence/companies/${c.id}/auto-approve`, { method: 'PUT', body: { on: want } }); }
+    catch (e) { auto.checked = !want; err(errBox, e); }
+    finally { auto.disabled = false; }
+  });
+  const next = t.next_rescan === null ? 'Make a scan the baseline to rescan this business once a month.'
+    : t.next_rescan === 'due' ? 'Its monthly rescan is due and runs in the next morning\'s rescans (09:00 UTC).'
+      : `Next monthly rescan: ${day(t.next_rescan)}.`;
+  const max = 100;
+  return h('div', { class: 'panel', 'aria-labelledby': 'trend-title' }, h('h2', { id: 'trend-title' }, 'Over time'),
+    h('p', { class: 'small' }, next, t.change != null ? h('strong', {}, ` Since the baseline: ${t.change >= 0 ? '+' : ''}${t.change}.`) : ''),
+    t.points.length ? h('ol', { class: 'trend' }, t.points.map((p) => h('li', { class: p.id === String(d.scan.id) ? 'here' : '' },
+      h('a', { href: `?scan=${p.id}`, class: 'trend-day' }, day(p.created_at)),
+      h('span', { class: 'meter', role: 'img', 'aria-label': p.score == null ? 'Too little to score' : `Score ${p.score}` },
+        h('span', { class: `fill ${bandClass(p.score)}`, 'data-pct': p.score == null ? 0 : Math.round((100 * p.score) / max) })),
+      h('span', { class: 'num' }, p.score == null ? '–' : String(p.score)),
+      h('span', { class: 'small muted' }, `${SOURCE_LABEL[p.source] || p.source}${p.baseline ? ' · baseline' : ''}`), statusChip(p.status))))
+      : h('p', { class: 'muted' }, 'No scans scored this way yet.'),
+    t.older ? h('p', { class: 'small muted' }, `${t.older} other scan${t.older === 1 ? ' was' : 's were'} scored under another industry or older rules and ${t.older === 1 ? 'isn\'t' : 'aren\'t'} drawn here.`) : null,
+    h('label', { class: 'check-row' }, auto, h('span', {}, h('strong', {}, 'Approve this business\'s monthly rescans automatically. '),
+      'Off: each rescan waits as a draft for you. On: a rescan with a score is approved as soon as it runs, and linked platforms show it.')),
+    errBox);
+}
+
+/* ---------------- the social deep-dive (D13) ---------------- */
+
+const SOCIAL_STATE = { read: 'Read by the AI', off: 'AI switched off', not_configured: 'AI not connected', budget: 'AI budget used up', refused: 'AI declined', bad: 'Unreadable AI answer', unreachable: 'AI didn\'t answer', none: 'No posts to read' };
+
+function socialPanel(d) {
+  const c = d.company;
+  const errBox = h('p', { class: 'err', role: 'alert', hidden: true });
+  const file = h('input', { type: 'file', accept: '.csv,text/csv', 'aria-label': 'Meta Business Suite export (CSV)', required: true });
+  const followers = h('input', { type: 'text', inputmode: 'numeric', placeholder: 'e.g. 1,240', 'aria-label': 'Followers on the Page' });
+  const go = h('button', { class: 'btn primary', type: 'submit', disabled: !status.enabled }, 'Read the posts');
+  const form = h('form', { class: 'form' },
+    h('div', { class: 'row' }, h('label', { class: 'field grow' }, 'Posts export (CSV)', file, h('span', { class: 'hint' }, 'Meta Business Suite > Insights > Content > Export, the last 90 days.')),
+      h('label', { class: 'field' }, 'Followers', followers, h('span', { class: 'hint' }, 'From the Page. Optional.'))),
+    h('div', { class: 'toolbar' }, go, h('span', { class: 'small muted' }, `Scored as a ${industryName(c.industry).toLowerCase()}. Saved as a draft; the file itself isn't kept.`)), errBox);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    errBox.hidden = true;
+    const f = file.files && file.files[0];
+    if (!f) { err(errBox, new Error('Choose the CSV file you exported from Meta Business Suite.')); return; }
+    withBtn(go, 'Reading…', async () => {
+      try {
+        const csv = await f.text();
+        const r = await apiFetch(`/api/presence/companies/${c.id}/social`, { method: 'POST', body: { csv, followers: followers.value.trim() } });
+        location.assign(`?social=${r.id}`);
+      } catch (x) { err(errBox, x); }
+    });
+  });
+  return h('div', { class: 'panel', 'aria-labelledby': 'social-title' }, h('h2', { id: 'social-title' }, 'Social posts'),
+    h('p', { class: 'small muted' }, 'How often the business posts, whether people react, and whether the posts invite people in or only show the business. Kept beside the Presence Score, never in it.'),
+    d.social.length ? h('ul', { class: 'plain-list' }, d.social.map((r) => h('li', {},
+      h('a', { href: `?social=${r.id}` }, day(r.created_at)), ` · ${r.kind === 'kickoff' ? 'Kickoff' : 'Recheck'} · `,
+      r.score == null ? h('span', { class: 'muted' }, 'Too little to score') : h('span', { class: `chip ${bandClass(r.score)}` }, String(r.score)), ' ', statusChip(r.status))))
+      : h('p', { class: 'muted' }, 'No posts read yet.'),
+    form);
+}
+
+async function showSocial(id) {
+  const v = await apiFetch(`/api/presence/social/${encodeURIComponent(id)}`);
+  const errBox = h('p', { class: 'err', role: 'alert', hidden: true });
+  const act = (label, busy, path, bodyFn, ask) => {
+    const b = h('button', { class: `btn ${label === 'Approve' ? 'primary' : ''}`, type: 'button' }, label);
+    b.addEventListener('click', async () => {
+      errBox.hidden = true;
+      const payload = bodyFn ? await bodyFn() : {};
+      if (payload === null) return;
+      if (ask && !(await confirmDialog(ask[0], ask[1], label))) return;
+      await withBtn(b, busy, async () => {
+        try { await apiFetch(`/api/presence/social/${v.id}/${path}`, { method: 'POST', body: payload }); await showSocial(id); } catch (e) { err(errBox, e); }
+      });
+    });
+    return b;
+  };
+  const actions = [];
+  if (v.status === 'draft' && v.score != null) actions.push(act('Approve', 'Approving…', 'approve', null, ['Approve this reading?', 'Platforms whose tenant is linked to this business will be able to show it this social score.']));
+  if (v.status !== 'withdrawn') actions.push(act('Withdraw', 'Withdrawing…', 'withdraw', async () => { const reason = await withdrawDialog('reading'); return reason ? { reason } : null; }));
+
+  const head = h('div', { class: 'panel score-head' },
+    h('div', { class: `score-ring ${bandClass(v.score)}` }, h('span', { class: 'score-num' }, v.score == null ? '–' : String(v.score)), h('span', { class: 'small' }, v.level || 'Not scored')),
+    h('div', { class: 'grow' },
+      h('h2', {}, `${v.company_name}: social posts`),
+      h('p', { class: 'small' }, statusChip(v.status), ' ', h('span', { class: 'chip note' }, v.kind === 'kickoff' ? 'Kickoff' : 'Recheck'),
+        ` Read ${when(v.created_at)}${v.created_by_email ? ` by ${v.created_by_email}` : ''}.`,
+        v.approved_at ? ` Approved ${when(v.approved_at)}${v.approved_by_email ? ` by ${v.approved_by_email}` : ''}.` : '',
+        v.withdrawn_at ? ` Withdrawn ${when(v.withdrawn_at)}: ${v.withdraw_reason}` : ''),
+      h('p', { class: 'small' }, `${v.posts} post${v.posts === 1 ? '' : 's'} in the last ${v.window_days} days`, v.followers != null ? `, ${Number(v.followers).toLocaleString()} followers` : ', followers not given',
+        `. Scored as a ${String(v.profile_label).toLowerCase()}. `, h('strong', {}, `${SOCIAL_STATE[v.ai.state] || v.ai.state}.`), v.ai.why ? ` ${v.ai.why}` : ''),
+      v.score == null ? h('div', { class: 'notice warn' }, `Only ${v.checked_points} of 100 points could be checked, too few to score.`) : null,
+      h('div', { class: 'toolbar' }, actions), errBox));
+
+  const parts = h('div', { class: 'pillars' }, v.parts.map((p) => {
+    const pct = p.checked ? Math.round((100 * p.earned) / p.checked) : null;
+    return h('div', { class: 'pillar' }, h('div', { class: 'pillar-head' }, h('strong', {}, p.label), h('span', { class: 'muted small' }, pct == null ? 'Not checked' : `${p.earned} of ${p.checked}`)),
+      h('div', { class: 'meter', role: 'img', 'aria-label': pct == null ? `${p.label}: not checked` : `${p.label}: ${pct}%` }, h('span', { class: `fill ${bandClass(pct)}`, 'data-pct': pct == null ? 0 : pct })));
+  }));
+
+  const cmp = v.compare ? h('div', { class: 'panel' }, h('h2', {}, 'Since the kickoff'),
+    h('p', {}, `Kickoff ${v.compare.kickoff_score} on ${day(v.compare.kickoff_at)}, now ${v.score} (${v.compare.delta >= 0 ? '+' : ''}${v.compare.delta}).`),
+    h('ul', { class: 'plain-list' }, v.compare.parts.map((p) => h('li', {}, h('strong', {}, `${p.label}: `), p.before == null || p.after == null ? 'not compared' : `${p.before}% to ${p.after}%`)))) : null;
+
+  const fixes = h('div', { class: 'panel' }, h('h2', {}, 'What would help most'), v.fixes.length
+    ? h('ol', { class: 'fixes' }, v.fixes.map((c) => h('li', {}, h('strong', {}, c.label), ` (up to ${c.max - c.points} points). `, c.fix)))
+    : h('p', { class: 'muted' }, 'Nothing checked is missing points.'));
+
+  const checks = h('div', { class: 'table-wrap' }, h('table', {},
+    h('thead', {}, h('tr', {}, ['Check', 'Result', 'Points', 'What we saw'].map((t) => h('th', { scope: 'col' }, t)))),
+    h('tbody', {}, v.checks.map((c) => h('tr', {},
+      h('td', {}, h('strong', {}, c.label), h('div', { class: 'small muted' }, (v.parts.find((p) => p.key === c.part) || { label: c.part }).label)),
+      h('td', {}, checkChip(c.state)), h('td', { class: 'num' }, c.state === 'unknown' ? '' : `${c.points} / ${c.max}`), h('td', {}, c.detail || ''))))));
+
+  const sorted = v.mix.reduce((a, m) => a + m.count, 0);
+  const mix = h('div', { class: 'panel' }, h('h2', {}, 'What the posts are about'), sorted
+    ? h('ul', { class: 'plain-list' }, v.mix.filter((m) => m.count).sort((a, b) => b.count - a.count).map((m) => h('li', {},
+      h('span', { class: `chip ${m.group === 'invites' ? 'good' : 'plain'}` }, m.group === 'invites' ? 'Invites in' : 'Shows'), ' ', h('strong', {}, m.label), ` · ${m.count}`)))
+    : h('p', { class: 'muted' }, 'The posts weren\'t sorted (see the AI line above).'));
+
+  const best = h('div', { class: 'panel' }, h('h2', {}, 'Posts people reacted to most'), v.best.length
+    ? h('ol', { class: 'plain-list' }, v.best.map((b) => h('li', {}, h('div', { class: 'small muted' }, `${day(b.day)} · ${b.engaged} reactions, comments and shares${b.category_label ? ` · ${b.category_label}` : ''}`),
+      h('p', {}, b.text || '(no words)'), b.reason ? h('p', { class: 'small muted' }, b.reason) : null)))
+    : h('p', { class: 'muted' }, 'The export has no reaction counts.'));
+
+  body.replaceChildren(...[h('p', {}, h('a', { href: '/presence' }, 'All scans'), ' · ', h('a', { href: `?company=${v.company_id}` }, `${v.company_name}'s latest scan`)), head, parts, cmp, fixes,
+    h('section', { 'aria-labelledby': 'schecks-title' }, h('h2', { id: 'schecks-title', class: 'section-title' }, 'Every check'), checks),
+    h('div', { class: 'grid' }, mix, best)].filter(Boolean));
+  body.querySelectorAll('.meter .fill').forEach((el) => { el.style.width = `${el.dataset.pct}%`; });
+}
+
+async function showCompany(companyId) {
+  const { scans } = await apiFetch(`/api/presence/scans?company=${encodeURIComponent(companyId)}`);
+  if (!scans.length) { body.replaceChildren(h('p', {}, h('a', { href: '/presence' }, 'All scans')), h('div', { class: 'panel empty' }, 'This business has no scans.')); return; }
+  location.replace(`?scan=${scans[0].id}`);
 }
 
 async function linksPanel(d) {
@@ -249,7 +398,10 @@ async function linksPanel(d) {
 if (body) {
   try {
     status = await apiFetch('/api/presence/status');
-    const id = new URLSearchParams(location.search).get('scan');
-    if (id) await showScan(id); else await showList();
+    const qs = new URLSearchParams(location.search);
+    if (qs.get('scan')) await showScan(qs.get('scan'));
+    else if (qs.get('social')) await showSocial(qs.get('social'));
+    else if (qs.get('company')) await showCompany(qs.get('company'));
+    else await showList();
   } catch (e) { showLoadError(body, e); }
 }

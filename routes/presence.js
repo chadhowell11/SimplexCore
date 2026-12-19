@@ -5,8 +5,9 @@
 import { Router } from 'express';
 import { HttpError } from '../lib/errors.js';
 import { requireOperator } from '../lib/auth/session.js';
-import { collectPresence, findPlaces, presenceStatus, SourceError, isPlaceId, DESIGN_PURPOSE } from '../lib/presence.js';
-import { saveScan, getScan, listScans, decideScan, linkTenant, unlinkTenant } from '../lib/presence-store.js';
+import { collectPresence, findPlaces, presenceStatus, SourceError, isPlaceId, DESIGN_PURPOSE, SOCIAL_PURPOSE, readPosts } from '../lib/presence.js';
+import { saveScan, getScan, listScans, decideScan, linkTenant, unlinkTenant, setAutoApprove } from '../lib/presence-store.js';
+import { runSocial, getSocial, decideSocial } from '../lib/presence-social.js';
 import { profileList, profileFor } from '../lib/logic/presence/profiles.js';
 import { spentThisMonth } from '../lib/ai.js';
 
@@ -16,19 +17,20 @@ const who = (/** @type {any} */ req) => ({ operatorId: req.operator.id, ip: req.
 /** One scan at a time per server: a scan holds Google's quota and the model for up to a minute. */
 let running = false;
 
-/** @param {{ statusFn?: typeof presenceStatus, collect?: typeof collectPresence, find?: typeof findPlaces }} [deps] tests only */
+/** @param {{ statusFn?: typeof presenceStatus, collect?: typeof collectPresence, find?: typeof findPlaces, read?: typeof readPosts }} [deps] tests only */
 export function presenceRoutes(deps = {}) {
   const status = deps.statusFn || presenceStatus;
   const collect = deps.collect || collectPresence;
   const find = deps.find || findPlaces;
+  const read = deps.read || readPosts;
   const r = Router();
   r.use(requireOperator);
 
   r.get('/status', wrap(async (_req, res) => {
     const s = status();
-    let spent = null;
-    try { spent = await spentThisMonth(DESIGN_PURPOSE); } catch { /* said as unknown */ }
-    res.json({ ...s, spentCents: spent === null ? null : Math.ceil(spent / 10_000), industries: profileList() });
+    const cents = async (/** @type {string} */ purpose) => { try { return Math.ceil((await spentThisMonth(purpose)) / 10_000); } catch { return null; } };   // unknown, never 0
+    const [spentCents, socialSpentCents] = await Promise.all([cents(DESIGN_PURPOSE), cents(SOCIAL_PURPOSE)]);
+    res.json({ ...s, spentCents, socialSpentCents, industries: profileList() });
   }));
 
   r.get('/find', wrap(async (req, res) => {
@@ -71,6 +73,25 @@ export function presenceRoutes(deps = {}) {
       res.json(await decideScan(String(req.params.id), action, { ...who(req), reason: req.body && req.body.reason }));
     }));
   }
+
+  // The social deep-dive (D13): an operator uploads a company's Meta Business Suite export. Its body limit is set in
+  // app.js (256 kB) before the API's 32 kB parser.
+  r.post('/companies/:id/social', wrap(async (req, res) => {
+    if (!status().enabled) throw new HttpError(409, 'PRESENCE_OFF', 'Presence scans are switched off on this server (SXC_PRESENCE).');
+    const b = req.body || {};
+    res.status(201).json(await runSocial({ companyId: String(req.params.id), csv: b.csv, followers: b.followers, ...who(req), read }));
+  }));
+  r.get('/social/:id', wrap(async (req, res) => { res.json(await getSocial(String(req.params.id))); }));
+  for (const action of /** @type {const} */ (['approve', 'withdraw'])) {
+    r.post(`/social/:id/${action}`, wrap(async (req, res) => {
+      res.json(await decideSocial(String(req.params.id), action, { ...who(req), reason: req.body && req.body.reason }));
+    }));
+  }
+
+  // Monthly rescans (D14): approve this company's without reading them first, or not.
+  r.put('/companies/:id/auto-approve', wrap(async (req, res) => {
+    res.json(await setAutoApprove(String(req.params.id), (req.body || {}).on, who(req)));
+  }));
 
   r.put('/links/:product/:tenant', wrap(async (req, res) => {
     await linkTenant({ productKey: String(req.params.product), tenantId: String(req.params.tenant), companyId: String((req.body || {}).companyId || '') }, who(req));

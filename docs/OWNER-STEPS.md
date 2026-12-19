@@ -1,65 +1,65 @@
-# Owner steps
+# Owner steps: one running checklist
 
-Things only the owner can do (accounts, money, production data, DNS). In order; each says what it unlocks.
+Everything only the owner can do (accounts, keys, money, DNS, a platform's database), and the checks to run after each
+deploy. Claude keeps this list current with every change; a box is ticked only when the owner has said it is done.
+`[x]` done, `[ ]` to do, *optional* where it is your call.
 
-## To bring SimplexCore up
-1. **Create a Supabase project for SimplexCore** (its own, not a platform's). Copy the *Session pooler* connection
-   string (Project Settings > Database). This becomes `SXC_DATABASE_URL`.
-2. **Create the Render web service** from this repository (`render.yaml` is the blueprint: Node, `npm ci`,
-   `npm start`, health check `/healthz`). Set:
-   - `SXC_DATABASE_URL` — from step 1.
-   - `SXC_TOTP_KEY` — 64 hex characters. Make one with `openssl rand -hex 32` and keep a copy in your password manager:
-     losing it means every operator re-enrolls their authenticator.
-   - `SXC_PUBLIC_ORIGIN` — the console's address, e.g. `https://console.simplexit.com`.
-   - `NODE_ENV=production`.
-3. **Point the console's domain at Render** (a CNAME to the service, then add it under the service's Custom Domains).
-4. **Make your operator account.** In the Render service's Shell:
-   `node scripts/grant-operator.js you@yourdomain.com "Your Name"`. It prints a password once. Sign in, scan the QR
-   with your authenticator app, enter the code. Then use **Change password** in the sidebar to pick one you can remember.
-5. **Check the four health URLs** on the Platforms page (Edit to correct one). Expected: `restful.menu/healthz`,
-   `tatamiway.com/healthz`, `morphsight.net/api/health`, `ownhealth.fit/healthz`.
+Every key below goes on **SimplexCore's Render service > Environment**. Saving it redeploys; the previous version stays
+live until the new one passes its health check.
 
-At this point you have health and uptime for all four platforms. Nothing has touched them.
+## 1. SimplexCore itself (Phase 1)
+- [x] Supabase project for SimplexCore (its own), Session pooler address set as `SXC_DATABASE_URL`.
+- [x] Render web service from this repository, with `SXC_DATABASE_URL`, `SXC_TOTP_KEY` (keep a copy in your password
+      manager: losing it means every operator re-enrolls their authenticator) and `NODE_ENV=production`.
+- [x] Your operator account (`node scripts/grant-operator.js you@yourdomain.com "Your Name"` in the Render Shell),
+      signed in with your authenticator, password changed.
+- [x] The four health URLs show **Up** on the Platforms page (`restful.menu/healthz`, `tatamiway.com/healthz`,
+      `morphsight.net/api/health`, `ownhealth.fit/healthz`).
+- [ ] **The console's own address** (still to decide: name and domain). Then: a CNAME to the Render service, add it
+      under the service's Custom Domains, and set `SXC_PUBLIC_ORIGIN`, e.g. `https://console.simplexit.com`.
 
-## Alerts by email
-1. In Resend, verify a sending domain (or use one already verified for another platform) and create an API key with
-   "Sending access" only.
-2. On SimplexCore's Render service set `SXC_RESEND_KEY` (the key), `SXC_ALERT_FROM` (for example
-   `SimplexCore <alerts@yourdomain.com>`, on the verified domain) and `SXC_ALERT_TO` (one or more addresses,
-   comma-separated).
-3. After the deploy, open **Platforms** and press **Send a test alert**. If Resend refuses it, the page says why.
+## 2. Alerts and the database certificate (PR 4)
+- [x] Resend: `SXC_RESEND_KEY`, `SXC_ALERT_FROM`, `SXC_ALERT_TO` set.
+- [x] `SXC_DATABASE_CA` set and deployed.
+- [ ] *Test:* Platforms > **Send a test alert** and see it arrive. If Resend refuses it, the page says why.
 
-## Checking the database certificate
-1. In Supabase: **Project Settings > Database > SSL Configuration > Download certificate**.
-2. Open the file in a text editor, copy everything including the `-----BEGIN CERTIFICATE-----` and
-   `-----END CERTIFICATE-----` lines, and paste it as `SXC_DATABASE_CA` on Render.
-3. Save and deploy. If the deploy fails with a certificate error, delete `SXC_DATABASE_CA` and redeploy (the previous
-   version stays live meanwhile), then tell Claude what the log said.
-4. Once it is up, the `?sslmode=no-verify` on `SXC_DATABASE_URL` no longer matters; you can leave it or remove it.
+## 3. The Presence Score (PR 5)
+- [ ] `SXC_GOOGLE_KEY`: in Google Cloud (a project with billing on) enable **Places API (New)** and **PageSpeed
+      Insights API**, create an API key restricted to those two. Restful's `TS_PRESENCE_GOOGLE_KEY` can be reused if it
+      already has both.
+- [ ] `SXC_AI_KEY`: an Anthropic API key (console.anthropic.com > API keys). Restful's `TS_AI_API_KEY` can be reused.
+- [ ] *Optional* `SXC_PRESENCE_AI_CENTS`: the monthly AI budget in cents, default 2500 ($25). It applies separately to
+      the design grade and to reading social posts, so the most both can spend in a month is twice this.
+- [ ] *Test:* open **Presence**, find a business you know on Google, **Scan**. Expect a score, the industry it detected,
+      five local searches and a design grade. A source that isn't connected says so on the page, never a blank.
+- [ ] *Test:* **Approve** it, then **Platform tenants > Link** it to a tenant. (No platform shows it yet; see step 5.)
 
-## Optional: tenants, domains and sign-in counts (your call, per platform)
-This is an **additive change to that platform's production database**: it adds a schema of views and a read-only login.
-It changes no table, row or code, and is removed with two statements (bottom of each script). Not for OwnHealth.
-1. Open `setup/<platform>.sql`, read it, and run it in that platform's Supabase SQL editor.
-2. In the same editor: `alter role simplexcore_reader with password '<long random password>';`
-3. On SimplexCore's Render service set `SXC_READER_RESTFUL` (or `_TATAMIWAY`, `_MORPHSIGHT`) to
-   `postgres://simplexcore_reader.<project-ref>:<password>@<pooler-host>:5432/postgres`.
-4. Within 15 minutes the platform's tenants, domains and activity appear. A wrong address shows as "Couldn't read" with
-   the reason, never as an empty list.
+## 4. Social posts and monthly rescans (this PR)
+Nothing new to set: both use the keys from step 3.
+- [ ] *Test the social deep-dive:* in Meta Business Suite for a Page you manage, **Insights > Content > Export**, the
+      last 90 days, as CSV. On a scan's report, under **Social posts**, choose the file, type the Page's follower count,
+      **Read the posts**. Expect a score out of 100, what the posts are about, and the posts people reacted to most.
+      Then **Approve** it.
+- [ ] *Test monthly rescans:* on a scan's report press **Make baseline**. The **Over time** panel then says when the
+      next monthly rescan runs (09:00 UTC on the first morning of each month, or the next morning if one is due). After
+      it runs, the rescan appears there as a draft to approve.
+- [ ] *Optional, per business:* tick **Approve this business's monthly rescans automatically** if you trust them to go
+      to the platform without reading them first. A rescan with too little to score is never approved this way.
 
-## The Presence Score (scan any business)
-1. **Google.** In Google Cloud, in a project with billing on, enable **Places API (New)** and **PageSpeed Insights
-   API**, then create an API key and restrict it to those two APIs (Restful's key, `TS_PRESENCE_GOOGLE_KEY`, can be
-   reused if it already has both). Set it on SimplexCore's Render service as `SXC_GOOGLE_KEY`.
-2. **The design grade.** Create an Anthropic API key (console.anthropic.com > API keys; Restful's `TS_AI_API_KEY` can be
-   reused) and set it as `SXC_AI_KEY`.
-3. Optional: `SXC_PRESENCE_AI_CENTS` (the monthly design-grade budget in cents; default 2500, $25).
-4. After the deploy, open **Presence** and scan a business you know. A source that isn't connected says so on the page.
-5. **Only when a platform is ready to show scores to its tenants** (a later, separate change to that platform): make a
-   random key of at least 32 characters (`openssl rand -hex 32`) and set it as `SXC_FEED_KEY_RESTFUL` (or
-   `_TATAMIWAY`, `_MORPHSIGHT`) here and on that platform. Until then every platform's feed is off.
+## 5. Later, your call per platform
+- [ ] *Optional* **Tenants, domains and sign-in counts.** An additive change to that platform's production database
+      (a schema of views and a read-only login; no table, row or code changes; two statements remove it). Not OwnHealth.
+      1. Read `setup/<platform>.sql` and run it in that platform's Supabase SQL editor.
+      2. In the same editor: `alter role simplexcore_reader with password '<long random password>';`
+      3. Set `SXC_READER_RESTFUL` (or `_TATAMIWAY`, `_MORPHSIGHT`) to
+         `postgres://simplexcore_reader.<project-ref>:<password>@<pooler-host>:5432/postgres`.
+      4. *Test:* within 15 minutes its tenants appear on **Tenants**. A wrong address shows "Couldn't read" with why.
+- [ ] *When a platform is ready to show scores to its tenants* (a separate change to that platform, after your go):
+      make a key with `openssl rand -hex 32` and set it as `SXC_FEED_KEY_RESTFUL` (or `_TATAMIWAY`, `_MORPHSIGHT`)
+      here and on that platform. Until then every platform's feed is off.
 
-## Turning it off
-- `SXC_MONITOR=off` on Render stops all polling at once.
-- `SXC_PRESENCE=off` stops Presence scans; `SXC_AI=off` stops every model call.
+## Switches, if something goes wrong
+- `SXC_MONITOR=off` stops all polling and the monthly rescans at once.
+- `SXC_PRESENCE=off` stops scans, social readings and rescans; `SXC_AI=off` stops every model call (scans still run
+  without the design grade; social posts are still scored without the AI's reading).
 - On a platform: `drop schema simplexcore cascade; drop role simplexcore_reader;`

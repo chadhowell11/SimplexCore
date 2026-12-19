@@ -60,6 +60,19 @@ speed = await fake(async (req) => {
 });
 ai = await fake(async (_req, body) => {
   calls.ai += 1;
+  const schema = body.output_config.format.schema;
+  if (schema.properties.posts) {   // the social deep-dive: sort every post given, rate the ones asked for
+    calls.social = (calls.social || 0) + 1;
+    const text = body.messages[0].content;
+    const ids = [...text.matchAll(/^#(\d+) · /gm)].map((m) => Number(m[1]));
+    const rate = (/Rate these posts: ([\d, ]+)\./.exec(text) || ['', ''])[1].split(',').map((x) => Number(x.trim())).filter(Boolean);
+    const cats = schema.properties.posts.items.properties.category.enum;
+    const qk = schema.properties.posts.items.properties.ratings.required;
+    return { body: { id: 'msg_s', type: 'message', role: 'assistant', model: 'claude-opus-5-5', stop_reason: 'end_turn',
+      content: [{ type: 'text', text: JSON.stringify({ summary: 'A good mix of classes and invitations.', posts: ids.map((i, k) => ({ i, category: cats[k % cats.length], reason: 'Seen in the post.',
+        ...(rate.includes(i) ? { ratings: Object.fromEntries(qk.map((x) => [x, 'good'])) } : {}) })) }) }],
+      usage: { input_tokens: 2000, output_tokens: 600 } } };
+  }
   const keys = body.output_config.format.schema.properties.items.items.properties.key.enum;
   return { body: { id: 'msg_test', type: 'message', role: 'assistant', model: 'claude-opus-5-5', stop_reason: 'end_turn',
     content: [{ type: 'text', text: JSON.stringify({ summary: 'A clean, current site.', items: keys.map((k) => ({ key: k, rating: k === 'hero' ? 'fair' : 'good', reason: 'Seen in the screenshot.' })) }) }],
@@ -233,4 +246,156 @@ test('baseline and comparison; Google\'s details are dropped after 30 days, the 
   assert.deepEqual(Object.keys(after.facts.google.place), ['id']);
   assert.ok(after.result.checks.filter((c) => c.source === 'google' && c.state !== 'unknown').every((c) => /removed after 30 days/.test(c.detail)));
   assert.equal(await store.pruneGoogleDetails(), 0, 'once only');
+});
+
+/* ---------------- the social deep-dive (D13) ---------------- */
+
+const day = (n) => new Date(Date.now() - n * 86_400_000);
+const mdy = (d) => `${String(d.getUTCMonth() + 1).padStart(2, '0')}/${String(d.getUTCDate()).padStart(2, '0')}/${d.getUTCFullYear()} 10:00`;
+const exportCsv = (n, words = 'Open mat Saturday, bring a friend to class.') => ['Post ID,Publish time,Description,Post type,Reactions,Comments,Shares',
+  ...Array.from({ length: n }, (_, k) => `${k + 1},${mdy(day(1 + k * 3))},"${words} #${k}",Photo,${10 + k},${k % 3},1`)].join('\n');
+
+test('social: an export is read, sorted by the AI under the company\'s industry, scored and kept as a draft kickoff', async () => {
+  const companyId = (await store.getScan(scanId)).scan.company_id;
+  const before = calls.social || 0;
+  const r = await call(`/api/presence/companies/${companyId}/social`, { method: 'POST', body: { csv: exportCsv(24), followers: '1,240' } });
+  assert.equal(r.status, 201, JSON.stringify(r.body));
+  assert.equal(calls.social, before + 1);
+  assert.equal(r.body.kind, 'kickoff');
+  assert.equal(r.body.status, 'draft');
+  assert.equal(r.body.profile, 'martial_arts');
+  assert.equal(r.body.posts, 24);
+  assert.equal(r.body.followers, 1240);
+  assert.equal(r.body.ai.state, 'read');
+  assert.equal(r.body.ai.counted, true);
+  assert.ok(r.body.score > 0 && r.body.score <= 100, `score ${r.body.score}`);
+  assert.ok(r.body.mix.some((m) => m.key === 'class_photo' && m.count > 0), 'the dojo\'s own categories');
+  const kept = (await q('select posts from core.presence_social where id = $1', [r.body.id]))[0].posts;
+  assert.ok(kept.every((p) => !('text' in p)), 'a post\'s words are not kept');
+  const spend = (await q('select outcome from core.ai_usage where purpose = \'presence_social\''));
+  assert.deepEqual(spend.map((x) => x.outcome), ['ok']);
+  assert.equal((await q('select count(*)::int n from core.audit_log where action = \'presence.social\''))[0].n, 1);
+  // It shows on the scan report.
+  assert.equal((await call(`/api/presence/scans/${scanId}`)).body.social[0].id, r.body.id);
+});
+
+test('social: a second reading is a recheck compared with the kickoff; the feed shows only an approved one', async () => {
+  const companyId = (await store.getScan(scanId)).scan.company_id;
+  const feed = () => fetch(`${base}/feed/v1/presence/restful/t1`, { headers: { authorization: `Bearer ${'f'.repeat(40)}` } }).then((x) => x.json());
+  const r = await call(`/api/presence/companies/${companyId}/social`, { method: 'POST', body: { csv: exportCsv(6), followers: '' } });
+  assert.equal(r.status, 201);
+  assert.equal(r.body.kind, 'recheck');
+  assert.ok(r.body.compare, 'compared with the kickoff');
+  assert.equal(r.body.compare.delta, r.body.score - r.body.compare.kickoff_score);
+  assert.equal(r.body.checks.find((c) => c.key === 'engagement_rate').state, 'unknown', 'no followers: not checked, never a miss');
+  assert.equal((await feed()).social, null, 'a draft is never served');
+  assert.equal((await call(`/api/presence/social/${r.body.id}/approve`, { method: 'POST', body: {} })).status, 200);
+  assert.equal((await call(`/api/presence/social/${r.body.id}/approve`, { method: 'POST', body: {} })).body.code, 'SOCIAL_NOT_DRAFT');
+  const f = await feed();
+  assert.equal(f.social.id, r.body.id);
+  assert.equal(f.social.score, r.body.score);
+  assert.equal(f.social.compare, null, 'the kickoff isn\'t approved, so a tenant isn\'t shown a comparison with it');
+  assert.ok(!('posts_list' in f.social) && typeof f.social.posts === 'number');
+  assert.equal((await call(`/api/presence/social/${r.body.id}/withdraw`, { method: 'POST', body: { reason: 'Wrong page.' } })).status, 200);
+  assert.equal((await feed()).social, null, 'withdrawn leaves the feed');
+  const a = (await q('select detail from core.audit_log where action = \'presence.social_withdraw\''))[0].detail;
+  assert.deepEqual(a, { from: { status: 'approved' }, to: { status: 'withdrawn', reason: 'Wrong page.' } });
+});
+
+test('social: a file that isn\'t an export, a bad follower count, a missing company and an oversized body each say why', async () => {
+  const companyId = (await store.getScan(scanId)).scan.company_id;
+  const post = (id, body) => call(`/api/presence/companies/${id}/social`, { method: 'POST', body });
+  assert.equal((await post(companyId, { csv: 'name,city\nA,B', followers: '' })).status, 400);
+  assert.equal((await post(companyId, { csv: '', followers: '' })).status, 400);
+  assert.equal((await post(companyId, { csv: exportCsv(3), followers: 'lots' })).status, 400);
+  assert.equal((await post('999999', { csv: exportCsv(3), followers: '' })).status, 404);
+  const big = await post(companyId, { csv: exportCsv(3) + '\n'.repeat(130_000), followers: '' });
+  assert.equal(big.status, 400, 'over 120,000 characters is the operator\'s 400');
+  assert.match(big.body.message, /larger than an export/);
+  const huge = await post(companyId, { csv: 'x'.repeat(300_000), followers: '' });
+  assert.equal(huge.status, 413);
+  assert.equal(huge.body.code, 'TOO_LARGE');
+  // Every other API route keeps its 32 kB limit.
+  assert.equal((await call('/api/presence/scans', { method: 'POST', body: { website: 'x'.repeat(40_000) } })).status, 413);
+});
+
+test('social: the AI\'s budget, switched off and not configured are their own states; the posts are still scored', async () => {
+  const companyId = (await store.getScan(scanId)).scan.company_id;
+  const before = calls.social;
+  process.env.SXC_PRESENCE_AI_CENTS = '0';
+  try {
+    const r = await call(`/api/presence/companies/${companyId}/social`, { method: 'POST', body: { csv: exportCsv(24), followers: '900' } });
+    assert.equal(r.body.ai.state, 'budget');
+    assert.equal(r.body.checks.find((c) => c.key === 'quality').state, 'unknown');
+    assert.ok(r.body.score !== null, 'consistency and engagement still score');
+  } finally { delete process.env.SXC_PRESENCE_AI_CENTS; }
+  process.env.SXC_AI = 'off';
+  try { assert.equal((await call(`/api/presence/companies/${companyId}/social`, { method: 'POST', body: { csv: exportCsv(5), followers: '' } })).body.ai.state, 'off'); }
+  finally { delete process.env.SXC_AI; }
+  assert.equal(calls.social, before, 'no call was made');
+  const st = await call('/api/presence/status');
+  assert.ok(st.body.socialSpentCents >= 1);
+});
+
+/* ---------------- monthly rescans (D14) ---------------- */
+
+const rescans = await import('../../lib/presence-rescans.js');
+const monitor = await import('../../lib/monitor.js');
+const viaSite = (input, o) => presence.collectPresence(input, { ...o, site: SITE });
+
+test('rescans: a company with a baseline is rescanned once a month the way its baseline was; a failure stays due', async () => {
+  const now = new Date();
+  const due = await store.rescansDue(now);
+  assert.equal(due.length, 1);
+  assert.equal(due[0].input.industry, 'martial_arts');
+  const failed = await rescans.monthlyRescans({ now, collect: async () => { throw new Error('Google is down'); }, log: () => {} });
+  assert.deepEqual([failed.due, failed.done, failed.failed.length], [1, 0, 1]);
+  assert.equal((await store.rescansDue(now)).length, 1, 'still due');
+  const ok = await rescans.monthlyRescans({ now, collect: viaSite, log: () => {} });
+  assert.deepEqual([ok.due, ok.done, ok.approved], [1, 1, 0]);
+  const m = (await q('select * from core.presence_scans where source = \'monthly\''));
+  assert.equal(m.length, 1);
+  assert.equal(m[0].status, 'draft', 'waits for an operator');
+  assert.equal(await store.autoApprove(String(m[0].id)), false, 'not approved while the company hasn\'t chosen it');
+  assert.equal(m[0].profile_key, 'martial_arts');
+  assert.equal(m[0].industry_source, 'operator', 'pinned to the baseline\'s industry');
+  assert.equal((await store.rescansDue(now)).length, 0, 'done for the month');
+  const g = await call(`/api/presence/scans/${m[0].id}`);
+  assert.ok(g.body.trend.points.some((p) => p.baseline) && g.body.trend.points.some((p) => p.id === String(m[0].id)));
+  assert.ok(/^\d{4}-/.test(g.body.trend.next_rescan), 'next month');
+  assert.equal(g.body.company.auto_approve_monthly, false);
+});
+
+test('rescans: auto-approve is the operator\'s choice per company; only a scored rescan is approved, and it is audited', async () => {
+  const companyId = (await store.getScan(scanId)).scan.company_id;
+  assert.equal((await call(`/api/presence/companies/${companyId}/auto-approve`, { method: 'PUT', body: { on: 'yes' } })).status, 400);
+  assert.equal((await call(`/api/presence/companies/${companyId}/auto-approve`, { method: 'PUT', body: { on: true } })).status, 200);
+  assert.deepEqual((await q('select detail from core.audit_log where action = \'presence.auto_approve\''))[0].detail, { from: { auto_approve_monthly: false }, to: { auto_approve_monthly: true } });
+  await q('update core.presence_scans set created_at = created_at - interval \'40 days\' where source = \'monthly\'');
+  const r = await rescans.monthlyRescans({ collect: viaSite, log: () => {} });
+  assert.deepEqual([r.done, r.approved], [1, 1]);
+  const latest = (await q('select * from core.presence_scans where source = \'monthly\' order by created_at desc limit 1'))[0];
+  assert.equal(latest.status, 'approved');
+  assert.equal(latest.approved_by, null, 'no operator');
+  const a = (await q('select operator_id, detail from core.audit_log where action = \'presence.approve\' and operator_id is null'))[0];
+  assert.equal(a.detail.to.by, 'auto_approve_monthly');
+  // The feed's trend is approved scans only.
+  const f = await fetch(`${base}/feed/v1/presence/restful/t1`, { headers: { authorization: `Bearer ${'f'.repeat(40)}` } }).then((x) => x.json());
+  assert.equal(f.latest.id, String(latest.id));
+  assert.ok(f.trend.length >= 1 && f.trend.every((p) => typeof p.score === 'number'));
+  // A console scan is never auto-approved, whatever the setting.
+  const found = await viaSite({ placeId: PLACE_ID }, {});
+  const saved = await store.saveScan(found, { operatorId: opId });
+  assert.equal(await store.autoApprove(String(saved.scan.id)), false);
+});
+
+test('rescans: the monitor runs them only in their hour, only with presence on', async () => {
+  let ran = 0;
+  const run = async () => { ran += 1; return { due: 0, done: 0, approved: 0, failed: [] }; };
+  const hour = (h) => () => new Date(Date.UTC(2026, 11, 19, h, 5));
+  assert.equal(await monitor.rescanTick({ now: hour(8), run }), null);
+  assert.deepEqual(await monitor.rescanTick({ now: hour(rescans.RESCAN_HOUR_UTC), run }), { due: 0, done: 0, approved: 0, failed: [] });
+  process.env.SXC_PRESENCE = 'off';
+  try { assert.equal(await monitor.rescanTick({ now: hour(rescans.RESCAN_HOUR_UTC), run }), null); } finally { delete process.env.SXC_PRESENCE; }
+  assert.equal(ran, 1);
 });
