@@ -4,5 +4,5 @@ export const NAV = [
   { key: 'tenants', href: '/tenants', label: 'Tenants', icon: 'tenants', desc: 'Every tenant on every platform, as of the last read.' },
   { key: 'domains', href: '/domains', label: 'Domains', icon: 'domains', desc: 'Every custom domain and subdomain, and its state.' },
   { key: 'activity', href: '/activity', label: 'Activity', icon: 'activity', desc: 'How many people sign in to each platform. Counts only.' },
-  { key: 'products', href: '/products', label: 'Platforms', icon: 'products', desc: 'The platforms SimplexCore watches, how it reaches them, and the change log.' },
+  { key: 'products', href: '/products', label: 'Platforms', icon: 'products', desc: 'The platforms SimplexCore watches, how it reaches them, alerts, and the change log.' },
 ];

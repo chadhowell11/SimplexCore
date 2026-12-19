@@ -31,3 +31,13 @@ now; see `docs/ROADMAP.md`.
 **D8 (2026-12-19) — Operators change their own password in the console.** The printed one-time password is for the
 first sign-in. "Change password" (sidebar) needs the current password, counts a wrong one toward the sign-in lockout,
 signs out every other device and keeps this one. A forgotten password is still `grant-operator.js --reset`.
+
+**D9 (2026-12-19) — Alerts by email through an outbox (Phase 1b).** Owner: "Proceed." An alert row is written in
+the same transaction as the change it reports and sent by Resend with its id as the idempotency key. Down means three
+failed checks in a row, so a single blip emails nobody; a data read must fail for an hour first. Not configured is its
+own state, never "failed", and the console has a test button.
+
+**D10 (2026-12-19) — Database certificates are checked when `SXC_DATABASE_CA` is set.** The first deploy used
+`sslmode=no-verify` (encrypted, unverified). With Supabase's CA certificate in `SXC_DATABASE_CA`, every connection
+checks it and an address's `sslmode` can no longer turn that off. Left unset, behaviour is unchanged, so the switch
+is the owner's.

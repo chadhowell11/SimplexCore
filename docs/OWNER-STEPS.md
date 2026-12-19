@@ -21,6 +21,22 @@ Things only the owner can do (accounts, money, production data, DNS). In order; 
 
 At this point you have health and uptime for all four platforms. Nothing has touched them.
 
+## Alerts by email
+1. In Resend, verify a sending domain (or use one already verified for another platform) and create an API key with
+   "Sending access" only.
+2. On SimplexCore's Render service set `SXC_RESEND_KEY` (the key), `SXC_ALERT_FROM` (for example
+   `SimplexCore <alerts@yourdomain.com>`, on the verified domain) and `SXC_ALERT_TO` (one or more addresses,
+   comma-separated).
+3. After the deploy, open **Platforms** and press **Send a test alert**. If Resend refuses it, the page says why.
+
+## Checking the database certificate
+1. In Supabase: **Project Settings > Database > SSL Configuration > Download certificate**.
+2. Open the file in a text editor, copy everything including the `-----BEGIN CERTIFICATE-----` and
+   `-----END CERTIFICATE-----` lines, and paste it as `SXC_DATABASE_CA` on Render.
+3. Save and deploy. If the deploy fails with a certificate error, delete `SXC_DATABASE_CA` and redeploy (the previous
+   version stays live meanwhile), then tell Claude what the log said.
+4. Once it is up, the `?sslmode=no-verify` on `SXC_DATABASE_URL` no longer matters; you can leave it or remove it.
+
 ## Optional: tenants, domains and sign-in counts (your call, per platform)
 This is an **additive change to that platform's production database**: it adds a schema of views and a read-only login.
 It changes no table, row or code, and is removed with two statements (bottom of each script). Not for OwnHealth.
