@@ -56,6 +56,12 @@ console to call it and retire Restful's copy. TatamiWay (dojos) and MorphSight (
 Domains and TLS status, social posting, transactional email, billing events, AI budget and keys — in the order the plan
 doc sets out.
 
+## Standards — UI/UX (written, D13)
+`docs/UI-UX-STANDARD.md`: navigation, icons, no emoji, layout, wrapping, phones and the home-screen app, refresh,
+feedback, theme and testing, each rule with its source. **Next:** bring SimplexCore's own console up to it (`dvh`,
+16 px fields, touch icon and manifest), then close each platform's gaps in §13 one at a time with the owner's go-ahead,
+and ship the shared front-end pieces it names as part of the Core Kit's admin UI.
+
 ## Phase 3 — Core Kit and the platform template
 Shared packages (tenancy, feature switches, Stripe, email, domains, health, admin UI) and a starter repository, so a new
 client platform starts with all of it working and is watched by SimplexCore from its first deploy.

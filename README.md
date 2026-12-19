@@ -9,6 +9,7 @@ Plan: https://claude.ai/artifact/WZzEtmwdFDE887VYg8Z84E
 - `CLAUDE.md` — the rules (SimplexCore watches; it never changes a platform).
 - `ARCHITECTURE.md` — how it works. `docs/ROADMAP.md` — what is next. `docs/DECISIONS.md` — why.
 - `docs/OWNER-STEPS.md` — what only the owner can do to bring it up.
+- `docs/UI-UX-STANDARD.md` — the base UI/UX rules every platform conforms to (nav, icons, phones, refresh).
 
 ## Run it locally
 ```sh
