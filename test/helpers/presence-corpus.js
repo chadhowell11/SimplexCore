@@ -131,3 +131,49 @@ export function toCoreFacts(f, signals) {
 
 /** Check keys that were renamed when the engine left restaurants behind. */
 export const KEY_MAP = Object.freeze({ menu: 'offer', direct_order: 'key_action' });
+
+/* ---------------- the Social score's corpus (D14) ---------------- */
+
+const CATS = ['food_photo', 'special_offer', 'event', 'hours_news', 'question_poll', 'behind_scenes', 'guests', 'local_community', 'contest', 'video', 'timely_fun'];
+const WORDS = ['Fresh pizza tonight!', 'Who is coming to trivia on Thursday? Tell us below', 'Meet Ana, our new pastry chef', 'Closed Monday for the holiday',
+  'Happy Friday 🍕', 'Thanks to everyone who came out for the 5K', 'Win a $50 gift card: share this post', '', 'Our team prepping the brisket at 5am',
+  'Live music Saturday from 7 to 10. Book a table at the link.'];
+
+/**
+ * One Social case in Restful's shape: posts (newest first, numbered), a follower count, today, and the AI's state and
+ * answer, including answers that skip a post or a rating so the "couldn't read" path is covered. @param {() => number} R
+ */
+export function socialCase(R) {
+  const today = `2026-12-${String(1 + Math.floor(R() * 28)).padStart(2, '0')}`;
+  const n = pick(R, [0, 1, 3, 8, 13, 26, 40, 70]);
+  const hasCounts = maybe(R, 0.8); const hasComments = maybe(R, 0.7);
+  const posts = [];
+  for (let k = 0; k < n; k++) {
+    const age = Math.floor(R() * 89);
+    const d = new Date(Date.parse(`${today}T00:00:00Z`) - age * 86_400_000).toISOString().slice(0, 10);
+    posts.push({ i: 0, day: d, text: pick(R, WORDS), kind: pick(R, ['photo', 'video', 'link', 'text', null]), link: maybe(R) ? `https://www.facebook.com/p/${k}` : null,
+      reactions: hasCounts ? Math.floor(R() * 60) : null, comments: hasComments ? Math.floor(R() * 8) : null, shares: hasCounts ? Math.floor(R() * 5) : null, reach: null });
+  }
+  posts.sort((a, b) => (a.day < b.day ? 1 : a.day > b.day ? -1 : 0));
+  posts.forEach((p, k) => { p.i = k + 1; });
+  const followers = pick(R, [null, 0, 150, 1240, 9800]);
+  const state = pick(R, ['read', 'read', 'read', 'off', 'budget', 'not_configured', 'bad']);
+  let ai = { state, why: null };
+  if (state === 'read') {
+    const sorted = posts.slice(0, 60);
+    const sample = sorted.filter((p) => p.text && p.text.length >= 10).slice(0, 20).map((p) => p.i);
+    const skip = maybe(R, 0.08);
+    const answers = sorted.filter((_, k) => !(skip && k === 0)).map((p) => ({ i: p.i, category: pick(R, CATS), reason: 'Seen in the post.',
+      ...(sample.includes(p.i) ? { ratings: { hook: pick(R, ['good', 'fair', 'poor']), next_step: pick(R, ['good', 'fair', 'poor']), readable: pick(R, ['good', 'fair', 'poor']), voice: pick(R, ['good', 'fair', 'poor']) } } : {}) }));
+    ai = { state, why: null, data: { posts: answers, summary: maybe(R) ? 'Mostly food photos, few questions.' : undefined } };
+  }
+  return { posts, followers, today, ai };
+}
+
+/** The seeded Social corpus. @param {number} [seed] @param {number} [n] */
+export function socialCorpus(seed = 1213, n = 600) {
+  const R = rng(seed);
+  return Array.from({ length: n }, () => socialCase(R));
+}
+/** Restful's social check keys, as SimplexCore names them. */
+export const SOCIAL_KEY_MAP = Object.freeze({ shows_restaurant: 'shows_business' });

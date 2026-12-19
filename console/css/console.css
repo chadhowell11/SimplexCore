@@ -141,7 +141,17 @@ textarea { resize: vertical; }
 .meter { height: 8px; border-radius: 999px; background: var(--panel-2); overflow: hidden; }
 .meter .fill { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--muted); }
 .meter .fill.good { background: var(--good); } .meter .fill.warn { background: var(--warn); } .meter .fill.bad { background: var(--bad); }
+/* Over time (D15) and the social deep-dive (D14) */
+.trend { margin: 0 0 12px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.trend li { display: grid; grid-template-columns: 120px minmax(80px, 1fr) 36px auto auto; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 8px; }
+.trend li.here { background: var(--panel-2); }
+.trend .num { text-align: right; font-weight: 650; }
+.check-row { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; padding: 10px 12px; border-radius: 10px; background: var(--panel-2); }
+.check-row input { flex: none; width: 18px; height: 18px; margin-top: 2px; }
+input[type="file"] { padding: 7px; }
 @media (max-width: 640px) {
+  .trend li { grid-template-columns: minmax(0, 1fr) 36px; }
+  .trend li .meter { grid-column: 1 / -1; grid-row: 2; }
   .score-head { flex-direction: column; }
   .row > select, .row > .btn { flex: 1 1 100%; }
 }

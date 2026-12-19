@@ -61,6 +61,10 @@ Node 22, Express 5, ESM, `pg`. No build step; the console is vanilla ES modules.
   industry was decided, score, facts and result as JSON, `is_baseline`, who approved or withdrew and why,
   `google_pruned_at`), `company_links` (platform + tenant id to a company; never a health-only platform), `ai_usage`
   (each model call's reservation and real cost, per purpose and month).
+- Migration 0004 (D14, D15): `presence_social` (one reading of a company's last 90 days of Facebook posts: `kickoff` or
+  `recheck`, the same draft/approved/withdrawn gate as a scan, rubric and profile versions, followers, score, parts,
+  checks, the mix, the three best posts, a slim list of posts without their words, the export's columns and the AI's
+  state; the export itself is never kept) and `companies.auto_approve_monthly` (the operator's choice, per company).
 
 ## 4. API (all JSON; everything under `/api` except `/api/auth/*` needs a full session)
 | Route | What |
@@ -125,9 +129,23 @@ Presence Score (its D330, D335, D343) and made to work for any industry.
   approved baseline with the comparison; never facts, drafts or withdrawn scans. SimplexCore never calls a platform.
 - **Google's terms.** After 30 days a scan keeps only Google's ids; its Google checks keep their result with the words
   replaced (`pruneGoogleDetails`, hourly with the monitor's pruning).
+- **Social posts** (D14, `lib/presence-social.js`, `lib/logic/presence/social.js`). An operator uploads a company's
+  Meta Business Suite export (CSV, last 90 days, at most 120,000 characters; the upload route alone takes a 256 kB
+  body) with the Page's follower count. The model sorts every post into one of the profile's categories ("shows the
+  business" or "invites people in") and rates the newest 20 on four quality items (`readPosts`, purpose
+  `presence_social`, its own monthly budget). Restful's Social score then scores four parts (consistency 20,
+  engagement 25, content mix 35, quality 20) with the profile's words. A missing follower count, comments column or
+  readable AI answer leaves its checks out, never a miss; under 40 checkable points there is no score. Kept beside the
+  Presence Score, never in it. The company's first reading is its kickoff and later ones are compared with it (like
+  with like only). Draft until approved; the feed carries the latest approved one.
+- **Monthly rescans** (D15, `lib/presence-rescans.js`, `lib/logic/presence/trend.js`). A company with a baseline is
+  rescanned once a calendar month (UTC), the way its baseline was (its listing, its website, the baseline's industry),
+  by the monitor at 09:00 UTC under its own lock. A failed rescan stays due for the next day. Each rescan is a draft,
+  unless the operator ticked auto-approve for that company and it has a score. The report's **Over time** panel draws
+  every scan scored the same way from the baseline on; the feed's `trend` is approved scans only.
 - **Parity with Restful** (D12). `scripts/presence-parity.mjs <rest-platform>` scores a seeded corpus of 1,500 pages
   and fact sets with Restful's own engine and with the restaurant profile; every score, check, point, word and fix order
-  matches, and 300 search-word cases match. `test/fixtures/presence-parity.json` keeps Restful's answers so `npm test`
+  matches, and 300 search-word cases match; 600 Social cases match Restful's `socialScore.js` (D14). `test/fixtures/presence-parity.json` keeps Restful's answers so `npm test`
   checks parity without Restful.
 
 ## 6. Environment
@@ -141,9 +159,9 @@ Presence Score (its D330, D335, D343) and made to work for any industry.
 | `SXC_RESEND_KEY`, `SXC_ALERT_FROM`, `SXC_ALERT_TO` | Alert email through Resend; `SXC_ALERT_TO` takes several addresses, comma-separated. All three or alerts are off |
 | `SXC_DATABASE_CA` | Supabase's CA certificate (PEM). When set, every database connection checks the server's certificate and any `sslmode` in an address is ignored |
 | `SXC_GOOGLE_KEY` | Google Cloud key with Places API (New) and PageSpeed Insights API on. Without it: no Google listing, searches or finding by name; websites can still be scanned |
-| `SXC_AI_KEY` | Anthropic API key for the design grade. Without it the grade is "not connected" and its check isn't counted |
-| `SXC_PRESENCE_AI_CENTS` | Monthly design-grade budget in cents (default 2500, $25) |
-| `SXC_PRESENCE`, `SXC_AI` | `off` switches scans, or the model, off |
+| `SXC_AI_KEY` | Anthropic API key for the design grade and reading social posts. Without it both are "not connected" and their checks aren't counted |
+| `SXC_PRESENCE_AI_CENTS` | Monthly AI budget in cents (default 2500, $25), separately for the design grade and for social posts |
+| `SXC_PRESENCE`, `SXC_AI` | `off` switches scans, social readings and rescans, or the model, off |
 | `SXC_FEED_KEY_<PRODUCT>` | A platform's key to read its feed (32+ characters). Unset: that platform's feed is off |
 | `NODE_ENV=production` | Secure cookies, HSTS |
 
@@ -155,7 +173,9 @@ Strict CSP (no inline script or style), `X-Frame-Options: DENY`, `noindex`, HSTS
 `npm test`: unit (health, attention, directory, auth including RFC 6238 vectors, the Presence Score's parity with Restful, profiles, detection, searches, feed key) and static guards (one file for the Anthropic SDK, one for Google). `npm run test:db`:
 migrations, the three setup scripts against fixture platform databases (the reader can read the views and nothing
 else), the monitor, sign-in, CSRF, audit and lockout, and a Presence scan end to end against local fakes of Google,
-PageSpeed, a website and the model (draft, approve, feed, withdraw, budget, pruning).
+PageSpeed, a website and the model (draft, approve, feed, withdraw, budget, pruning), a social reading through the API
+(kickoff, recheck, approval, the feed, bad files, budget and off), and monthly rescans (due, failure stays due,
+auto-approve and its audit, the monitor's hour).
 
 ## 9. Known gaps
 - The four health URLs are the expected ones and are not yet confirmed against production.

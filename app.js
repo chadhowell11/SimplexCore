@@ -61,6 +61,9 @@ export function createApp(deps = {}) {
   app.use(securityHeaders);
   app.get('/healthz', healthz());
   app.get('/robots.txt', (_req, res) => res.type('text/plain').send('User-agent: *\nDisallow: /\n'));
+  // A social export upload is larger than any other request (lib/presence-social.js EXPORT_MAX_CHARS); its parser runs
+  // first, and the general one below then leaves the parsed body alone.
+  app.post(/^\/api\/presence\/companies\/\d{1,18}\/social$/, express.json({ limit: '256kb' }));
   app.use('/api', express.json({ limit: '32kb' }), sameOriginWrites);
   app.use('/api/auth', authRoutes());
   app.use('/api/presence', presenceRoutes(deps.presence));

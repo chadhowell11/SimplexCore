@@ -35,6 +35,11 @@ Every platform has live production users. Until the owner says otherwise for a n
   with Restful (`npm test`; `node scripts/presence-parity.mjs ../rest-platform` after Restful's rubric changes).
 - A scan is a draft until an operator approves it. The feed serves only approved scans, only to a linked tenant, only
   with that platform's key; never a health-only platform. Google's details are dropped after 30 days.
+- Social readings (D14) are drafts behind the same gate; the export file is never kept, nor a post's words beyond the
+  three best posts. The restaurant profile's social words keep exact parity with Restful's `socialScore.js`.
+- A monthly rescan (D15) is a draft unless the operator chose auto-approve for that company; a rescan without a score is
+  never auto-approved. A failed rescan stays due. Keep `docs/OWNER-STEPS.md` the owner's one running checklist: every
+  new key, setup step or check lands there in the same PR.
 
 ## Failure is not absence
 - A collector that could not read is `failed`, not "no tenants"; the last good copy stays, marked stale.

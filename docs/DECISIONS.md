@@ -71,3 +71,19 @@ the phone breakpoint is 900 px (Restful, TatamiWay, SimplexCore; MorphSight uses
 (OwnHealth's nav icons are 28 px at 1.6), and the signed-in app defaults to standalone on the home screen, with
 Restful's `display: browser` kept as a recorded choice (iOS gives a standalone app its own sign-in). Writing it changed
 no platform; §13 lists each platform's gaps, to be closed one change at a time with the owner's go-ahead.
+
+**D14 (2026-12-19) — The social deep-dive is ported, per industry.** Owner: "Yes proceed" on porting Restful's social
+post variety reading (its D338, D341). Restful's Social score is kept as it is (the four parts, the eight checks and
+their thresholds); what a post is about, the quality questions and the words come from the industry profile, so a
+dojo's posts are sorted into class photos, trial invitations and so on. The restaurant profile matches Restful on 600
+seeded cases (score, every check, the mix, the best posts). As with scans: a draft until approved, the export never
+kept, the AI reserved against its own monthly budget (the same size as the design grade's, kept apart so one can't
+use up the other), and "not configured", "switched off" and "budget used up" are their own states. Today is the UTC
+date, since SimplexCore doesn't know a company's time zone. Restful's printed strategy page is not ported yet.
+
+**D15 (2026-12-19) — Monthly rescans, with auto-approve as an operator's choice per company.** Owner: same message.
+After Restful's D347: a company with a baseline is rescanned once a calendar month, the way its baseline was, and a
+failure stays due. Unlike Restful, a rescan reaches a platform only through the approval gate (D11), so each is a draft
+unless the operator ticks "approve automatically" for that company; even then a rescan with no score is never
+approved, and the approval is audited as automatic. The trend compares only scans scored with the same rubric,
+industry and profile version.
