@@ -47,6 +47,19 @@ It changes no table, row or code, and is removed with two statements (bottom of 
 4. Within 15 minutes the platform's tenants, domains and activity appear. A wrong address shows as "Couldn't read" with
    the reason, never as an empty list.
 
+## The Presence Score (scan any business)
+1. **Google.** In Google Cloud, in a project with billing on, enable **Places API (New)** and **PageSpeed Insights
+   API**, then create an API key and restrict it to those two APIs (Restful's key, `TS_PRESENCE_GOOGLE_KEY`, can be
+   reused if it already has both). Set it on SimplexCore's Render service as `SXC_GOOGLE_KEY`.
+2. **The design grade.** Create an Anthropic API key (console.anthropic.com > API keys; Restful's `TS_AI_API_KEY` can be
+   reused) and set it as `SXC_AI_KEY`.
+3. Optional: `SXC_PRESENCE_AI_CENTS` (the monthly design-grade budget in cents; default 2500, $25).
+4. After the deploy, open **Presence** and scan a business you know. A source that isn't connected says so on the page.
+5. **Only when a platform is ready to show scores to its tenants** (a later, separate change to that platform): make a
+   random key of at least 32 characters (`openssl rand -hex 32`) and set it as `SXC_FEED_KEY_RESTFUL` (or
+   `_TATAMIWAY`, `_MORPHSIGHT`) here and on that platform. Until then every platform's feed is off.
+
 ## Turning it off
 - `SXC_MONITOR=off` on Render stops all polling at once.
+- `SXC_PRESENCE=off` stops Presence scans; `SXC_AI=off` stops every model call.
 - On a platform: `drop schema simplexcore cascade; drop role simplexcore_reader;`

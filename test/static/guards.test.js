@@ -24,6 +24,20 @@ test('only lib/db.js builds database clients', () => {
   assert.deepEqual(bad, []);
 });
 
+test('only lib/ai.js imports the Anthropic SDK, and every call there is reserved against a budget first (D11)', () => {
+  const re = /from\s+['"]@anthropic-ai\/sdk|require\(\s*['"]@anthropic-ai\/sdk/;
+  assert.match("import Anthropic from '@anthropic-ai/sdk';", re, 'control');
+  assert.deepEqual(js.filter((p) => rel(p) !== 'lib/ai.js' && re.test(read(p))).map(rel), []);
+  const ai = read(join(ROOT, 'lib', 'ai.js'));
+  assert.ok(ai.indexOf('await reserve(') > -1 && ai.indexOf('await reserve(') < ai.indexOf('messages.create('), 'reserve before the call');
+});
+
+test('only lib/presence.js calls Google (Places and PageSpeed) (D11)', () => {
+  const re = /places\.googleapis\.com|pagespeedonline/;
+  assert.match("fetch('https://places.googleapis.com/v1/places')", re, 'control');
+  assert.deepEqual(js.filter((p) => rel(p) !== 'lib/presence.js' && re.test(read(p))).map(rel), []);
+});
+
 test('no native alert, confirm or prompt in the console', () => {
   const re = /(^|[^.\w])(window\.)?(alert|confirm|prompt)\s*\(/m;
   assert.match('if (confirm("x")) {}', re, 'control');

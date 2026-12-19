@@ -1,6 +1,6 @@
 # SimplexCore — architecture
 
-Last updated: 2026-12-19 (Phase 1, watch-only control plane; Phase 1b, alerts).
+Last updated: 2026-12-19 (Phase 1, watch-only control plane; Phase 1b, alerts; Phase 2a, the shared Presence Score).
 
 ## 1. What it is
 One service and one console where the owner watches every SimplexIT platform: is it up, which tenants and domains it
@@ -33,9 +33,15 @@ Node 22, Express 5, ESM, `pg`. No build step; the console is vanilla ES modules.
 | `lib/auth/` | `password.js` (scrypt), `totp.js` (RFC 6238, sealed secrets), `session.js` (cookies, guards) |
 | `lib/audit.js`, `lib/errors.js` | Audit log writer; `HttpError` and the JSON error handler |
 | `routes/auth.js`, `routes/api.js` | Sign-in; the operator API |
+| `routes/presence.js`, `routes/feed.js` | The Presence Score's operator API; the read-only feed platforms call (§5c) |
+| `lib/presence.js` | The only file that calls Google (Places API New, PageSpeed) and asks for the design grade |
+| `lib/presence-store.js` | Companies, scans (draft, approved, withdrawn), baselines, tenant links, Google-detail pruning |
+| `lib/ai.js` | The only file that imports the Anthropic SDK; every call reserved against a monthly budget first |
+| `lib/site-fetch.js` | Fetches a business's home page: no private addresses, 4 redirects, 2 MB, 8 s |
+| `lib/logic/presence/` | Pure: `profiles.js` (the industry profiles), `industry.js` (detection), `site.js` (reading a page), `score.js` (the rubric), `assemble.js` (facts) |
 | `console/` | Pages: Overview, Tenants, Domains, Activity, Platforms, sign-in; `js/` shell, nav, dialogs, icons |
 | `setup/<platform>.sql` | What the owner runs in a platform's database to let SimplexCore read it |
-| `scripts/` | `migrate.js`, `grant-operator.js`, `dev-db.sh` |
+| `scripts/` | `migrate.js`, `grant-operator.js`, `dev-db.sh`, `presence-parity.mjs` (compares with Restful's engine, D12) |
 
 ## 3. Data (schema `core`, migration 0001)
 - `operators`, `sessions` (sha256 of the token), `login_attempts` — the people who can open the console.
@@ -50,6 +56,11 @@ Node 22, Express 5, ESM, `pg`. No build step; the console is vanilla ES modules.
   state (`pending`, `sent`, `failed` after 5 tries, `not_configured`), attempts, last error. `collector_runs` gained
   `failing_since` and `alerted_at`.
 - `heartbeat` — written by `/healthz` so the health check proves writes work.
+- Migration 0003 (the Presence Score): `companies` (any business; found again by its Google listing or its website's
+  host), `presence_scans` (status `draft` | `approved` | `withdrawn`, the rubric, profile and profile versions, how the
+  industry was decided, score, facts and result as JSON, `is_baseline`, who approved or withdrew and why,
+  `google_pruned_at`), `company_links` (platform + tenant id to a company; never a health-only platform), `ai_usage`
+  (each model call's reservation and real cost, per purpose and month).
 
 ## 4. API (all JSON; everything under `/api` except `/api/auth/*` needs a full session)
 | Route | What |
@@ -64,6 +75,13 @@ Node 22, Express 5, ESM, `pg`. No build step; the console is vanilla ES modules.
 | `GET /api/tenants`, `/api/domains`, `/api/activity`, `/api/audit` | Directory, domains, sign-in counts, change log |
 | `GET /api/alerts` | Whether alerts are set up, who they go to (never the key), the last 50 |
 | `POST /api/alerts/test` | Sends a test alert now; 409 when not set up, 502 with Resend's reason when refused (audited) |
+| `GET /api/presence/status` | What's connected (Google, design grade), this month's design spend, the industries |
+| `GET /api/presence/find?q=` | Google's matches for a typed name, each with the industry it looks like |
+| `POST /api/presence/scans` | Scan `{placeId | website, industry?}` (industry omitted or `detect`: detected). Saved as a draft. One at a time (409) |
+| `GET /api/presence/scans`, `/scans/:id` | The list; one scan with its rubric, its tenant links and the comparison with the baseline |
+| `POST /api/presence/scans/:id/approve`, `/withdraw` `{reason}`, `/baseline`, `/unbaseline` | Conditional on the current status (409), audited |
+| `PUT`, `DELETE /api/presence/links/:product/:tenant` `{companyId}` | Which company a platform tenant is (audited; 409 for a health-only platform) |
+| `GET /feed/v1/presence/:product/:tenant` | For platforms, not operators: `Authorization: Bearer <SXC_FEED_KEY_<PRODUCT>>` (§5c) |
 | `GET /healthz` | 200 only when the database reads and writes |
 
 ## 5. How a platform is read
@@ -82,6 +100,36 @@ working again after that, each write one row to `core.alerts` in the same transa
 Degraded alone (one or two failed checks) emails nobody. Without the three alert variables, rows are kept as
 `not_configured` and nothing is called.
 
+## 5c. The Presence Score (D11, D12)
+A business's online presence out of 100 on four pillars (Found, Trusted, Chosen, Active), ported from Restful's
+Presence Score (its D330, D335, D343) and made to work for any industry.
+
+- **Industry profiles** (`lib/logic/presence/profiles.js`) are data: the words a customer searches with and the five
+  local searches, what counts as the "offer" (a menu, a class schedule, a services page) and the "key action" (order,
+  book a trial, book or ask for a quote), the vocabulary read on the page, the pillar and check weights, and the eight
+  design-grade questions. Three today: `restaurant` (Restful's rules exactly), `martial_arts`, and `general` (any other
+  business; its search word is Google's own name for the business type). A check worth 0 in a profile is left out.
+  Every scan stores the rubric version and the profile and its version; scans are compared only like for like.
+- **Industry detection** (`industry.js`): Google's primary type (high confidence), then the business's name, Google's
+  other types and the page's schema.org types (medium), then the page's title and heading (low), else `general`. The
+  operator can pick the industry before a scan or scan again as another.
+- **A scan** (`collectPresence`): Google's listing, the home page (guarded fetch), PageSpeed on phone and desktop, the
+  five local searches, and the design grade from the screenshots by the model (`claude-opus-5-5`, structured JSON,
+  server-side refusal fallback), reserved against `SXC_PRESENCE_AI_CENTS` a month. Each source that fails is a state
+  with why (`not_configured`, `off`, `unreachable`, `budget`…); its checks are "not checked", never a fail, and a scan
+  with under 40 checkable points has no score.
+- **Approval gate.** Every scan is a draft. Only an operator's approval lets a platform see it; a withdrawal (with a
+  reason) takes it back out. Every step is audited.
+- **The feed.** A platform reads `GET /feed/v1/presence/<product>/<tenant>` with its own key. No key set: 404, the
+  feed is off. It returns the linked company's latest approved scan (score, pillars, checks, top five fixes) and its
+  approved baseline with the comparison; never facts, drafts or withdrawn scans. SimplexCore never calls a platform.
+- **Google's terms.** After 30 days a scan keeps only Google's ids; its Google checks keep their result with the words
+  replaced (`pruneGoogleDetails`, hourly with the monitor's pruning).
+- **Parity with Restful** (D12). `scripts/presence-parity.mjs <rest-platform>` scores a seeded corpus of 1,500 pages
+  and fact sets with Restful's own engine and with the restaurant profile; every score, check, point, word and fix order
+  matches, and 300 search-word cases match. `test/fixtures/presence-parity.json` keeps Restful's answers so `npm test`
+  checks parity without Restful.
+
 ## 6. Environment
 | Variable | What |
 |---|---|
@@ -92,6 +140,11 @@ Degraded alone (one or two failed checks) emails nobody. Without the three alert
 | `SXC_READER_RESTFUL`, `SXC_READER_TATAMIWAY`, `SXC_READER_MORPHSIGHT` | Read-only database addresses (optional) |
 | `SXC_RESEND_KEY`, `SXC_ALERT_FROM`, `SXC_ALERT_TO` | Alert email through Resend; `SXC_ALERT_TO` takes several addresses, comma-separated. All three or alerts are off |
 | `SXC_DATABASE_CA` | Supabase's CA certificate (PEM). When set, every database connection checks the server's certificate and any `sslmode` in an address is ignored |
+| `SXC_GOOGLE_KEY` | Google Cloud key with Places API (New) and PageSpeed Insights API on. Without it: no Google listing, searches or finding by name; websites can still be scanned |
+| `SXC_AI_KEY` | Anthropic API key for the design grade. Without it the grade is "not connected" and its check isn't counted |
+| `SXC_PRESENCE_AI_CENTS` | Monthly design-grade budget in cents (default 2500, $25) |
+| `SXC_PRESENCE`, `SXC_AI` | `off` switches scans, or the model, off |
+| `SXC_FEED_KEY_<PRODUCT>` | A platform's key to read its feed (32+ characters). Unset: that platform's feed is off |
 | `NODE_ENV=production` | Secure cookies, HSTS |
 
 ## 7. Security
@@ -99,12 +152,16 @@ Strict CSP (no inline script or style), `X-Frame-Options: DENY`, `noindex`, HSTS
 5 failures per email and 20 per IP in 15 minutes. See `CLAUDE.md`.
 
 ## 8. Tests
-`npm test`: unit (health, attention, directory, auth including RFC 6238 vectors) and static guards. `npm run test:db`:
+`npm test`: unit (health, attention, directory, auth including RFC 6238 vectors, the Presence Score's parity with Restful, profiles, detection, searches, feed key) and static guards (one file for the Anthropic SDK, one for Google). `npm run test:db`:
 migrations, the three setup scripts against fixture platform databases (the reader can read the views and nothing
-else), the monitor, sign-in, CSRF, audit and lockout.
+else), the monitor, sign-in, CSRF, audit and lockout, and a Presence scan end to end against local fakes of Google,
+PageSpeed, a website and the model (draft, approve, feed, withdraw, budget, pruning).
 
 ## 9. Known gaps
 - The four health URLs are the expected ones and are not yet confirmed against production.
 - "Signed in" counts come from Supabase's `last_sign_in_at`, which only moves on a fresh sign-in, so people who stay
   signed in are undercounted.
 - Alerts are email only; SMS is not built.
+- Presence: Restful's social deep-dive (a Meta Business Suite export sorted by the model into a post-variety score) is
+  not ported yet; the three "on the platform" checks (review replies, recent posts, fresh content) are "not checked"
+  until a platform sends them. No monthly rescans and no printed one-pager yet. Restful still runs its own copy.

@@ -5,6 +5,7 @@ const P = {
   domains: '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.5 2.5 13.5 0 16M12 4c-2.5 2.5-2.5 13.5 0 16"/>',
   activity: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
   products: '<rect x="4" y="4" width="16" height="6" rx="2"/><rect x="4" y="14" width="16" height="6" rx="2"/><path d="M8 7h.01M8 17h.01"/>',
+  presence: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4M8.5 12.5l2 -2 1.5 1.5 2.5 -3"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   theme: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',

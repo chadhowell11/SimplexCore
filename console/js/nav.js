@@ -3,6 +3,7 @@ export const NAV = [
   { key: 'overview', href: '/', label: 'Overview', icon: 'overview', desc: 'Every platform at a glance, and what needs you today.' },
   { key: 'tenants', href: '/tenants', label: 'Tenants', icon: 'tenants', desc: 'Every tenant on every platform, as of the last read.' },
   { key: 'domains', href: '/domains', label: 'Domains', icon: 'domains', desc: 'Every custom domain and subdomain, and its state.' },
+  { key: 'presence', href: '/presence', label: 'Presence', icon: 'presence', desc: 'Score any business\'s online presence, approve the result, and choose which platform tenant sees it.' },
   { key: 'activity', href: '/activity', label: 'Activity', icon: 'activity', desc: 'How many people sign in to each platform. Counts only.' },
   { key: 'products', href: '/products', label: 'Platforms', icon: 'products', desc: 'The platforms SimplexCore watches, how it reaches them, alerts, and the change log.' },
 ];

@@ -16,8 +16,10 @@
     "grant-operator": "node scripts/grant-operator.js"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.14.0",
     "express": "^5.1.0",
     "pg": "^8.16.0",
-    "qrcode-generator": "^1.4.4"
+    "qrcode-generator": "^1.4.4",
+    "sharp": "^0.35.6"
   }
 }

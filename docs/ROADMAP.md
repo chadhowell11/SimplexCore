@@ -14,7 +14,12 @@ Email to the owner when a platform goes down or recovers, or a data read has fai
 Services that live in SimplexCore once and that each platform calls instead of keeping its own copy. Each is adopted by
 one platform at a time, behind that platform's own switch, only with the owner's go-ahead for that platform.
 
-### 2a. Presence Score as a service (owner request, 2026-12-19, D7)
+### 2a. Presence Score as a service (owner request, 2026-12-19, D7; engine built, D11, D12)
+**Built (D11):** the engine, three industry profiles, detection, the console page, the approval gate and the feed, with
+exact parity with Restful's restaurant scores (D12). **Next:** port Restful's social deep-dive (post variety from a
+Meta export), monthly rescans and the printed one-pager; then, with the owner's go-ahead, switch Restful to read the
+feed and retire its copy, and add profiles as TatamiWay and MorphSight need them.
+
 **Today:** Restful has it (`lib/presence.js`, `lib/logic/presenceScore.js`, `presenceSite.js`, `presenceStrategy.js`,
 `presence-social.js`; console pages Presence scan and kickoff; D330, D335, D341). It scores a restaurant out of 100 on
 four pillars (Found, Trusted, Chosen, Active), 30 checks, from Google Places, PageSpeed, the website itself, an AI
