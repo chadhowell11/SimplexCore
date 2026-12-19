@@ -3,6 +3,8 @@
 SimplexCore is the shared core for the SimplexIT platforms (Restful, TatamiWay, MorphSight, OwnHealth, and the ones
 to come). Read `ARCHITECTURE.md` for how it works, `docs/DECISIONS.md` for why, `docs/ROADMAP.md` for what is next,
 and `PLATFORM-STANDARD.md` (an unchanged copy of the portfolio master; never edit it here).
+Anything a person sees follows `docs/UI-UX-STANDARD.md` (the portfolio's UI/UX base, D13); read it before building a
+page, and propose changes to it there first.
 
 ## The one rule that outranks the rest: SimplexCore watches, it does not touch
 Every platform has live production users. Until the owner says otherwise for a named change:

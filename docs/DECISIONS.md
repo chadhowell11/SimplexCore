@@ -58,3 +58,16 @@ score, check state, point, word and fix order, and 300 search-word cases agree o
 only allowed difference is the wording of the three checks only a platform can answer ("on Restful" reads "on a
 SimplexIT platform"). Restful's answers are kept in `test/fixtures/presence-parity.json`, so `npm test` holds parity
 without Restful; a change to Restful's rubric is caught by re-running `scripts/presence-parity.mjs`.
+
+**D13 (2026-12-19) — One UI/UX standard for every platform, kept here (`docs/UI-UX-STANDARD.md`).** Owner: document
+the design standards set across the platforms (navigation, page icons, no emoji, phones and the iPhone home-screen
+app, refresh, word wrapping) as the base default a new environment conforms to out of the box, adjustable per
+application. Every rule was read from the four platforms' own decisions and code, with the source named beside it;
+nothing was invented. It expands PLATFORM-STANDARD §9 rather than replacing it, because that file is an unchanged copy
+of the portfolio master and is not edited here; when the master is next revised, §9 should point to this file.
+Rules are split into **must** (an exception needs the owner, recorded in the platform's decisions) and **default** (a
+platform may change the value and records why). Where the platforms disagree, the standard picks one and says so:
+the phone breakpoint is 900 px (Restful, TatamiWay, SimplexCore; MorphSight uses 768), icons are 24 px at stroke 1.7
+(OwnHealth's nav icons are 28 px at 1.6), and the signed-in app defaults to standalone on the home screen, with
+Restful's `display: browser` kept as a recorded choice (iOS gives a standalone app its own sign-in). Writing it changed
+no platform; §13 lists each platform's gaps, to be closed one change at a time with the owner's go-ahead.
