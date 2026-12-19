@@ -185,3 +185,5 @@ auto-approve and its audit, the monitor's hour).
 - Presence: Restful's social deep-dive (a Meta Business Suite export sorted by the model into a post-variety score) is
   not ported yet; the three "on the platform" checks (review replies, recent posts, fresh content) are "not checked"
   until a platform sends them. No monthly rescans and no printed one-pager yet. Restful still runs its own copy.
+- The console does not yet meet three rules of its own UI/UX standard (`docs/UI-UX-STANDARD.md` §13, D13): its two
+  `100vh` heights have no `dvh` after them, phone fields are not held to 16 px, and it names no touch icon or manifest.
