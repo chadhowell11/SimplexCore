@@ -293,7 +293,7 @@ To be added to an iPhone home screen properly, every page (app and public) names
 - **The app title**: `apple-mobile-web-app-title` = the product's (or tenant's) name.
 - An icon already on a home screen keeps its old picture: iOS copies it when the shortcut is made. Tell the person to
   remove and re-add it after an icon change.
-- From: Restful D364 (a grey "P" instead of the Carson's Table icon); MorphSight `app/manifest.ts`.
+- From: Restful D364 (a grey "P" instead of the restaurant's own icon); MorphSight `app/manifest.ts`.
 - Copy from: Restful `lib/home-icon.js` (makes the sizes, flattens, versions the URL); MorphSight `app/manifest.ts`
   (per-tenant name).
 
