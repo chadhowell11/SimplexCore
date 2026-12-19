@@ -1,0 +1,23 @@
+{
+  "name": "@simplexit/domains",
+  "version": "0.1.0",
+  "description": "A tenant's own domain: DNS instructions, TXT ownership, HTTPS proof, states and hosting providers.",
+  "type": "module",
+  "exports": {
+    ".": "./index.js"
+  },
+  "files": [
+    "index.js",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/chadhowell11/SimplexCore.git",
+    "directory": "packages/domains"
+  },
+  "license": "UNLICENSED"
+}

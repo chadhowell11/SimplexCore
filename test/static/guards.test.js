@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { walk, rel, read, ROOT } from '../helpers/files.js';
 import { NAV } from '../../console/js/nav.js';
 
-const js = walk(ROOT, ['.js']).filter((p) => !rel(p).startsWith('test/'));
+const js = walk(ROOT, ['.js']).filter((p) => !/(^|\/)test\//.test(rel(p))); // tests (the root's and each package's) aren't product code
 const consoleJs = js.filter((p) => rel(p).startsWith('console/'));
 
 test('SXC_* env vars are read only in lib/env.js', () => {

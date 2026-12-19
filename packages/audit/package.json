@@ -1,0 +1,25 @@
+{
+  "name": "@simplexit/audit",
+  "version": "0.1.0",
+  "description": "The audit log: {from, to} diffs, a database trigger and a writer that never fails the change it records.",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./sql/*": "./sql/*"
+  },
+  "files": [
+    "index.js",
+    "sql",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/chadhowell11/SimplexCore.git",
+    "directory": "packages/audit"
+  },
+  "license": "UNLICENSED"
+}

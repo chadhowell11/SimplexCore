@@ -65,6 +65,20 @@ Nothing to set.
       make a key with `openssl rand -hex 32` and set it as `SXC_FEED_KEY_RESTFUL` (or `_TATAMIWAY`, `_MORPHSIGHT`)
       here and on that platform. Until then every platform's feed is off.
 
+## 6. The Core Kit packages (D17)
+Nothing to set: no platform uses the packages yet, and nothing here changes a platform.
+- [ ] *Decide* how platforms will get them: **GitHub Packages** (versioned installs, needs a read token in each
+      platform's Render build) or **a git dependency pinned to a tag** (no token while this repository is public; upgrades
+      are a tag bump). Either works; tell me which and I'll set up the publishing.
+- [ ] *Decide* the first adoption, if any, and say "go" for that platform and package. Each one is a separate pull
+      request to that platform, behind its own tests, merged the way that platform's changes always are.
+- [ ] *Before TatamiWay adopts one:* on its Render service, check the Node version is 20.19 or later (or 22.12+), so
+      it can `require()` the packages. Render's **Environment** tab, or `node -v` in its shell.
+- [ ] *When a platform adopts `@simplexit/domains`:* make a proof secret with `openssl rand -hex 32` and set it on that
+      platform (the name is in its PR, which also says what happens to its existing domains).
+- [ ] *Optional, to see it:* `node scripts/probe-admin-ui.mjs --shots /tmp` on a machine with Playwright draws the
+      shared admin shell at desktop and phone width.
+
 ## Switches, if something goes wrong
 - `SXC_MONITOR=off` stops all polling and the monthly rescans at once.
 - `SXC_PRESENCE=off` stops scans, social readings and rescans; `SXC_AI=off` stops every model call (scans still run

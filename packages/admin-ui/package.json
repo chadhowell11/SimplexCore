@@ -1,0 +1,26 @@
+{
+  "name": "@simplexit/admin-ui",
+  "version": "0.1.0",
+  "description": "The admin shell: nav, page header, tabs, dialogs, busy buttons, icons and the phone drawer, as browser ES modules.",
+  "type": "module",
+  "exports": {
+    ".": "./js/index.js",
+    "./js/*": "./js/*",
+    "./css/kit.css": "./css/kit.css"
+  },
+  "files": [
+    "js",
+    "css",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/chadhowell11/SimplexCore.git",
+    "directory": "packages/admin-ui"
+  },
+  "license": "UNLICENSED"
+}
