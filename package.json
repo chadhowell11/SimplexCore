@@ -1,0 +1,25 @@
+{
+  "name": "@simplexit/ops",
+  "version": "0.1.0",
+  "description": "The health check, honest error responses, request ids and security headers.",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./sql/*": "./sql/*"
+  },
+  "files": [
+    "index.js",
+    "sql",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/chadhowell11/SimplexCore.git",
+    "directory": "packages/ops"
+  },
+  "license": "UNLICENSED"
+}
