@@ -1,0 +1,23 @@
+{
+  "name": "@simplexit/features",
+  "version": "0.1.0",
+  "description": "Feature switches: one registry, requirements and kinds, per-tenant quotes or plan tiers.",
+  "type": "module",
+  "exports": {
+    ".": "./index.js"
+  },
+  "files": [
+    "index.js",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/chadhowell11/SimplexCore.git",
+    "directory": "packages/features"
+  },
+  "license": "UNLICENSED"
+}
