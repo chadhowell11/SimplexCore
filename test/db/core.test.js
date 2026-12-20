@@ -97,14 +97,22 @@ test('collector: reads a platform, marks removed tenants gone, keeps the last go
 
 // ---- sign-in and the API ----
 const EMAIL = 'op@example.com', PASSWORD = 'a long test password';
-function jar() {
-  let cookie = '';
-  return async (path, { method = 'GET', body, headers = {} } = {}) => {
+// A browser's cookie jar: the session cookie and, once remembered, the device cookie (sxc_device).
+function jar(start = {}) {
+  const cookies = { ...start };
+  const call = async (path, { method = 'GET', body, headers = {} } = {}) => {
+    const cookie = Object.entries(cookies).map(([k, v]) => `${k}=${v}`).join('; ');
     const r = await fetch(`${base}${path}`, { method, headers: { ...(cookie ? { cookie } : {}), ...(body !== undefined ? { 'content-type': 'application/json' } : {}), ...headers }, body: body !== undefined ? JSON.stringify(body) : undefined });
-    const set = r.headers.get('set-cookie');
-    if (set) cookie = set.split(';')[0];
-    return { status: r.status, body: await r.json().catch(() => null) };
+    for (const set of r.headers.getSetCookie()) {
+      const [pair, ...attrs] = set.split(';');
+      const i = pair.indexOf('=');
+      const name = pair.slice(0, i).trim(), value = pair.slice(i + 1).trim();
+      if (!value || attrs.some((a) => a.trim() === 'Max-Age=0')) delete cookies[name]; else cookies[name] = value;
+    }
+    return { status: r.status, body: await r.json().catch(() => null), setCookies: r.headers.getSetCookie() };
   };
+  call.cookies = cookies;
+  return call;
 }
 
 test('sign-in needs the password and then an authenticator code; the code works once', async () => {
@@ -212,4 +220,154 @@ test('without SXC_TOTP_KEY sign-in is switched off (503), never silently single-
     assert.equal(r.status, 503);
     assert.equal(r.body.code, 'MFA_NOT_CONFIGURED');
   } finally { process.env.SXC_TOTP_KEY = key; }
+});
+
+// ---- D19: remembered devices, longer sessions, codes off ----
+async function freshCode(email) {
+  const { openSecret } = await import('../../lib/auth/totp.js');
+  const op = (await q('select totp_secret_enc, totp_last_step from core.operators where email = $1', [email]))[0];
+  const secret = openSecret(op.totp_secret_enc, Buffer.from(process.env.SXC_TOTP_KEY, 'hex'));
+  // let the current step's code count again for this test (the real clock may not have moved on)
+  await q('update core.operators set totp_last_step = $2 where email = $1', [email, stepOf(new Date()) - 2]);
+  return codeAt(secret, stepOf(new Date()));
+}
+async function enrolled(email, password) {
+  await q('insert into core.operators (email, name, password_hash) values ($1, $2, $3)', [email, 'R', await hashPassword(password)]);
+  const call = jar();
+  const first = await call('/api/auth/login', { method: 'POST', body: { email, password } });
+  assert.equal((await call('/api/auth/code', { method: 'POST', body: { code: codeAt(first.body.secret, stepOf(new Date())) } })).status, 200);
+  return call;
+}
+const ageOf = (setCookies, name) => Number(setCookies.find((c) => c.startsWith(`${name}=`))?.match(/Max-Age=(\d+)/)?.[1]);
+
+test('remember this device: the code is skipped there for 30 days, the session is long, and only there', async () => {
+  const email = 'remember@example.com', password = 'remember me please';
+  await enrolled(email, password);
+
+  // Without remember: a 12-hour session and no device cookie (control).
+  const plain = jar();
+  assert.equal((await plain('/api/auth/login', { method: 'POST', body: { email, password } })).body.next, 'code');
+  const c0 = await plain('/api/auth/code', { method: 'POST', body: { code: await freshCode(email) } });
+  assert.equal(ageOf(c0.setCookies, 'sxc_session'), 12 * 3600);
+  assert.equal(plain.cookies.sxc_device, undefined);
+
+  // With remember: a 30-day session and a 30-day device cookie.
+  const phone = jar();
+  assert.equal((await phone('/api/auth/login', { method: 'POST', body: { email, password, remember: true } })).body.next, 'code');
+  const c1 = await phone('/api/auth/code', { method: 'POST', body: { code: await freshCode(email), remember: true } });
+  assert.equal(c1.status, 200);
+  assert.equal(ageOf(c1.setCookies, 'sxc_session'), 30 * 24 * 3600);
+  assert.equal(ageOf(c1.setCookies, 'sxc_device'), 30 * 24 * 3600);
+  assert.match(c1.setCookies.find((c) => c.startsWith('sxc_device=')), /HttpOnly; SameSite=Strict/);
+  const row = (await q('select idle_secs from core.sessions s join core.operators o on o.id = s.operator_id where o.email = $1 and s.idle_secs is not null', [email]));
+  assert.equal(row.length, 1);
+  assert.equal(row[0].idle_secs, 7 * 24 * 3600);
+
+  // Next sign-in on that device: password only. The device cookie alone does nothing.
+  const later = jar({ sxc_device: phone.cookies.sxc_device });
+  assert.equal((await later('/api/overview')).status, 401, 'the device cookie is not a session');
+  assert.equal((await later('/api/auth/login', { method: 'POST', body: { email, password: 'the wrong one!!' } })).status, 401, 'the password is still needed');
+  const skip = await later('/api/auth/login', { method: 'POST', body: { email, password } });
+  assert.equal(skip.body.next, 'done');
+  assert.equal(ageOf(skip.setCookies, 'sxc_session'), 30 * 24 * 3600);
+  assert.equal((await later('/api/overview')).status, 200);
+
+  // Another browser still needs the code; so does another operator on the remembered browser.
+  assert.equal((await jar()('/api/auth/login', { method: 'POST', body: { email, password } })).body.next, 'code');
+  const other = 'remember2@example.com';
+  await enrolled(other, password);
+  assert.equal((await jar({ sxc_device: phone.cookies.sxc_device })('/api/auth/login', { method: 'POST', body: { email: other, password } })).body.next, 'code');
+
+  // An expired remembered device asks for the code again.
+  await q(`update core.trusted_devices set expires_at = now() - interval '1 second' where operator_id = (select id from core.operators where email = $1)`, [email]);
+  assert.equal((await jar({ sxc_device: phone.cookies.sxc_device })('/api/auth/login', { method: 'POST', body: { email, password } })).body.next, 'code');
+  const a = await q(`select detail from core.audit_log where action = 'operator.sign_in' and detail ? 'without_code' order by id desc limit 1`);
+  assert.deepEqual(a[0].detail, { without_code: 'remembered_device', long: true });
+});
+
+test('a long session still ends after 7 days unused; a standard one after 2 hours', async () => {
+  const email = 'idle@example.com', password = 'idle idle idle idle';
+  await enrolled(email, password);
+  const long = jar();
+  await long('/api/auth/login', { method: 'POST', body: { email, password, remember: true } });
+  await long('/api/auth/code', { method: 'POST', body: { code: await freshCode(email), remember: true } });
+  const opId = (await q('select id from core.operators where email = $1', [email]))[0].id;
+  await q(`update core.sessions set last_seen_at = now() - interval '3 hours' where operator_id = $1`, [opId]);
+  assert.equal((await long('/api/overview')).status, 200, 'three hours idle is fine on a remembered device');
+  await q(`update core.sessions set last_seen_at = now() - interval '8 days' where operator_id = $1 and idle_secs is not null`, [opId]);
+  assert.equal((await long('/api/overview')).status, 401, 'eight days idle is not');
+
+  const short = jar();
+  await short('/api/auth/login', { method: 'POST', body: { email, password } });
+  await short('/api/auth/code', { method: 'POST', body: { code: await freshCode(email) } });
+  await q(`update core.sessions set last_seen_at = now() - interval '3 hours' where operator_id = $1 and idle_secs is null and stage = 'full'`, [opId]);
+  assert.equal((await short('/api/overview')).status, 401, 'control: a standard session ends after 2 hours idle');
+});
+
+test('codes off needs the password and a current code; then the password alone signs in; back on needs the password', async () => {
+  const email = 'codes@example.com', password = 'codes off for me pls';
+  const call = await enrolled(email, password);
+  assert.deepEqual((await call('/api/auth/security')).body, { codes: 'on', codes_off_at: null, remembered_devices: 0, this_device_remembered: false });
+  assert.equal((await jar()('/api/auth/codes', { method: 'POST', body: { on: false, password, code: '123456' } })).status, 401);
+  assert.equal((await call('/api/auth/codes', { method: 'POST', body: { password } })).status, 400);
+  const badPw = await call('/api/auth/codes', { method: 'POST', body: { on: false, password: 'nope nope nope', code: await freshCode(email) } });
+  assert.equal(badPw.status, 403);
+  assert.match(badPw.body.message, /Nothing was changed/);
+  const badCode = await call('/api/auth/codes', { method: 'POST', body: { on: false, password, code: '000000' } });
+  assert.equal(badCode.status, 403);
+  assert.equal(badCode.body.code, 'BAD_CODE');
+  assert.equal((await jar()('/api/auth/login', { method: 'POST', body: { email, password } })).body.next, 'code', 'still on after the refusals');
+
+  assert.equal((await call('/api/auth/codes', { method: 'POST', body: { on: false, password, code: await freshCode(email) } })).status, 200);
+  assert.equal((await call('/api/auth/security')).body.codes, 'off');
+  const fresh = jar();
+  const r = await fresh('/api/auth/login', { method: 'POST', body: { email, password } });
+  assert.equal(r.body.next, 'done');
+  assert.equal(ageOf(r.setCookies, 'sxc_session'), 12 * 3600, 'codes off without remember is a standard session');
+  assert.equal((await fresh('/api/overview')).status, 200);
+  assert.equal((await jar()('/api/auth/login', { method: 'POST', body: { email, password: 'wrong wrong wrong' } })).status, 401, 'the password still counts');
+
+  assert.equal((await call('/api/auth/codes', { method: 'POST', body: { on: true, password: 'wrong wrong wrong' } })).status, 403);
+  assert.equal((await call('/api/auth/codes', { method: 'POST', body: { on: true, password } })).status, 200);
+  assert.equal((await jar()('/api/auth/login', { method: 'POST', body: { email, password } })).body.next, 'code');
+  const changes = await q(`select detail from core.audit_log where action = 'operator.codes_changed' and target = $1 order by id`, [email]);
+  assert.deepEqual(changes.map((c) => c.detail), [{ from: 'on', to: 'off' }, { from: 'off', to: 'on' }]);
+});
+
+test('forgetting devices, a password change and turning codes back on each forget remembered devices', async () => {
+  const email = 'forget@example.com', password = 'forget me not please';
+  await enrolled(email, password);
+  const remembered = async () => {
+    const c = jar();
+    await c('/api/auth/login', { method: 'POST', body: { email, password, remember: true } });
+    assert.equal((await c('/api/auth/code', { method: 'POST', body: { code: await freshCode(email), remember: true } })).status, 200);
+    return c;
+  };
+  const skips = async (c) => (await jar({ sxc_device: c.cookies.sxc_device })('/api/auth/login', { method: 'POST', body: { email, password } })).body.next === 'done';
+
+  const a = await remembered(), b = await remembered();
+  assert.equal((await a('/api/auth/security')).body.remembered_devices, 2);
+  assert.equal((await a('/api/auth/security')).body.this_device_remembered, true);
+  assert.ok(await skips(b), 'control: b is remembered');
+  const f = await a('/api/auth/devices/forget', { method: 'POST', body: {} });
+  assert.equal(f.body.forgotten, 2);
+  assert.equal(a.cookies.sxc_device, undefined, 'the device cookie is cleared');
+  assert.equal((await a('/api/overview')).status, 200, 'signed-in sessions stay signed in');
+  assert.ok(!await skips(b));
+
+  // Password change: this device stays remembered, the other is forgotten.
+  const here = await remembered(), there = await remembered();
+  assert.equal((await here('/api/auth/password', { method: 'POST', body: { current: password, next: password + '!' } })).status, 200);
+  const pw2 = password + '!';
+  const skips2 = async (c) => (await jar({ sxc_device: c.cookies.sxc_device })('/api/auth/login', { method: 'POST', body: { email, password: pw2 } })).body.next === 'done';
+  assert.ok(await skips2(here));
+  assert.ok(!await skips2(there));
+});
+
+test('the sign-in settings and the login page name the routes the server has', async () => {
+  const { readFileSync } = await import('node:fs');
+  const shell = readFileSync(new URL('../../console/js/shell.js', import.meta.url), 'utf8');
+  for (const path of ['/api/auth/security', '/api/auth/codes', '/api/auth/devices/forget']) assert.ok(shell.includes(path), path);
+  const login = readFileSync(new URL('../../console/js/pages/login.js', import.meta.url), 'utf8');
+  assert.match(login, /r\.next === 'done'/);
 });

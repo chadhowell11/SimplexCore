@@ -53,6 +53,14 @@ Nothing to set.
       there (a home-screen app keeps its own sign-in, separate from Safari). Tap a field: the page must not zoom. Open
       the menu: it sits under the top bar, and Sign out is reachable above the home bar.
 
+## 4c. Fewer codes, longer sign-ins (D19)
+Nothing to set; the migration runs on deploy.
+- [ ] *Test:* sign in with "Remember this device" ticked (it is by default) and enter the code once. Sign out and back
+      in: only the password is asked. Your home-screen app counts as its own device, so do it once there too.
+- [ ] *Optional:* to stop codes everywhere, open **Sign-in settings** (sidebar), type your password and a current code,
+      and press **Turn codes off**. Remembering your own devices is usually enough; with codes off your password alone
+      opens the console from anywhere.
+
 ## 5. Later, your call per platform
 - [ ] *Optional* **Tenants, domains and sign-in counts.** An additive change to that platform's production database
       (a schema of views and a read-only login; no table, row or code changes; two statements remove it). Not OwnHealth.

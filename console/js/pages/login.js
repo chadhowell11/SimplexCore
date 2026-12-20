@@ -1,4 +1,5 @@
-// Sign in: password, then the authenticator (enrolled with a QR code on the first sign-in).
+// Sign in: password, then the authenticator (enrolled with a QR code on the first sign-in). "Remember this device"
+// (on by default, D19) skips the code here for 30 days and keeps this browser signed in for up to 30 days.
 import { h } from '../dom.js';
 import { apiFetch } from '../api.js';
 import { withBtn } from '../btn.js';
@@ -17,18 +18,25 @@ function frame(title, lead, ...content) {
   showErr('');
 }
 
+let remember = true;
+
 function passwordStep() {
+  const keep = h('input', { type: 'checkbox', name: 'remember' }); keep.checked = remember;
+  keep.addEventListener('change', () => { remember = keep.checked; });
   const email = h('input', { type: 'email', name: 'email', autocomplete: 'username', required: true });
   const password = h('input', { type: 'password', name: 'password', autocomplete: 'current-password', required: true });
   const btn = h('button', { class: 'btn primary', type: 'submit' }, 'Continue');
   const form = h('form', { class: 'form', novalidate: true },
-    h('label', { class: 'field' }, 'Email', email), h('label', { class: 'field' }, 'Password', password), btn);
+    h('label', { class: 'field' }, 'Email', email), h('label', { class: 'field' }, 'Password', password),
+    h('label', { class: 'check-row' }, keep, h('span', {}, h('strong', {}, 'Remember this device'), h('br'),
+      h('span', { class: 'muted' }, 'Stay signed in for up to 30 days, and skip the authenticator code here for 30 days. Leave it off on a shared computer.'))),
+    btn);
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     withBtn(btn, 'Checking…', async () => {
       try {
-        const r = await apiFetch('/api/auth/login', { method: 'POST', body: { email: email.value, password: password.value }, redirectOn401: false });
-        if (r.next === 'enroll') enrollStep(r); else codeStep();
+        const r = await apiFetch('/api/auth/login', { method: 'POST', body: { email: email.value, password: password.value, remember }, redirectOn401: false });
+        if (r.next === 'done') location.assign(next); else if (r.next === 'enroll') enrollStep(r); else codeStep();
       } catch (x) { showErr(x.message); }
     });
   });
@@ -45,7 +53,7 @@ function codeForm(label) {
     e.preventDefault();
     withBtn(btn, 'Checking…', async () => {
       try {
-        await apiFetch('/api/auth/code', { method: 'POST', body: { code: code.value }, redirectOn401: false });
+        await apiFetch('/api/auth/code', { method: 'POST', body: { code: code.value, remember }, redirectOn401: false });
         location.assign(next);
       } catch (x) { showErr(x.message); if (x.code === 'NOT_SIGNED_IN') setTimeout(passwordStep, 1500); }
     });
@@ -64,7 +72,9 @@ function enrollStep(r) {
 
 function codeStep() {
   const { form, code } = codeForm('Sign in');
-  frame('Enter your code', 'Open your authenticator app and enter the code for SimplexCore.', form);
+  frame('Enter your code', remember
+    ? 'Open your authenticator app and enter the code for SimplexCore. This device will be remembered for 30 days.'
+    : 'Open your authenticator app and enter the code for SimplexCore.', form);
   code.focus();
 }
 
