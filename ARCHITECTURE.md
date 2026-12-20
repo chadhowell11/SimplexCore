@@ -45,7 +45,9 @@ Node 22, Express 5, ESM, `pg`. No build step; the console is vanilla ES modules.
 | `packages/` | The Core Kit (§5d, D17): `@simplexit/*` packages for the platforms. The console does not import them. |
 
 ## 3. Data (schema `core`, migration 0001)
-- `operators`, `sessions` (sha256 of the token), `login_attempts` — the people who can open the console.
+- `operators` (with `codes_off_at`, D19), `sessions` (sha256 of the token; `idle_secs` for a long one),
+  `trusted_devices` (remembered browsers, sha256 of the `sxc_device` token, 30 days), `login_attempts` — the people
+  who can open the console.
 - `products` — one row per platform: key, name, base and health URLs, `data_scope` (`directory` | `health_only`; a health-only product is never read even if an address is set), enabled.
   Seeded with the four platforms; OwnHealth is `health_only`.
 - `health_checks` (30 days) and `product_status` (state, streak, last ok, last failure).
@@ -70,10 +72,11 @@ Node 22, Express 5, ESM, `pg`. No build step; the console is vanilla ES modules.
 ## 4. API (all JSON; everything under `/api` except `/api/auth/*` needs a full session)
 | Route | What |
 |---|---|
-| `POST /api/auth/login` | Email + password. Answers `next: 'enroll'` (with QR) or `next: 'code'` |
-| `POST /api/auth/code` | The authenticator code; upgrades the session to full |
+| `POST /api/auth/login` | Email + password (+ `remember`). Answers `next: 'enroll'` (with QR), `next: 'code'`, or `next: 'done'` on a remembered device or with codes off (D19) |
+| `POST /api/auth/code` | The authenticator code (+ `remember`: a 30-day session and the device cookie); upgrades the session to full |
 | `POST /api/auth/logout`, `GET /api/auth/me` | |
-| `POST /api/auth/password` | Change your own password: current one, new one (12+). Other devices are signed out; audited |
+| `POST /api/auth/password` | Change your own password: current one, new one (12+). Other devices are signed out and forgotten; audited |
+| `GET /api/auth/security`, `POST /api/auth/codes`, `POST /api/auth/devices/forget` | Sign-in settings (D19): codes on/off (off needs the password and a code, on the password; audited `{from, to}`), remembered devices |
 | `GET /api/overview` | Products with status, 24 h pass rate, counts, collector state, attention items |
 | `GET /api/products/:key/checks` | Recent health checks |
 | `PATCH /api/products/:key` | Health URL, base URL, watched on/off (audited) |
@@ -194,7 +197,8 @@ package that changed since its tag without a new version. Tags are never moved.
 
 ## 7. Security
 Strict CSP (no inline script or style), `X-Frame-Options: DENY`, `noindex`, HSTS in production. Sign-in rate limits:
-5 failures per email and 20 per IP in 15 minutes. See `CLAUDE.md`.
+5 failures per email and 20 per IP in 15 minutes (a password or code typed in Sign-in settings counts too). Remembered
+devices and codes off (D19): see `CLAUDE.md` Security. See `CLAUDE.md`.
 
 ## 8. Tests
 `npm test`: unit (health, attention, directory, auth including RFC 6238 vectors, the Presence Score's parity with Restful, profiles, detection, searches, feed key) and static guards (one file for the Anthropic SDK, one for Google). `npm run test:db`:

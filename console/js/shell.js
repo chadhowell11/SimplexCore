@@ -4,7 +4,7 @@ import { h } from './dom.js';
 import { icon } from './icons.js';
 import { apiFetch } from './api.js';
 import { withBtn } from './btn.js';
-import { alertDialog } from './dialog.js';
+import { alertDialog, confirmDialog } from './dialog.js';
 
 const THEME_KEY = 'sxc-theme';
 export function applyTheme() { document.documentElement.dataset.theme = localStorage.getItem(THEME_KEY) || 'dark'; }
@@ -24,6 +24,7 @@ export async function initPage(key, ...actions) {
         localStorage.setItem(THEME_KEY, next); applyTheme();
       } }, icon('theme'), 'Switch theme'),
       h('button', { class: 'btn ghost', type: 'button', onclick: () => changePassword() }, icon('key'), 'Change password'),
+      h('button', { class: 'btn ghost', type: 'button', onclick: () => signInSettings() }, icon('shield'), 'Sign-in settings'),
       h('button', { class: 'btn ghost', type: 'button', onclick: (e) => withBtn(e.currentTarget, 'Signing out…', async () => {
         await apiFetch('/api/auth/logout', { method: 'POST' }); location.assign('/login');
       }) }, icon('signout'), 'Sign out')));
@@ -83,6 +84,68 @@ function changePassword() {
   dlg.addEventListener('close', () => dlg.remove());
   document.body.append(dlg);
   dlg.showModal();
+}
+
+// Sign-in settings (D19): authenticator codes on or off for this operator, and remembered devices.
+// Codes off needs the password and a current code; back on needs the password. Every change is audited.
+function signInSettings() {
+  const err = h('p', { class: 'err', role: 'alert', hidden: true });
+  const showErr = (x) => { err.textContent = x ? x.message : ''; err.hidden = !x; };
+  const body = h('div', { class: 'stack' }, h('p', { class: 'muted' }, 'Loading…'));
+  const dlg = h('dialog', { 'aria-labelledby': 'si-title' }, h('h2', { id: 'si-title' }, 'Sign-in settings'), body, err,
+    h('div', { class: 'actions' }, h('button', { class: 'btn', type: 'button', onclick: () => dlg.close() }, 'Close')));
+  dlg.addEventListener('close', () => dlg.remove());
+  document.body.append(dlg);
+  dlg.showModal();
+
+  async function load() {
+    showErr(null);
+    let s;
+    try { s = await apiFetch('/api/auth/security'); }
+    catch (x) { body.replaceChildren(h('div', { class: 'notice bad', role: 'alert' }, h('strong', {}, "Couldn't load your settings. "), x.message)); return; }
+    const off = s.codes === 'off';
+    const pw = h('input', { type: 'password', name: 'password', autocomplete: 'current-password', required: true });
+    const code = h('input', { type: 'text', name: 'code', inputmode: 'numeric', autocomplete: 'one-time-code', pattern: '[0-9]{6}', maxlength: '7', required: true });
+    const go = h('button', { class: `btn ${off ? 'primary' : ''}`, type: 'submit' }, off ? 'Turn codes back on' : 'Turn codes off');
+    const form = h('form', { class: 'form', novalidate: true },
+      h('label', { class: 'field' }, 'Your password', pw),
+      off ? null : h('label', { class: 'field' }, 'A current code from your authenticator', code),
+      h('div', {}, go));
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      showErr(null);
+      withBtn(go, 'Saving…', async () => {
+        try {
+          await apiFetch('/api/auth/codes', { method: 'POST', body: { on: off, password: pw.value, ...(off ? {} : { code: code.value }) }, redirectOn401: false });
+          await load();
+        } catch (x) { showErr(x); }
+      });
+    });
+    const forget = h('button', { class: 'btn', type: 'button', disabled: s.remembered_devices === 0 }, 'Forget all remembered devices');
+    forget.addEventListener('click', async () => {
+      if (!await confirmDialog('Forget remembered devices?', 'Every device, this one too, will ask for a code at its next sign-in. Anyone signed in now stays signed in.', 'Forget them')) return;
+      withBtn(forget, 'Forgetting…', async () => {
+        try { await apiFetch('/api/auth/devices/forget', { method: 'POST', body: {}, redirectOn401: false }); await load(); }
+        catch (x) { showErr(x); }
+      });
+    });
+    const n = s.remembered_devices;
+    body.replaceChildren(
+      h('section', {}, h('h3', { class: 'section-title' }, 'Authenticator codes'),
+        h('p', {}, off
+          ? h('span', {}, h('strong', {}, 'Off. '), 'Your password alone signs you in on any device.')
+          : h('span', {}, h('strong', {}, 'On. '), 'A device that is not remembered asks for a code after your password.')),
+        off ? h('p', { class: 'small muted' }, 'Your authenticator stays set up, so turning codes back on works straight away.')
+          : h('p', { class: 'small muted' }, 'Turning codes off means anyone with your password can open the console. Remembering your own devices is usually enough.'),
+        form),
+      h('section', {}, h('h3', { class: 'section-title' }, 'Remembered devices'),
+        h('p', {}, n === 0 ? 'No device is remembered.' : `${n} ${n === 1 ? 'device skips' : 'devices skip'} the code for 30 days from the sign-in that remembered ${n === 1 ? 'it' : 'them'}.`
+          + (s.this_device_remembered ? ' This device is one of them.' : '')),
+        h('p', { class: 'small muted' }, 'Tick "Remember this device" when you sign in. A remembered device stays signed in for up to 30 days, or until it goes 7 days unused. Changing your password forgets the others.'),
+        forget));
+    if (!off) pw.focus();
+  }
+  load();
 }
 
 // A page whose load fails shows why, in the page, instead of a blank screen.

@@ -132,3 +132,20 @@ never moved or deleted, so an install never changes under a platform. A change t
 `package.json` in the same pull request: CI's last step fails a package whose content differs from its existing tag
 (mutation-checked). Installing from a tag was tried with npm 10 on Node 22: `import` and `require()` both work, and only
 the package's `files` arrive (no tests). The first adoption is still the owner's call.
+
+**D19 (2026-12-20) — Remember this device, longer sign-ins, and codes an operator can turn off.** Owner: "I like the
+added security but I don't want to have to enter this code every time I log into my system. Allow it to be disabled and
+to remember my session longer." Amends the Security rule in `CLAUDE.md` ("there is no way to skip it"). Two things,
+the first being what most people mean by it:
+- **Remember this device** (a box on the sign-in page, ticked by default): after a code is entered there, that browser
+  gets a second HttpOnly, SameSite=Strict cookie, `sxc_device` (only its sha256 is stored, `core.trusted_devices`), and
+  for 30 days a sign-in there needs the password only. Its session lasts 30 days and ends after 7 days unused, instead of
+  12 hours and 2 hours. The 30 days run from the code, not from the last use, so a code is asked for at least once a
+  month per device. A device is tied to one operator. The cookie alone is not a session.
+- **Codes off** (Sign-in settings in the console): the operator's own choice for their account. Turning them off needs
+  the password and a current code, so a stolen session can't do it; turning them back on needs the password and forgets
+  every other remembered device. The authenticator stays enrolled. Both are audited `{from, to}`; a sign-in without a
+  code is audited with why.
+- The password is never skipped, the first sign-in always enrolls an authenticator, a password change forgets the other
+  remembered devices, and `grant-operator.js --reset` turns codes back on and forgets them all. "Forget all remembered
+  devices" is in the same dialog. Migration 0005; no new env var.

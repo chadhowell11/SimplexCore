@@ -48,9 +48,14 @@ Every platform has live production users. Until the owner says otherwise for a n
 - A datastore failure is 503 and says nothing was saved. Errors are `{code, message, request_id}`.
 
 ## Security
-- Operators only, invited with `scripts/grant-operator.js`. Password (12+) then an authenticator code, always; there is
-  no way to skip it. Codes are single use; secrets are sealed with `SXC_TOTP_KEY`.
-- Sessions: HttpOnly, SameSite=Strict, stored hashed, 12 h absolute and 2 h idle. Writes must be same-origin JSON.
+- Operators only, invited with `scripts/grant-operator.js`. Password (12+), then an authenticator code; the first sign-in
+  always enrolls one. ~~there is no way to skip it~~ **[Amended by D19, 2026-12-20:** a code is skipped on a device the
+  operator ticked "Remember this device" on (30 days from the code, `core.trusted_devices`, cookie `sxc_device`) and,
+  only if the operator turns codes off for their own account (password and a current code to do it; audited), on every
+  device. The password is never skipped.**]** Codes are single use; secrets are sealed with `SXC_TOTP_KEY`.
+- Sessions: HttpOnly, SameSite=Strict, stored hashed, 12 h absolute and 2 h idle **[D19:** 30 days and 7 days idle on a
+  remembered device**]**. Writes must be same-origin JSON. A password change or turning codes back on forgets the other
+  remembered devices.
 - Every operator change is in `core.audit_log` with `{from, to}`; an audit failure is logged and never fails the change.
 
 ## Tests
