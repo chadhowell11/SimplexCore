@@ -19,12 +19,12 @@ remembered-device sign-in (D19).
 | `SXC_DATABASE_URL` | Set | SimplexCore's own database | SimplexCore's Supabase > **Connect** > Session pooler (port 5432). |
 | `SXC_TOTP_KEY` | Set | Seals authenticator secrets | `openssl rand -hex 32`, made once. Keep the copy in your password manager; never change it. |
 | `SXC_PUBLIC_ORIGIN` | Set | The console's own address (`https://core.simplexit.ai`) | Your custom domain, with `https://` and no trailing slash. |
-| `SXC_RESEND_KEY` | **Still needed** (step 2) | Sends alert email | resend.com > **API Keys**. |
-| `SXC_ALERT_FROM` | **Still needed** (step 2) | Sender, e.g. `SimplexCore <alerts@yourdomain.com>` | A domain verified in Resend. |
-| `SXC_ALERT_TO` | **Still needed** (step 2) | Who gets alerts; several allowed, comma-separated | Your address(es). |
-| `SXC_DATABASE_CA` | **Still needed** (step 2) | Checks database certificates (also used for the platform readers below) | Supabase > Project Settings > Database > **SSL Configuration** > Download certificate; paste the whole file. |
-| `SXC_GOOGLE_KEY` | **Still needed** (step 3) | Google Places (New) and PageSpeed, for the Presence Score | Google Cloud console; steps in section 3. |
-| `SXC_AI_KEY` | **Still needed** (step 3) | Anthropic key for the design grade and reading social posts | console.anthropic.com > **API Keys** (Restful's `TS_AI_API_KEY` works). |
+| `SXC_RESEND_KEY` | Set | Sends alert email | resend.com > **API Keys**. |
+| `SXC_ALERT_FROM` | Set | Sender, e.g. `SimplexCore <alerts@yourdomain.com>` | A domain verified in Resend. |
+| `SXC_ALERT_TO` | Set | Who gets alerts; several allowed, comma-separated | Your address(es). |
+| `SXC_DATABASE_CA` | Set | Checks database certificates (also used for the platform readers below) | SimplexCore's Supabase > **Database** (left rail) > **Settings** > **SSL configuration** > Download certificate; paste the whole file. |
+| `SXC_GOOGLE_KEY` | Set | Google Places (New) and PageSpeed, for the Presence Score | Google Cloud console; steps in section 3. |
+| `SXC_AI_KEY` | Set | Anthropic key for the design grade and reading social posts | console.anthropic.com > **API Keys** (Restful's `TS_AI_API_KEY` works). |
 | `SXC_PRESENCE_AI_CENTS` | *Optional* | Monthly AI budget in cents; default 2500 ($25), per purpose | Type a whole number. Leave unset for the default. |
 | `SXC_READER_RESTFUL` | **Still needed** (step 5) | Restful's read-only address | Built in section 5, step D. |
 | `SXC_READER_TATAMIWAY` | **Still needed** (step 5) | TatamiWay's read-only address | Same steps, in TatamiWay's Supabase. |
@@ -47,26 +47,27 @@ There is never an `SXC_READER_OWNHEALTH` or an OwnHealth feed key: OwnHealth is 
       set (done 21 Dec).
 
 ## 2. Alerts and the database certificate (PR 4)
-On 21 Dec Render showed none of these keys, so they are still to do. Until they are set, alerts show as "not
-configured" (never "failed") and database connections are encrypted but their certificate isn't checked.
-- [ ] **Alerts by email (Resend).**
+All set and tested 21 Dec. *Optional, SimplexCore's own project only:* turn on **Enforce SSL** under the same settings,
+after `/healthz` shows `"db":"ok"` with the certificate. Leave it alone on the platforms' projects.
+- [x] **Alerts by email (Resend)** (done 21 Dec, domain `send.simplexit.ai`, its own key).
       1. resend.com > **Domains** > **Add Domain**: `simplexit.ai` (or a subdomain such as `alerts.simplexit.ai`). Add the
          DNS records it shows at your DNS host and wait for **Verified**.
       2. **API Keys** > **Create API Key**, permission *Sending access*, that domain. Copy it (shown once).
       3. On Render: `SXC_RESEND_KEY` = the key; `SXC_ALERT_FROM` = `SimplexCore <alerts@simplexit.ai>` (any address at
          the verified domain); `SXC_ALERT_TO` = where alerts go (several allowed, comma-separated).
-- [ ] **The database certificate.** SimplexCore's Supabase project > **Project Settings** > **Database** > **SSL
-      Configuration** > **Download certificate**. Open the file in a text editor, copy everything from
+- [x] **The database certificate.** SimplexCore's Supabase project > **Database** (left rail) > **Settings** > **SSL
+      configuration** > **Download certificate**. Open it in TextEdit (right-click > Open With; a double-click opens
+      Keychain Access) or run `pbcopy < ~/Downloads/prod-ca-2021.crt`, copy everything from
       `-----BEGIN CERTIFICATE-----` to `-----END CERTIFICATE-----`, and paste it as `SXC_DATABASE_CA`. Set it before the
       platform readers (section 5): they are checked against the same certificate.
-- [ ] *Test:* after the deploy, `/healthz` still says `"db":"ok"` (a wrong certificate shows here first; delete the key
+- [x] *Test:* after the deploy, `/healthz` still says `"db":"ok"` (a wrong certificate shows here first; delete the key
       to go back). Then Platforms > **Send a test alert** and see it arrive. If Resend refuses it, the page says why.
 
 ## 3. The Presence Score (PR 5)
-- [ ] `SXC_GOOGLE_KEY`: in Google Cloud (a project with billing on) enable **Places API (New)** and **PageSpeed
+- [x] `SXC_GOOGLE_KEY` (set 21 Dec): in Google Cloud (a project with billing on) enable **Places API (New)** and **PageSpeed
       Insights API**, create an API key restricted to those two. Restful's `TS_PRESENCE_GOOGLE_KEY` can be reused if it
       already has both.
-- [ ] `SXC_AI_KEY`: an Anthropic API key (console.anthropic.com > API keys). Restful's `TS_AI_API_KEY` can be reused.
+- [x] `SXC_AI_KEY` (set 21 Dec): an Anthropic API key (console.anthropic.com > API keys). Restful's `TS_AI_API_KEY` can be reused.
 - [ ] *Optional* `SXC_PRESENCE_AI_CENTS`: the monthly AI budget in cents, default 2500 ($25). It applies separately to
       the design grade and to reading social posts, so the most both can spend in a month is twice this.
 - [ ] *Test:* open **Presence**, find a business you know on Google, **Scan**. Expect a score, the industry it detected,
@@ -112,7 +113,8 @@ your password manager.
 
 **A. Run the setup script (in that platform's Supabase)**
 1. In this repository on GitHub open `setup/restful.sql` (or `tatamiway.sql`, `morphsight.sql`), press **Raw**, copy
-   all of it. Read it first if you like: it is about 50 lines.
+   all of it. **Each platform has its own script**; Restful's fails in MorphSight with `relation "platform.tenants"
+   does not exist` (harmless: a failed query is rolled back). Read it first if you like: it is about 50 lines.
 2. In Supabase pick the **platform's** project (Restful's, not SimplexCore's) > **SQL Editor** > **New query**, paste,
    **Run**. Expect "Success. No rows returned". Safe to run again.
    - If it says a relation does not exist (for example `platform.tenant_domains`), stop and send us the message: the
@@ -130,12 +132,13 @@ your password manager.
    select (select count(*) from simplexcore.tenants) as tenants,
           (select count(*) from simplexcore.domains) as domains,
           (select users_total from simplexcore.activity) as accounts;
-   select has_table_privilege('simplexcore_reader', 'simplexcore.tenants', 'select'),
-          has_table_privilege('simplexcore_reader', 'simplexcore.domains', 'select'),
-          has_table_privilege('simplexcore_reader', 'simplexcore.activity', 'select');
+   select has_table_privilege('simplexcore_reader', 'simplexcore.tenants', 'select')  as tenants_ok,
+          has_table_privilege('simplexcore_reader', 'simplexcore.domains', 'select')  as domains_ok,
+          has_table_privilege('simplexcore_reader', 'simplexcore.activity', 'select') as activity_ok;
    ```
    *Optional proof it reads nothing else:*
-   `select has_table_privilege('simplexcore_reader', 'platform.tenant_domains', 'select');` returns `false`.
+   `select has_table_privilege('simplexcore_reader', 'platform.tenant_domains', 'select') as blocked_if_false;` returns `false`.
+   (Give each column its own name with `as`: the SQL editor shows only one of several same-named columns.)
 
 **D. Build the address**
 6. Still in the platform's Supabase: **Connect** (top bar) > **Connection string** > **Session pooler** (not "Direct",
