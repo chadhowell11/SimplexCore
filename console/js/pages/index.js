@@ -38,12 +38,21 @@ function productCard(p) {
     kv.push(['Domains', ds.kind === 'not_configured' ? 'Not connected' : ds.kind === 'ok' || p.counts.domains ? num(p.counts.domains) : 'Unknown', ds.kind !== 'ok']);
     kv.push(['Signed in, 7 days', as.kind === 'not_configured' ? 'Not connected' : p.activity ? num(p.activity.active_7d) : 'Unknown', !p.activity]);
     kv.push(['Accounts', p.activity ? num(p.activity.users_total) : '', false]);
+  } else if (p.data_scope === 'activity_only') {
+    const as = readState(act);
+    kv.push(['Active, 7 days', as.kind === 'not_configured' ? 'Not connected' : p.activity ? num(p.activity.active_7d) : 'Unknown', !p.activity]);
+    kv.push(['Accounts', p.activity ? num(p.activity.users_total) : '', false]);
   }
   const notes = [];
   if (!p.enabled) notes.push(h('div', { class: 'notice' }, 'Not watched: switched off on the Platforms page.'));
   if (s && s.last_error && s.state !== 'up') notes.push(h('div', { class: `notice ${s.state === 'down' ? 'bad' : 'warn'}` }, `Last failure: ${s.last_error}`));
   if (p.data_scope === 'health_only') notes.push(h('p', { class: 'muted small' }, 'Health only. No tenant or user data is read from this platform.'));
-  else {
+  else if (p.data_scope === 'activity_only') {
+    const as = readState(act);
+    notes.push(h('p', { class: 'muted small' }, 'Counts only. No tenants, people, health or lab data are read from this platform.'));
+    if (as.kind === 'failed') notes.push(h('div', { class: 'notice warn' }, as.text));
+    if (as.kind === 'not_configured') notes.push(h('p', { class: 'muted small' }, 'Activity counts appear once the read-only access is set up (Platforms page).'));
+  } else {
     const ds = readState(dir);
     if (ds.kind === 'failed') notes.push(h('div', { class: 'notice warn' }, ds.text));
     if (ds.kind === 'not_configured') notes.push(h('p', { class: 'muted small' }, 'Tenants, domains and activity appear once the read-only access is set up (Platforms page).'));

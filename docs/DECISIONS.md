@@ -12,7 +12,8 @@ timeout, 4 connections) is one SQL script the owner runs, changes no table or co
 counts, and is removed with two statements.
 
 **D3 (2026-12-19) — OwnHealth is health-only.** It holds health information under HIPAA. SimplexCore polls its health
-URL and nothing else: no setup script, no reader, no counts.
+URL and nothing else: no setup script, no reader, no counts. **[Amended by D21, 2026-12-21:** OwnHealth now also gives
+one row of activity counts, and nothing else.**]**
 
 **D4 (2026-12-19) — Its own database.** SimplexCore keeps its data in its own Postgres (schema `core`), so it can be
 down without touching a platform and a platform can be down without hiding the others.
@@ -161,3 +162,25 @@ dropdown list of tenant once the platform is selected instead of having to enter
   end of the list covers a tenant created since the last read.
 - The choices are worked out by `console/js/tenant-choices.js` (pure, unit-tested and mutation-checked); the server's
   link check is unchanged.
+
+**D21 (2026-12-21) — OwnHealth gives activity counts, and nothing else.** Owner: "I think it would be fine to connect
+OwnHealth as well to maintain a centralized view of health and activity in that platform. For HIPAA, as long as we are
+not accessing lab results we are fine."
+- A third data scope, `activity_only` (migration 0006): the collector reads `simplexcore.activity` only, never tenants or
+  domains, and no Presence link or feed key is possible (`directory` only). OwnHealth moves to it; `health_only` stays
+  for any platform that should be watched for health alone.
+- What is read is narrower than the owner's line, on purpose: one row of five whole numbers (accounts, active within 1,
+  7 and 30 days, created within 30 days). No names, emails, roles, coaches or teams; nothing from the KV `store`
+  (protocols, journals, check-ins, nutrition, orders) and nothing from labs. Counts of accounts over a whole platform
+  identify no one, and they are all the Overview and Activity pages need. The role can read only the view; the view's
+  owner does the counting.
+- "Active" on OwnHealth is the later of `users.last_login_at` and `metadata.lastActiveAt` (stamped on any signed-in
+  request, at most every 5 minutes), so it counts people who stay signed in, unlike the other platforms' fresh-sign-in
+  count. A stamp that isn't an ISO time is ignored rather than failing the read. Every account counts (members,
+  coaches, staff).
+- No directory: OwnHealth's teams are named after their coaches, who are people. If a team count is wanted later it is
+  another count in the same view, never a list.
+- The guard is a static check that `setup/ownhealth.sql` creates and grants only `simplexcore.activity`, reads only
+  `public.users` (three columns and one metadata key), and outputs only counts, with controls that a directory script, a
+  non-count column and another metadata key each fail it. The OwnHealth repository and database are not changed by this
+  PR; the owner runs the script (OWNER-STEPS §5).

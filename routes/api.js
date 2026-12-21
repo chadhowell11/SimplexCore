@@ -46,7 +46,7 @@ export function apiRoutes() {
     res.json({
       products: products.map((p) => ({
         ...p,
-        reader_env: p.data_scope === 'directory' ? readerEnvName(p.key) : null,
+        reader_env: p.data_scope !== 'health_only' ? readerEnvName(p.key) : null,
         status: status.find((s) => s.product_key === p.key) || null,
         runs: runs.filter((x) => x.product_key === p.key),
         counts: {

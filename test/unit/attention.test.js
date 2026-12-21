@@ -44,3 +44,13 @@ test('domains: failed warns; pending is not a failure until it has waited a week
   ] }, now);
   assert.deepEqual(items.map((i) => i.text.split(' ')[0]).sort(), ['old.com', 'x.com']);
 });
+
+test('an activity-only platform (D21) is asked only about activity, never tenants and domains', () => {
+  const ps = [{ key: 'o', name: 'Omega', enabled: true, data_scope: 'activity_only' }];
+  const none = attentionItems({ products: ps, status: [], runs: [], domains: [] }, now);
+  assert.deepEqual(none.map((i) => i.text), ['Not connected yet: can\'t read activity (owner step: setup/o.sql)']);
+  const ok = attentionItems({ products: ps, status: [], runs: [{ product_key: 'o', collector: 'activity', state: 'ok', last_ok_at: ago(1000) }], domains: [] }, now);
+  assert.deepEqual(ok, [], 'a good activity read needs nothing; no "tenants and domains" item');
+  const hOnly = attentionItems({ products: [{ ...ps[0], data_scope: 'health_only' }], status: [], runs: [], domains: [] }, now);
+  assert.deepEqual(hOnly, [], 'control: a health-only platform is asked about nothing');
+});

@@ -12,8 +12,11 @@ Every platform has live production users. Until the owner says otherwise for a n
   platform's repository.
 - A platform is read in exactly two ways: its public health URL, and the `simplexcore.*` views that the owner
   installs with `setup/<platform>.sql` (role `simplexcore_reader`, SELECT only, read-only transactions, 15 s timeout).
-- **OwnHealth is health-only.** It is a HIPAA platform: no setup script, no reader address, no tenant, user or
-  activity data, ever. `products.data_scope = 'health_only'` and a test hold this.
+- **OwnHealth is counts only** ~~health-only~~ **[Amended by D21, 2026-12-21]**. It is a HIPAA platform: its setup
+  script exposes one view of five counts (accounts, active in 1/7/30 days, new in 30 days) and nothing else. Never its
+  tenants or teams, never a name, email or any other person's field, never the store (protocols, journals, check-ins),
+  never lab orders or results, never a feed key or a Presence link. `products.data_scope = 'activity_only'` and
+  `test/static/guards.test.js` (counts-only check on `setup/ownhealth.sql`) hold this.
 - Anything in Render, Supabase, DNS, Stripe or a platform's database is the owner's step. Write it in
   `docs/OWNER-STEPS.md`; never do it.
 

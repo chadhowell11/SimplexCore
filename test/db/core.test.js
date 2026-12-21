@@ -56,12 +56,31 @@ test('health tick: passes, failures, then down after three in a row', async () =
 });
 
 test('collector: a health-only platform is never read, even when handed a pool', async () => {
+  await q(`insert into core.products (key, name, base_url, health_url, kind, data_scope, enabled, sort)
+           values ('hp', 'Health Only', 'https://hp.example', 'https://hp.example/healthz', 'single_domain', 'health_only', false, 99)`);
   let touched = false;
   const spy = { connect: async () => { touched = true; throw new Error('must not connect'); }, query: async () => { touched = true; throw new Error('must not query'); } };
+  try {
+    const out = await monitor.collectProduct('hp', { pool: /** @type {any} */ (spy) });
+    assert.deepEqual(out, { directory: 'not_read', activity: 'not_read' });
+    assert.equal(touched, false);
+    assert.equal((await q("select count(*)::int n from core.collector_runs where product_key = 'hp'"))[0].n, 0);
+  } finally { await q(`delete from core.products where key = 'hp'`); }
+});
+
+test('collector: OwnHealth is activity-only (D21): only the counts view is ever queried', async () => {
+  assert.equal((await q(`select data_scope from core.products where key = 'ownhealth'`))[0].data_scope, 'activity_only');
+  assert.deepEqual(await monitor.collectProduct('ownhealth', { pool: null }), { directory: 'not_read', activity: 'not_configured' });
+  const asked = [];
+  const client = { query: async (sql) => { asked.push(sql); return { rows: /simplexcore\.activity/.test(sql) ? [{ users_total: 5, active_1d: 1, active_7d: 2, active_30d: 3, new_30d: 2 }] : [] }; }, release() {} };
+  const spy = { connect: async () => client, query: async () => { throw new Error('no direct query on a platform pool'); } };
   const out = await monitor.collectProduct('ownhealth', { pool: /** @type {any} */ (spy) });
-  assert.deepEqual(out, { directory: 'not_read', activity: 'not_read' });
-  assert.equal(touched, false);
-  assert.equal((await q("select count(*)::int n from core.collector_runs where product_key = 'ownhealth'"))[0].n, 0);
+  assert.deepEqual(out, { directory: 'not_read', activity: 'ok' });
+  const reads = asked.filter((s) => /^select/i.test(s));
+  assert.deepEqual(reads, ['select * from simplexcore.activity'], 'one read, of the counts view');
+  assert.equal((await q(`select users_total from core.activity_daily where product_key = 'ownhealth'`))[0].users_total, 5);
+  const runs = (await q(`select collector, state from core.collector_runs where product_key = 'ownhealth' order by collector`));
+  assert.deepEqual(runs.map((r) => [r.collector, r.state]), [['activity', 'ok']], 'no directory run is recorded');
 });
 
 test('collector: not configured is its own state', async () => {
