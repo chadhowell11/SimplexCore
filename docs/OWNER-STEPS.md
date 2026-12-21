@@ -26,9 +26,9 @@ remembered-device sign-in (D19).
 | `SXC_GOOGLE_KEY` | Set | Google Places (New) and PageSpeed, for the Presence Score | Google Cloud console; steps in section 3. |
 | `SXC_AI_KEY` | Set | Anthropic key for the design grade and reading social posts | console.anthropic.com > **API Keys** (Restful's `TS_AI_API_KEY` works). |
 | `SXC_PRESENCE_AI_CENTS` | *Optional* | Monthly AI budget in cents; default 2500 ($25), per purpose | Type a whole number. Leave unset for the default. |
-| `SXC_READER_RESTFUL` | **Still needed** (step 5) | Restful's read-only address | Built in section 5, step D. |
-| `SXC_READER_TATAMIWAY` | **Still needed** (step 5) | TatamiWay's read-only address | Same steps, in TatamiWay's Supabase. |
-| `SXC_READER_MORPHSIGHT` | **Still needed** (step 5) | MorphSight's read-only address | Same steps, in MorphSight's Supabase. |
+| `SXC_READER_RESTFUL` | Set | Restful's read-only address | Built in section 5, step D. |
+| `SXC_READER_TATAMIWAY` | Set | TatamiWay's read-only address | Same steps, in TatamiWay's Supabase. |
+| `SXC_READER_MORPHSIGHT` | Set | MorphSight's read-only address | Same steps, in MorphSight's Supabase. |
 | `SXC_FEED_KEY_RESTFUL` (and `_TATAMIWAY`, `_MORPHSIGHT`) | Not yet | Lets a platform read its approved scans | Later, only when that platform is changed to show scores (section 5, last item). |
 | `SXC_MONITOR`, `SXC_PRESENCE`, `SXC_AI` | Leave unset | Emergency switches: `off` stops that part | See "Switches" at the bottom. |
 | `SXC_TEST_PLACES_BASE`, `SXC_TEST_SPEED_BASE`, `SXC_TEST_AI_BASE` | Never set | Test fakes | Refused in production; the service won't scan with them. |
@@ -164,9 +164,9 @@ your password manager.
       root for every project).
     - a timeout: you used the Direct address; use the Session pooler (step 6).
 11. Tick the platform here:
-    - [ ] Restful (`SXC_READER_RESTFUL`)
-    - [ ] TatamiWay (`SXC_READER_TATAMIWAY`)
-    - [ ] MorphSight (`SXC_READER_MORPHSIGHT`)
+    - [x] Restful (`SXC_READER_RESTFUL`), 21 Dec
+    - [x] TatamiWay (`SXC_READER_TATAMIWAY`), 21 Dec
+    - [x] MorphSight (`SXC_READER_MORPHSIGHT`), 21 Dec
 
 To change the password later: step 4 with a new one, then step 8 with the new address. To remove access completely,
 in the platform's SQL editor: `drop schema simplexcore cascade; drop role simplexcore_reader;` then delete its
