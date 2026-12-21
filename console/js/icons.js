@@ -6,6 +6,9 @@ const P = {
   activity: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
   products: '<rect x="4" y="4" width="16" height="6" rx="2"/><rect x="4" y="14" width="16" height="6" rx="2"/><path d="M8 7h.01M8 17h.01"/>',
   presence: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4M8.5 12.5l2 -2 1.5 1.5 2.5 -3"/>',
+  // The sidebar fold (UI-UX-STANDARD §2.6): a panel with its left column, and a chevron that says which way it will go.
+  sideFold: '<rect x="3" y="3.5" width="18" height="17" rx="3"/><path d="M9 3.5v17M16 9.5l-2.5 2.5 2.5 2.5"/>',
+  sideUnfold: '<rect x="3" y="3.5" width="18" height="17" rx="3"/><path d="M9 3.5v17M13.5 9.5 16 12l-2.5 2.5"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   theme: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',

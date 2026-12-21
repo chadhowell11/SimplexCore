@@ -4,8 +4,8 @@ import { apiFetch } from '../api.js';
 import { ago, day, domainChip } from '../format.js';
 import { productTabs, readNotices } from './_filters.js';
 
-let body;
-try { ({ body } = await initPage('domains')); } catch { /* signing in */ }
+let body, setTabs;
+try { ({ body, setTabs } = await initPage('domains')); } catch { /* signing in */ }
 let product = new URLSearchParams(location.search).get('product');
 let products = [];
 const results = h('div');
@@ -29,11 +29,12 @@ async function load() {
 if (body) {
   try {
     products = (await apiFetch('/api/overview')).products;
-    body.replaceChildren(productTabs(products.filter((p) => p.data_scope === 'directory'), product, (k) => {
+    setTabs(productTabs(products.filter((p) => p.data_scope === 'directory'), product, (k) => {
       product = k;
-      body.querySelectorAll('.tabs a').forEach((a) => a.setAttribute('aria-selected', String(a.getAttribute('href') === (k ? `?product=${k}` : '?'))));
+      document.querySelectorAll('.page-tabs .tabs a').forEach((a) => a.setAttribute('aria-selected', String(a.getAttribute('href') === (k ? `?product=${k}` : '?'))));
       load().catch((e) => showLoadError(results, e));
-    }), results);
+    }));
+    body.replaceChildren(results);
     await load();
   } catch (e) { showLoadError(body, e); }
 }
