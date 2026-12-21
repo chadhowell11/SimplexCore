@@ -15,14 +15,14 @@ remembered-device sign-in (D19).
 | Key | Status | What it is | Where the value comes from |
 |---|---|---|---|
 | `NODE_ENV` | Set | `production` | Type it. Turns on Secure cookies and refuses the test-only keys. |
-| `NODE_VERSION` | Check | `22` | Type it, if the Environment tab doesn't already show it (the blueprint sets it; `package.json` needs Node 22+). |
+| `NODE_VERSION` | Set | `22` | Type it, if the Environment tab doesn't already show it (the blueprint sets it; `package.json` needs Node 22+). |
 | `SXC_DATABASE_URL` | Set | SimplexCore's own database | SimplexCore's Supabase > **Connect** > Session pooler (port 5432). |
 | `SXC_TOTP_KEY` | Set | Seals authenticator secrets | `openssl rand -hex 32`, made once. Keep the copy in your password manager; never change it. |
-| `SXC_PUBLIC_ORIGIN` | Set | The console's own address, e.g. `https://console.example.com` | Your custom domain, with `https://` and no trailing slash. |
-| `SXC_RESEND_KEY` | Set | Sends alert email | resend.com > **API Keys**. |
-| `SXC_ALERT_FROM` | Set | Sender, e.g. `SimplexCore <alerts@yourdomain.com>` | A domain verified in Resend. |
-| `SXC_ALERT_TO` | Set | Who gets alerts; several allowed, comma-separated | Your address(es). |
-| `SXC_DATABASE_CA` | Set | Checks database certificates (also used for the platform readers below) | Supabase > Project Settings > Database > **SSL Configuration** > Download certificate; paste the whole file. |
+| `SXC_PUBLIC_ORIGIN` | Set | The console's own address (`https://core.simplexit.ai`) | Your custom domain, with `https://` and no trailing slash. |
+| `SXC_RESEND_KEY` | **Still needed** (step 2) | Sends alert email | resend.com > **API Keys**. |
+| `SXC_ALERT_FROM` | **Still needed** (step 2) | Sender, e.g. `SimplexCore <alerts@yourdomain.com>` | A domain verified in Resend. |
+| `SXC_ALERT_TO` | **Still needed** (step 2) | Who gets alerts; several allowed, comma-separated | Your address(es). |
+| `SXC_DATABASE_CA` | **Still needed** (step 2) | Checks database certificates (also used for the platform readers below) | Supabase > Project Settings > Database > **SSL Configuration** > Download certificate; paste the whole file. |
 | `SXC_GOOGLE_KEY` | **Still needed** (step 3) | Google Places (New) and PageSpeed, for the Presence Score | Google Cloud console; steps in section 3. |
 | `SXC_AI_KEY` | **Still needed** (step 3) | Anthropic key for the design grade and reading social posts | console.anthropic.com > **API Keys** (Restful's `TS_AI_API_KEY` works). |
 | `SXC_PRESENCE_AI_CENTS` | *Optional* | Monthly AI budget in cents; default 2500 ($25), per purpose | Type a whole number. Leave unset for the default. |
@@ -47,9 +47,20 @@ There is never an `SXC_READER_OWNHEALTH` or an OwnHealth feed key: OwnHealth is 
       set (done 21 Dec).
 
 ## 2. Alerts and the database certificate (PR 4)
-- [x] Resend: `SXC_RESEND_KEY`, `SXC_ALERT_FROM`, `SXC_ALERT_TO` set.
-- [x] `SXC_DATABASE_CA` set and deployed.
-- [ ] *Test:* Platforms > **Send a test alert** and see it arrive. If Resend refuses it, the page says why.
+On 21 Dec Render showed none of these keys, so they are still to do. Until they are set, alerts show as "not
+configured" (never "failed") and database connections are encrypted but their certificate isn't checked.
+- [ ] **Alerts by email (Resend).**
+      1. resend.com > **Domains** > **Add Domain**: `simplexit.ai` (or a subdomain such as `alerts.simplexit.ai`). Add the
+         DNS records it shows at your DNS host and wait for **Verified**.
+      2. **API Keys** > **Create API Key**, permission *Sending access*, that domain. Copy it (shown once).
+      3. On Render: `SXC_RESEND_KEY` = the key; `SXC_ALERT_FROM` = `SimplexCore <alerts@simplexit.ai>` (any address at
+         the verified domain); `SXC_ALERT_TO` = where alerts go (several allowed, comma-separated).
+- [ ] **The database certificate.** SimplexCore's Supabase project > **Project Settings** > **Database** > **SSL
+      Configuration** > **Download certificate**. Open the file in a text editor, copy everything from
+      `-----BEGIN CERTIFICATE-----` to `-----END CERTIFICATE-----`, and paste it as `SXC_DATABASE_CA`. Set it before the
+      platform readers (section 5): they are checked against the same certificate.
+- [ ] *Test:* after the deploy, `/healthz` still says `"db":"ok"` (a wrong certificate shows here first; delete the key
+      to go back). Then Platforms > **Send a test alert** and see it arrive. If Resend refuses it, the page says why.
 
 ## 3. The Presence Score (PR 5)
 - [ ] `SXC_GOOGLE_KEY`: in Google Cloud (a project with billing on) enable **Places API (New)** and **PageSpeed
