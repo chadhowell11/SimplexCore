@@ -9,6 +9,6 @@ const CONSOLE = join(dirname(fileURLToPath(import.meta.url)), '..', 'console');
 const svg = readFileSync(join(CONSOLE, 'icon.svg'));
 const OUT = { 'apple-touch-icon.png': 180, 'icon-192.png': 192, 'icon-512.png': 512 };
 for (const [file, size] of Object.entries(OUT)) {
-  await sharp(svg, { density: 300 }).resize(size, size).flatten({ background: '#0f1419' }).removeAlpha().png().toFile(join(CONSOLE, file));
+  await sharp(svg, { density: 300 }).resize(size, size).flatten({ background: '#ffffff' }).removeAlpha().png().toFile(join(CONSOLE, file));
   console.log(file, size);
 }

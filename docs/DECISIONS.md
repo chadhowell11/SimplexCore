@@ -184,3 +184,14 @@ not accessing lab results we are fine."
   `public.users` (three columns and one metadata key), and outputs only counts, with controls that a directory script, a
   non-count column and another metadata key each fail it. The OwnHealth repository and database are not changed by this
   PR; the owner runs the script (OWNER-STEPS §5).
+
+**D22 (2026-12-21) — The console wears the SimplexIT mark.** Owner: "Use my SimplexIT logo for the SimplexCore system."
+- The logo (`docs/brand/simplexit-logo.png`, as supplied) is traced once into a vector mark
+  (`docs/brand/simplexit-mark.svg`), so it stays sharp at any size. That one path is used everywhere: the sidebar, the
+  phone top bar and the sign-in card (`brandMark()` in `console/js/icons.js`, replacing the "S" letter tile), and the
+  favicon `console/icon.svg`, from which `scripts/make-icons.mjs` makes the home-screen PNGs.
+- In the console the mark is filled with the text colour (`currentColor`), so it reads light on the dark theme and dark
+  on the light one, as the black-on-white original cannot. The icons are the logo as supplied: the black mark on white,
+  full-bleed (no transparency, which iOS shows as black), the mark in the middle so a round crop keeps it whole.
+- The product name beside the mark stays "SimplexCore". `test/static/brand.test.js` keeps the three copies of the path
+  equal and the letter tile gone, with positive controls.
