@@ -7,6 +7,34 @@ deploy. Claude keeps this list current with every change; a box is ticked only w
 Every key below goes on **SimplexCore's Render service > Environment**. Saving it redeploys; the previous version stays
 live until the new one passes its health check.
 
+## Every key SimplexCore reads, and where it stands
+All of them are named in `lib/env.js` (the only file that reads them). "Set" means you have told us it is done.
+Paste a value with no quotes and no trailing space. Nothing else is needed for the Core Kit packages (D17, D18) or the
+remembered-device sign-in (D19).
+
+| Key | Status | What it is | Where the value comes from |
+|---|---|---|---|
+| `NODE_ENV` | Set | `production` | Type it. Turns on Secure cookies and refuses the test-only keys. |
+| `NODE_VERSION` | Check | `22` | Type it, if the Environment tab doesn't already show it (the blueprint sets it; `package.json` needs Node 22+). |
+| `SXC_DATABASE_URL` | Set | SimplexCore's own database | SimplexCore's Supabase > **Connect** > Session pooler (port 5432). |
+| `SXC_TOTP_KEY` | Set | Seals authenticator secrets | `openssl rand -hex 32`, made once. Keep the copy in your password manager; never change it. |
+| `SXC_PUBLIC_ORIGIN` | Set | The console's own address, e.g. `https://console.example.com` | Your custom domain, with `https://` and no trailing slash. |
+| `SXC_RESEND_KEY` | Set | Sends alert email | resend.com > **API Keys**. |
+| `SXC_ALERT_FROM` | Set | Sender, e.g. `SimplexCore <alerts@yourdomain.com>` | A domain verified in Resend. |
+| `SXC_ALERT_TO` | Set | Who gets alerts; several allowed, comma-separated | Your address(es). |
+| `SXC_DATABASE_CA` | Set | Checks database certificates (also used for the platform readers below) | Supabase > Project Settings > Database > **SSL Configuration** > Download certificate; paste the whole file. |
+| `SXC_GOOGLE_KEY` | **Still needed** (step 3) | Google Places (New) and PageSpeed, for the Presence Score | Google Cloud console; steps in section 3. |
+| `SXC_AI_KEY` | **Still needed** (step 3) | Anthropic key for the design grade and reading social posts | console.anthropic.com > **API Keys** (Restful's `TS_AI_API_KEY` works). |
+| `SXC_PRESENCE_AI_CENTS` | *Optional* | Monthly AI budget in cents; default 2500 ($25), per purpose | Type a whole number. Leave unset for the default. |
+| `SXC_READER_RESTFUL` | **Still needed** (step 5) | Restful's read-only address | Built in section 5, step D. |
+| `SXC_READER_TATAMIWAY` | **Still needed** (step 5) | TatamiWay's read-only address | Same steps, in TatamiWay's Supabase. |
+| `SXC_READER_MORPHSIGHT` | **Still needed** (step 5) | MorphSight's read-only address | Same steps, in MorphSight's Supabase. |
+| `SXC_FEED_KEY_RESTFUL` (and `_TATAMIWAY`, `_MORPHSIGHT`) | Not yet | Lets a platform read its approved scans | Later, only when that platform is changed to show scores (section 5, last item). |
+| `SXC_MONITOR`, `SXC_PRESENCE`, `SXC_AI` | Leave unset | Emergency switches: `off` stops that part | See "Switches" at the bottom. |
+| `SXC_TEST_PLACES_BASE`, `SXC_TEST_SPEED_BASE`, `SXC_TEST_AI_BASE` | Never set | Test fakes | Refused in production; the service won't scan with them. |
+
+There is never an `SXC_READER_OWNHEALTH` or an OwnHealth feed key: OwnHealth is health-only (a test fails if one is added).
+
 ## 1. SimplexCore itself (Phase 1)
 - [x] Supabase project for SimplexCore (its own), Session pooler address set as `SXC_DATABASE_URL`.
 - [x] Render web service from this repository, with `SXC_DATABASE_URL`, `SXC_TOTP_KEY` (keep a copy in your password
@@ -15,8 +43,8 @@ live until the new one passes its health check.
       signed in with your authenticator, password changed.
 - [x] The four health URLs show **Up** on the Platforms page (`restful.menu/healthz`, `tatamiway.com/healthz`,
       `morphsight.net/api/health`, `ownhealth.fit/healthz`).
-- [ ] **The console's own address** (still to decide: name and domain). Then: a CNAME to the Render service, add it
-      under the service's Custom Domains, and set `SXC_PUBLIC_ORIGIN`, e.g. `https://console.simplexit.com`.
+- [x] **The console's own address**: CNAME to the Render service, added under Custom Domains, `SXC_PUBLIC_ORIGIN`
+      set (done 21 Dec).
 
 ## 2. Alerts and the database certificate (PR 4)
 - [x] Resend: `SXC_RESEND_KEY`, `SXC_ALERT_FROM`, `SXC_ALERT_TO` set.
@@ -55,20 +83,81 @@ Nothing to set.
 
 ## 4c. Fewer codes, longer sign-ins (D19)
 Nothing to set; the migration runs on deploy.
-- [ ] *Test:* sign in with "Remember this device" ticked (it is by default) and enter the code once. Sign out and back
+- [x] *Test:* sign in with "Remember this device" ticked (it is by default) and enter the code once. Sign out and back
       in: only the password is asked. Your home-screen app counts as its own device, so do it once there too.
 - [ ] *Optional:* to stop codes everywhere, open **Sign-in settings** (sidebar), type your password and a current code,
       and press **Turn codes off**. Remembering your own devices is usually enough; with codes off your password alone
       opens the console from anywhere.
 
-## 5. Later, your call per platform
-- [ ] *Optional* **Tenants, domains and sign-in counts.** An additive change to that platform's production database
-      (a schema of views and a read-only login; no table, row or code changes; two statements remove it). Not OwnHealth.
-      1. Read `setup/<platform>.sql` and run it in that platform's Supabase SQL editor.
-      2. In the same editor: `alter role simplexcore_reader with password '<long random password>';`
-      3. Set `SXC_READER_RESTFUL` (or `_TATAMIWAY`, `_MORPHSIGHT`) to
-         `postgres://simplexcore_reader.<project-ref>:<password>@<pooler-host>:5432/postgres`.
-      4. *Test:* within 15 minutes its tenants appear on **Tenants**. A wrong address shows "Couldn't read" with why.
+## 5. Platform data: tenants, domains and sign-in counts
+Your call per platform: Restful first, then TatamiWay, then MorphSight. **Never OwnHealth.** Each one is an additive
+change to that platform's production database: a schema `simplexcore` of three views and a login `simplexcore_reader`
+that can only read them. No table, row or code of the platform changes, the platform never calls it, and two statements
+remove it. The views carry tenant names, slugs, status and plan, each domain's state, and counts of sign-ins: no
+emails, no people, no content. About 10 minutes per platform.
+
+Before you start, have open: that platform's Supabase project, SimplexCore's Render service > **Environment**, and
+your password manager.
+
+**A. Run the setup script (in that platform's Supabase)**
+1. In this repository on GitHub open `setup/restful.sql` (or `tatamiway.sql`, `morphsight.sql`), press **Raw**, copy
+   all of it. Read it first if you like: it is about 50 lines.
+2. In Supabase pick the **platform's** project (Restful's, not SimplexCore's) > **SQL Editor** > **New query**, paste,
+   **Run**. Expect "Success. No rows returned". Safe to run again.
+   - If it says a relation does not exist (for example `platform.tenant_domains`), stop and send us the message: the
+     platform's tables differ from what the script expects. Nothing was half-made that matters; it is all re-runnable.
+
+**B. Give the reader a password (same editor)**
+3. Make a password with only letters and digits, so it needs no escaping in the address: in your password manager,
+   40 characters, symbols off (or `openssl rand -hex 24` in a terminal). Save it there as
+   "simplexcore_reader, <platform>".
+4. New query: `alter role simplexcore_reader with password 'PASTE_IT_HERE';` > **Run**.
+
+**C. Check it works before touching Render (same editor)**
+5. New query, run it; expect three numbers and then `true, true, true` (the reader can read all three views):
+   ```sql
+   select (select count(*) from simplexcore.tenants) as tenants,
+          (select count(*) from simplexcore.domains) as domains,
+          (select users_total from simplexcore.activity) as accounts;
+   select has_table_privilege('simplexcore_reader', 'simplexcore.tenants', 'select'),
+          has_table_privilege('simplexcore_reader', 'simplexcore.domains', 'select'),
+          has_table_privilege('simplexcore_reader', 'simplexcore.activity', 'select');
+   ```
+   *Optional proof it reads nothing else:*
+   `select has_table_privilege('simplexcore_reader', 'platform.tenant_domains', 'select');` returns `false`.
+
+**D. Build the address**
+6. Still in the platform's Supabase: **Connect** (top bar) > **Connection string** > **Session pooler** (not "Direct",
+   which is IPv6-only and times out from Render, as it did for SimplexCore's own). It looks like
+   `postgresql://postgres.abcdefghijklmnop:[YOUR-PASSWORD]@aws-0-us-east-1.pooler.supabase.com:5432/postgres`.
+7. Change two things in it: `postgres.` becomes `simplexcore_reader.` (keep the project ref after the dot), and
+   `[YOUR-PASSWORD]` becomes the password from step 3. Result:
+   `postgresql://simplexcore_reader.abcdefghijklmnop:<password>@aws-0-us-east-1.pooler.supabase.com:5432/postgres`.
+   Keep port 5432. Don't add `?sslmode=`; SimplexCore checks the certificate itself with `SXC_DATABASE_CA`.
+
+**E. Give it to SimplexCore (Render)**
+8. SimplexCore's Render service > **Environment** > **Add environment variable**: key `SXC_READER_RESTFUL` (or
+   `SXC_READER_TATAMIWAY`, `SXC_READER_MORPHSIGHT`), value the address from step 7 > **Save, rebuild and deploy**.
+
+**F. Verify**
+9. When the deploy is live, SimplexCore reads within a minute of starting, then every 15 minutes. Open the console >
+   **Tenants**: that platform's tenants and domains are listed, and **Activity** shows its sign-in counts.
+10. If it says **Couldn't read**, the reason follows it:
+    - `password authentication failed`: step 4 or 7 (a typo, or the role name without `.projectref`).
+    - `Tenant or user not found`: the project ref after `simplexcore_reader.` is wrong.
+    - `permission denied for schema simplexcore`: step 2 didn't finish; run the script again.
+    - a certificate error: tell us; that project's certificate differs from SimplexCore's (Supabase normally uses one
+      root for every project).
+    - a timeout: you used the Direct address; use the Session pooler (step 6).
+11. Tick the platform here:
+    - [ ] Restful (`SXC_READER_RESTFUL`)
+    - [ ] TatamiWay (`SXC_READER_TATAMIWAY`)
+    - [ ] MorphSight (`SXC_READER_MORPHSIGHT`)
+
+To change the password later: step 4 with a new one, then step 8 with the new address. To remove access completely,
+in the platform's SQL editor: `drop schema simplexcore cascade; drop role simplexcore_reader;` then delete its
+`SXC_READER_*` key on Render.
+
 - [ ] *When a platform is ready to show scores to its tenants* (a separate change to that platform, after your go):
       make a key with `openssl rand -hex 32` and set it as `SXC_FEED_KEY_RESTFUL` (or `_TATAMIWAY`, `_MORPHSIGHT`)
       here and on that platform. Until then every platform's feed is off.
