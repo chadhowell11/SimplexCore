@@ -16,6 +16,7 @@ import { scoreSocial as coreSocial } from '../lib/logic/presence/social.js';
 import { readSiteSignals as coreSignals } from '../lib/logic/presence/site.js';
 import { scorePresence as coreScore, termsFor, localSearches as coreSearches } from '../lib/logic/presence/score.js';
 import { PROFILES } from '../lib/logic/presence/profiles.js';
+import { SELLERS, pointsFor } from '../lib/logic/presence/sellers.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -94,9 +95,41 @@ for (const [i, f] of socialCorpus().entries()) {
 }
 console.log(`${social.length} Social cases: ${social.length - socialDiffs} identical, ${socialDiffs} different (score, every check's state, points and words, the mix, the best posts).`);
 
+// "How Restful can help" and "How Restful starts" (D24): Restful's lib/logic/presenceStrategy.js and socialStrategy.js
+// against the Restful seller's points (lib/logic/presence/sellers.js), on every case above: the same points, in the same
+// order, with the same words and the same points lost.
+const RP = await import(pathToFileURL(join(restRoot, 'lib', 'logic', 'presenceStrategy.js')).href);
+const RSS = await import(pathToFileURL(join(restRoot, 'lib', 'logic', 'socialStrategy.js')).href);
+const pointSummary = (/** @type {any[]} */ pts, /** @type {(k: string) => string} */ keyOf) => pts.map((p) => [p.key, p.title, p.body, p.lost, (p.checks || []).map(keyOf).join(' ')]);
+const strategy = [];
+let strategyDiffs = 0;
+const compareStrategy = (/** @type {string} */ what, /** @type {number} */ i, /** @type {any} */ rest, /** @type {any} */ core) => {
+  strategy.push(hashOf(rest));
+  if (JSON.stringify(rest) !== JSON.stringify(core)) {
+    strategyDiffs++;
+    if (strategyDiffs <= 5) console.log(`${what} strategy case ${i} differs:\n  Restful      ${JSON.stringify(rest)}\n  SimplexCore  ${JSON.stringify(core)}`);
+  }
+};
+for (const [i, { page, facts }] of cases.entries()) {
+  const rFacts = { ...facts, website: facts.website.state === 'read' ? { ...facts.website, signals: S.readSiteSignals(page.html, page.url, page.headers) } : facts.website };
+  const restChecks = R.scorePresence(rFacts).checks;
+  const coreChecks = coreScore(toCoreFacts(facts, coreSignals(page.html, page.url, P, page.headers)), P).checks;
+  compareStrategy('presence', i, pointSummary(RP.strategyFor(restChecks, 'Restful'), (k) => KEY_MAP[k] || k),
+    pointSummary(pointsFor(SELLERS.restful, 'presence', 'restaurant', coreChecks), (k) => k));
+}
+for (const [i, f] of socialCorpus().entries()) {
+  const rest = RSS.socialStrategyFor(RS.scoreSocial(structuredClone(f)).checks, 'Restful').map((/** @type {any} */ p) => ({ ...p, checks: [] }));
+  const core = pointsFor(SELLERS.restful, 'social', 'restaurant', coreSocial(P, structuredClone(f)).checks).map((p) => ({ ...p, checks: [] }));
+  compareStrategy('social', i, pointSummary(rest, (k) => k), pointSummary(core, (k) => k));
+}
+console.log(`${strategy.length} strategy cases: ${strategy.length - strategyDiffs} identical, ${strategyDiffs} different (which points, their order, words and points lost).`);
+
 if (write) {
   const out = join(HERE, '..', 'test', 'fixtures', 'presence-parity.json');
   writeFileSync(out, `${JSON.stringify({ about: 'Restful\'s Presence Score on the seeded corpus (scripts/presence-parity.mjs). Do not edit by hand.', restful: hashOf([R.PRESENCE_RUBRIC_VERSION, R.PRESENCE_CHECKS]), rubric: R.PRESENCE_RUBRIC_VERSION, cases: rows, searches, socialRubric: RS.SOCIAL_RUBRIC_VERSION, social }, null, 0)}\n`);
   console.log(`Wrote ${out}.`);
+  const out2 = join(HERE, '..', 'test', 'fixtures', 'presence-strategy-parity.json');
+  writeFileSync(out2, `${JSON.stringify({ about: 'Restful\'s "How Restful can help" and "How Restful starts" on the seeded corpus (scripts/presence-parity.mjs). Do not edit by hand.', restful: hashOf([RP.PRESENCE_STRATEGY, RSS.SOCIAL_STRATEGY]), cases: strategy }, null, 0)}\n`);
+  console.log(`Wrote ${out2}.`);
 }
-process.exit(diffs || searchDiffs || socialDiffs ? 1 : 0);
+process.exit(diffs || searchDiffs || socialDiffs || strategyDiffs ? 1 : 0);

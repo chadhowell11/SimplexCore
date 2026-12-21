@@ -10,6 +10,7 @@ import { saveScan, getScan, listScans, decideScan, linkTenant, unlinkTenant, set
 import { runSocial, getSocial, decideSocial } from '../lib/presence-social.js';
 import { profileList, profileFor } from '../lib/logic/presence/profiles.js';
 import { spentThisMonth } from '../lib/ai.js';
+import { scanReport, kickoffReport } from '../lib/presence-report.js';
 
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 const who = (/** @type {any} */ req) => ({ operatorId: req.operator.id, ip: req.ip || null });
@@ -67,6 +68,9 @@ export function presenceRoutes(deps = {}) {
   }));
 
   r.get('/scans/:id', wrap(async (req, res) => { res.json(await getScan(String(req.params.id))); }));
+  // The printed reports (D24), in the brand of the platform selling (?brand=, else the business's own default).
+  r.get('/scans/:id/report', wrap(async (req, res) => { res.json(await scanReport(String(req.params.id), req.query.brand)); }));
+  r.get('/companies/:id/kickoff', wrap(async (req, res) => { res.json(await kickoffReport(String(req.params.id), req.query.brand)); }));
 
   for (const action of /** @type {const} */ (['approve', 'withdraw', 'baseline', 'unbaseline'])) {
     r.post(`/scans/:id/${action}`, wrap(async (req, res) => {

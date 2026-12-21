@@ -89,6 +89,7 @@ Node 22, Express 5, ESM, `pg`. No build step; the console is vanilla ES modules.
 | `POST /api/presence/scans` | Scan `{placeId | website, industry?}` (industry omitted or `detect`: detected). Saved as a draft. One at a time (409) |
 | `GET /api/presence/scans`, `/scans/:id` | The list; one scan with its rubric, its tenant links and the comparison with the baseline |
 | `POST /api/presence/scans/:id/approve`, `/withdraw` `{reason}`, `/baseline`, `/unbaseline` | Conditional on the current status (409), audited |
+| `GET /api/presence/scans/:id/report?brand=`, `/companies/:id/kickoff?brand=` | The printed one-pager and kickoff report (D24), in a seller's brand (§5c); read-only |
 | `PUT`, `DELETE /api/presence/links/:product/:tenant` `{companyId}` | Which company a platform tenant is (audited; 409 for a health-only platform). The console picks the tenant from `GET /api/tenants` (D20, `console/js/tenant-choices.js`), or takes a typed id when the list can't be read |
 | `GET /feed/v1/presence/:product/:tenant` | For platforms, not operators: `Authorization: Bearer <SXC_FEED_KEY_<PRODUCT>>` (§5c) |
 | `GET /healthz` | 200 only when the database reads and writes |
@@ -153,10 +154,18 @@ Presence Score (its D330, D335, D343) and made to work for any industry.
   by the monitor at 09:00 UTC under its own lock. A failed rescan stays due for the next day. Each rescan is a draft,
   unless the operator ticked auto-approve for that company and it has a score. The report's **Over time** panel draws
   every scan scored the same way from the baseline on; the feed's `trend` is approved scans only.
+- **Printed reports** (D24, `lib/presence-report.js`, `console/js/pages/presence-print.js`). A scan's one-pager
+  (`/presence?report=<scan>`) and a business's kickoff report (`/presence?kickoff=<company>`, the Presence Score beside
+  the latest Social score), each laid out to print or save as a PDF, after Restful's. They wear the brand of the
+  platform selling (`lib/logic/presence/sellers.js`: Restful for restaurants, TatamiWay for martial arts schools,
+  SimplexIT otherwise or when picked), with that platform's **How {platform} can help** / **starts** points that answer
+  this business's biggest misses; a seller with none leaves the section out. Picked on the page; unpicked, the linked
+  platform, else the industry's. Assembled from what is kept: nothing fetched or written; withdrawn records never used.
 - **Parity with Restful** (D12). `scripts/presence-parity.mjs <rest-platform>` scores a seeded corpus of 1,500 pages
   and fact sets with Restful's own engine and with the restaurant profile; every score, check, point, word and fix order
-  matches, and 300 search-word cases match; 600 Social cases match Restful's `socialScore.js` (D14). `test/fixtures/presence-parity.json` keeps Restful's answers so `npm test`
-  checks parity without Restful.
+  matches, and 300 search-word cases match; 600 Social cases match Restful's `socialScore.js` (D14), and on all 2,100 the Restful seller's points match Restful's
+  `presenceStrategy.js` and `socialStrategy.js` (D24). `test/fixtures/presence-parity.json` and
+  `presence-strategy-parity.json` keep Restful's answers so `npm test` checks parity without Restful.
 
 ## 5d. The Core Kit (D17)
 Nine packages in `packages/`, for the platforms to import instead of copying each other's code. No platform uses them
@@ -211,8 +220,9 @@ devices and codes off (D19): see `CLAUDE.md` Security. See `CLAUDE.md`.
 migrations, the three setup scripts against fixture platform databases (the reader can read the views and nothing
 else), the monitor, sign-in, CSRF, audit and lockout, and a Presence scan end to end against local fakes of Google,
 PageSpeed, a website and the model (draft, approve, feed, withdraw, budget, pruning), a social reading through the API
-(kickoff, recheck, approval, the feed, bad files, budget and off), and monthly rescans (due, failure stays due,
-auto-approve and its audit, the monitor's hour). `npm test` also runs each Core Kit package's tests and
+(kickoff, recheck, approval, the feed, bad files, budget and off), monthly rescans (due, failure stays due,
+auto-approve and its audit, the monitor's hour), and the printed reports (brands, read-only). `node
+scripts/probe-presence-print.mjs` drives the printed reports in Chromium at 1280 and 390 (needs the dev Postgres). `npm test` also runs each Core Kit package's tests and
 the kit's static rules; `npm run test:db` applies the kit's SQL twice and drives it (`test/db/core-kit.test.js`).
 
 ## 9. Known gaps
@@ -220,6 +230,6 @@ the kit's static rules; `npm run test:db` applies the kit's SQL twice and drives
 - "Signed in" counts come from Supabase's `last_sign_in_at`, which only moves on a fresh sign-in, so people who stay
   signed in are undercounted.
 - Alerts are email only; SMS is not built.
-- Presence: Restful's social deep-dive (a Meta Business Suite export sorted by the model into a post-variety score) is
-  not ported yet; the three "on the platform" checks (review replies, recent posts, fresh content) are "not checked"
-  until a platform sends them. No monthly rescans and no printed one-pager yet. Restful still runs its own copy.
+- Presence: the three "on the platform" checks (review replies, recent posts, fresh content) are "not checked" until a
+  platform sends them. The printed reports co-brand by the business's name only (no logo: SimplexCore doesn't read a
+  platform's records). MorphSight has no profile or brand yet. Restful still runs its own copy.

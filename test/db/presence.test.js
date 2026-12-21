@@ -399,3 +399,62 @@ test('rescans: the monitor runs them only in their hour, only with presence on',
   try { assert.equal(await monitor.rescanTick({ now: hour(rescans.RESCAN_HOUR_UTC), run }), null); } finally { delete process.env.SXC_PRESENCE; }
   assert.equal(ran, 1);
 });
+
+test('the printed reports (D24): the one-pager and the kickoff in the seller\'s brand, read-only, each failure named', async () => {
+  const scan = (await q(`select id, company_id from core.presence_scans where profile_key = 'martial_arts' and status <> 'withdrawn' order by id desc limit 1`))[0];
+  assert.ok(scan, 'a school scan to print');
+  const counts = async () => (await q(`select (select count(*) from core.presence_scans)::int s, (select count(*) from core.presence_social)::int so,
+    (select count(*) from core.audit_log)::int a, (select count(*) from core.company_links)::int l, (select count(*) from core.ai_usage)::int ai`))[0];
+  const before = await counts();
+  for (const l of (await call(`/api/presence/scans/${scan.id}`)).body.links) await call(`/api/presence/links/${l.product_key}/${l.tenant_id}`, { method: 'DELETE', body: {} });
+  const unlinked = await counts();
+
+  const r = await call(`/api/presence/scans/${scan.id}/report`);
+  assert.equal(r.status, 200);
+  assert.equal(r.body.seller.key, 'tatamiway', 'a school with no link wears the platform that sells to schools');
+  assert.equal(r.body.industry.people, 'families');
+  assert.ok(r.body.strategy.length > 0 && r.body.strategy.length <= 4, 'TatamiWay answers some of a school\'s misses');
+  assert.ok(r.body.strategy.every((p) => p.body.includes('TatamiWay') || !p.body.includes('{{')));
+  assert.ok(!('presence' in r.body.seller), 'the brand carries no points');
+  assert.equal(r.body.scan.search.queries.length, 5);
+  assert.ok(r.body.scan.search.ahead.every((a) => Object.keys(a).join() === 'name'), 'who is ahead goes by name only, never a listing id');
+  assert.ok(r.body.scan.checks.find((c) => c.key === 'design').items.length === 8, 'the design grade travels with its check');
+  assert.ok(r.body.scan.fixes.length <= 5);
+  assert.deepEqual(r.body.brands.map((b) => [b.key, b.helps]), [['simplexit', false], ['restful', false], ['tatamiway', true]]);
+
+  const plain = await call(`/api/presence/scans/${scan.id}/report?brand=restful`);
+  assert.equal(plain.body.seller.name, 'Restful');
+  assert.deepEqual(plain.body.strategy, [], 'Restful has nothing written for a school: the section is left out, not filled in');
+  assert.equal((await call(`/api/presence/scans/${scan.id}/report?brand=nope`)).body.code, 'VALIDATION');
+  assert.equal((await call('/api/presence/scans/999999/report')).status, 404);
+
+  const k = await call(`/api/presence/companies/${scan.company_id}/kickoff`);
+  assert.equal(k.status, 200);
+  assert.equal(k.body.seller.key, 'tatamiway');
+  assert.ok(k.body.baseline, 'the Presence Score beside the social one');
+  assert.ok(k.body.social && k.body.social.status !== 'withdrawn', 'the latest reading not withdrawn');
+  assert.deepEqual(k.body.meta.parts.map((p) => p.key), ['consistency', 'engagement', 'mix', 'quality']);
+  assert.ok(k.body.runs.every((x) => x.status !== 'withdrawn'));
+  const lost = k.body.social.checks.filter((c) => c.state !== 'unknown' && c.points < c.max).map((c) => c.key);
+  assert.ok(k.body.strategy.every((p) => p.lost > 0), 'a step answers a miss');
+  if (lost.some((x) => ['per_week', 'longest_gap', 'shows_business'].includes(x))) assert.ok(k.body.strategy.length > 0);
+  assert.deepEqual((await call(`/api/presence/companies/${scan.company_id}/kickoff?brand=simplexit`)).body.strategy, [], 'SimplexIT sells nothing itself');
+  assert.equal((await call('/api/presence/companies/999999/kickoff')).body.code, 'NO_SUCH_COMPANY');
+  assert.equal((await call('/api/presence/companies/abc/kickoff')).status, 404);
+  assert.equal((await call(`/api/presence/companies/${scan.company_id}/kickoff?brand=ownhealth`)).body.code, 'VALIDATION', 'OwnHealth sells no Presence Score');
+
+  // Linked to Restful, the business's report wears Restful's brand unless the operator picks another.
+  assert.equal((await call(`/api/presence/links/restful/t9`, { method: 'PUT', body: { companyId: String(scan.company_id) } })).status, 200);
+  assert.equal((await call(`/api/presence/scans/${scan.id}/report`)).body.seller.key, 'restful');
+  assert.equal((await call(`/api/presence/scans/${scan.id}/report?brand=tatamiway`)).body.seller.key, 'tatamiway');
+  await call('/api/presence/links/restful/t9', { method: 'DELETE', body: {} });
+
+  // Reading a report writes nothing: no scan, reading, AI call or audit entry beyond the link changes above.
+  const afterAll = await counts();
+  assert.deepEqual([afterAll.s, afterAll.so, afterAll.ai], [before.s, before.so, before.ai]);
+  assert.equal(afterAll.a, unlinked.a + 2, 'only the link and unlink are audited');
+
+  // Signed out, neither report is served.
+  const anon = await fetch(`${base}/api/presence/scans/${scan.id}/report`);
+  assert.equal(anon.status, 401);
+});

@@ -216,3 +216,44 @@ default standard moving forward."
 - `test/static/ui-standard.test.js` holds the header's icon to the nav entry's, the band's border and background, the
   tabs slot, the brand row and both fold labels, and the head script's key and class to the shell's, each with a
   control.
+
+**D24 (2026-12-21) — The printed one-pager and the kickoff report, in the brand of the platform selling.** Owner, on the
+roadmap's next step (port Restful's printed one-pager, branded per selling platform, and its social strategy page): "yes
+- proceed with 1". Only the part that needs no platform change; switching Restful to the feed waits for the owner's go.
+- **Two reports, read-only.** A scan's **one-pager** (`/presence?report=<scan>`) after Restful's `presence-report`
+  (D330, D335, D342, D343): the score and its place on the scale, the four areas with what's strong and what to
+  improve, where the business shows in the five local searches and who is listed ahead (by name only), the biggest
+  opportunities, the design grade's first impression, **How {platform} can help**, and how we score. A business's
+  **kickoff report** (`/presence?kickoff=<company>`) after Restful's `presence-kickoff` (D338, D341): the Presence
+  Score (the baseline, else the latest scan) beside the latest Social score, the parts, the content mix, the posts that
+  did best, the biggest opportunities on social, **How {platform} starts**, and how we score. Both are assembled from
+  what is already kept (`lib/presence-report.js`); nothing is fetched, written or audited. Withdrawn scans and readings
+  are never used; a draft prints the same, and the console says it's a draft (never on paper).
+- **The seller is data** (`lib/logic/presence/sellers.js`): each platform's name, domain, colours and mark, the
+  industries it sells to, and its points for each (`presence`, `social`). Three today: **Restful** (restaurants), its
+  points word for word from `presenceStrategy.js` and `socialStrategy.js` (its `menu`, `direct_order` and
+  `shows_restaurant` checks are this engine's `offer`, `key_action` and `shows_business`); **TatamiWay** (martial arts
+  schools), its points read from Tatami's `FEATURE_REGISTRY` (the website editor and timetable, trial forms into one
+  inquiry inbox, the gallery, drafted Facebook posts), with nothing about schema.org, speed or Google hours, which a
+  TatamiWay site doesn't claim, and no social step for the mix or engagement, which nothing it builds answers yet; and
+  **SimplexIT**, neutral, with no points. MorphSight gets a brand with its breeder profile (the owner's go).
+- **Which brand.** The operator picks it on the page (`?brand=`). Unpicked: the platform the business is linked to (the
+  one selling to its industry first), else the platform that sells to its industry, else SimplexIT. A seller with no
+  points for the industry, or none that answer this business's misses, leaves the section out, and the console says
+  why; it is never filled with something else. OwnHealth is not a seller.
+- **Who the customers are.** Each profile gains a `people` word (guests, families, customers) for the reports'
+  sentences. It changes no check or weight, so no profile version moves.
+- **Co-brand by name.** Restful shows the restaurant's own logo from its own records; SimplexCore reads no platform's
+  records beyond its views, so "Prepared for" is the business's name, as on a Restful report for a prospect.
+- **The brand's marks** are the platforms' published ones, copied into `console/brand/` (Restful's white horizontal
+  lockup; TatamiWay's mark on its ivory tile, the variant its brand guide gives a dark ground). The page sets the
+  seller's colours on the sheet through the CSSOM, which the console's CSP allows; the sheet stays paper-white in either
+  theme, and printing leaves out the console's frame and the toolbar.
+- **Parity.** `scripts/presence-parity.mjs` now also compares Restful's `strategyFor` and `socialStrategyFor` with the
+  Restful seller's points on the 1,500 presence and 600 social cases: 2,100 identical (which points, their order, words
+  and points lost). `test/fixtures/presence-strategy-parity.json` keeps Restful's answers for `npm test`.
+- Tests: `test/unit/presence-sellers.test.js` (parity, with controls that one changed word and Restful's own check name
+  each break it; every point names a check its industry has; the order; the default brand), the report and kickoff
+  routes in `test/db/presence.test.js` (default and picked brands, Restful with nothing for a school, 400, 404, signed
+  out, and that reading a report writes nothing; two mutations checked by hand), and `scripts/probe-presence-print.mjs`
+  (1280 and 390, the scan page as the control, both reports, the brand switch, print media and a printed PDF).

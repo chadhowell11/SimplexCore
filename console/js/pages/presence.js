@@ -1,6 +1,7 @@
 // The Presence Score (D11): scan any business, read its report, approve it for the platforms, and link it to a tenant.
 // A list of scans, one scan's report at ?scan=<id> (with its trend over the monthly rescans, D15), and one social
-// deep-dive at ?social=<id> (D14).
+// deep-dive at ?social=<id> (D14). Their printed reports, in the selling platform's brand (D24): a scan's one-pager at
+// ?report=<id> and a business's kickoff report at ?kickoff=<company> (presence-print.js).
 import { initPage, showLoadError } from '../shell.js';
 import { h } from '../dom.js';
 import { apiFetch } from '../api.js';
@@ -8,6 +9,7 @@ import { withBtn } from '../btn.js';
 import { day, when } from '../format.js';
 import { confirmDialog } from '../dialog.js';
 import { tenantChoices } from '../tenant-choices.js';
+import { showReport, showKickoff } from './presence-print.js';
 
 let body;
 try { ({ body } = await initPage('presence')); } catch { /* signing in */ }
@@ -180,7 +182,9 @@ async function showScan(id) {
         s.industry_source === 'operator' ? 'Chosen by an operator.' : `Detected (${s.industry_confidence} confidence): ${s.industry_why}`),
       r.why ? h('div', { class: 'notice warn' }, r.why) : null,
       s.google_pruned_at ? h('p', { class: 'small muted' }, `Google's details were removed ${day(s.google_pruned_at)}, as Google's terms ask; the score stays.`) : null,
-      h('div', { class: 'toolbar' }, actions, h('span', { class: 'grow' }), again, againBtn), errBox));
+      h('div', { class: 'toolbar' }, actions, h('span', { class: 'grow' }), again, againBtn), errBox,
+      h('p', { class: 'small' }, h('a', { href: `?report=${s.id}`, id: 'toOnePager' }, 'The one-pager to print'), ' · ',
+        h('a', { href: `?kickoff=${d.company.id}`, id: 'toKickoff' }, 'The kickoff report, with the social score'))));
 
   const cmp = d.baseline ? h('div', { class: 'panel' }, h('h2', {}, 'Since the baseline'),
     d.baseline.compare.comparable
@@ -351,7 +355,8 @@ async function showSocial(id) {
       h('p', {}, b.text || '(no words)'), b.reason ? h('p', { class: 'small muted' }, b.reason) : null)))
     : h('p', { class: 'muted' }, 'The export has no reaction counts.'));
 
-  body.replaceChildren(...[h('p', {}, h('a', { href: '/presence' }, 'All scans'), ' · ', h('a', { href: `?company=${v.company_id}` }, `${v.company_name}'s latest scan`)), head, parts, cmp, fixes,
+  body.replaceChildren(...[h('p', {}, h('a', { href: '/presence' }, 'All scans'), ' · ', h('a', { href: `?company=${v.company_id}` }, `${v.company_name}'s latest scan`),
+    ' · ', h('a', { href: `?kickoff=${v.company_id}`, id: 'toKickoff' }, 'The kickoff report to print')), head, parts, cmp, fixes,
     h('section', { 'aria-labelledby': 'schecks-title' }, h('h2', { id: 'schecks-title', class: 'section-title' }, 'Every check'), checks),
     h('div', { class: 'grid' }, mix, best)].filter(Boolean));
   body.querySelectorAll('.meter .fill').forEach((el) => { el.style.width = `${el.dataset.pct}%`; });
@@ -428,7 +433,9 @@ if (body) {
   try {
     status = await apiFetch('/api/presence/status');
     const qs = new URLSearchParams(location.search);
-    if (qs.get('scan')) await showScan(qs.get('scan'));
+    if (qs.get('report')) await showReport(body, qs.get('report'), qs.get('brand'));
+    else if (qs.get('kickoff')) await showKickoff(body, qs.get('kickoff'), qs.get('brand'));
+    else if (qs.get('scan')) await showScan(qs.get('scan'));
     else if (qs.get('social')) await showSocial(qs.get('social'));
     else if (qs.get('company')) await showCompany(qs.get('company'));
     else await showList();

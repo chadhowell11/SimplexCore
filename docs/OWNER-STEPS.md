@@ -88,6 +88,18 @@ Nothing new to set: both use the keys from step 3.
 - [ ] *Optional, per business:* tick **Approve this business's monthly rescans automatically** if you trust them to go
       to the platform without reading them first. A rescan with too little to score is never approved this way.
 
+## 4a. The printed reports (D24)
+Nothing to set.
+- [ ] *Test the one-pager:* open a scan's report and choose **The one-pager to print**. Expect a page in Restful's brand
+      for a restaurant (TatamiWay's for a martial arts school, SimplexIT's otherwise), with **How Restful can help**.
+      Switch **Brand** to see another; **Print or save as PDF** gives a clean printout without the console around it.
+- [ ] *Test the kickoff report:* from a business that has a social reading, choose **The kickoff report**. Expect the
+      Presence Score beside the Social score, the parts, what the posts are about, the best posts and **How Restful
+      starts**.
+- [ ] *Read:* TatamiWay's points on the one-pager are written from what TatamiWay does today (website editor and
+      timetable, trial forms, gallery, drafted Facebook posts). Say if any should be worded differently before you hand
+      one to a school.
+
 ## 4b. The console on your iPhone (PR 8)
 Nothing to set.
 - [ ] *Test:* open the console in Safari on your iPhone, **Share > Add to Home Screen**. Expect the teal "S" icon and
