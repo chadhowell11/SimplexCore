@@ -88,7 +88,7 @@ Node 22, Express 5, ESM, `pg`. No build step; the console is vanilla ES modules.
 | `POST /api/presence/scans` | Scan `{placeId | website, industry?}` (industry omitted or `detect`: detected). Saved as a draft. One at a time (409) |
 | `GET /api/presence/scans`, `/scans/:id` | The list; one scan with its rubric, its tenant links and the comparison with the baseline |
 | `POST /api/presence/scans/:id/approve`, `/withdraw` `{reason}`, `/baseline`, `/unbaseline` | Conditional on the current status (409), audited |
-| `PUT`, `DELETE /api/presence/links/:product/:tenant` `{companyId}` | Which company a platform tenant is (audited; 409 for a health-only platform) |
+| `PUT`, `DELETE /api/presence/links/:product/:tenant` `{companyId}` | Which company a platform tenant is (audited; 409 for a health-only platform). The console picks the tenant from `GET /api/tenants` (D20, `console/js/tenant-choices.js`), or takes a typed id when the list can't be read |
 | `GET /feed/v1/presence/:product/:tenant` | For platforms, not operators: `Authorization: Bearer <SXC_FEED_KEY_<PRODUCT>>` (§5c) |
 | `GET /healthz` | 200 only when the database reads and writes |
 
