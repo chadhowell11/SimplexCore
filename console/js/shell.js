@@ -1,7 +1,7 @@
 // initPage(key): checks the sign-in, builds the sidebar and the page header from nav.js, and returns the main area.
 import { NAV } from './nav.js';
 import { h } from './dom.js';
-import { icon } from './icons.js';
+import { icon, brandMark } from './icons.js';
 import { apiFetch } from './api.js';
 import { withBtn } from './btn.js';
 import { alertDialog, confirmDialog } from './dialog.js';
@@ -15,7 +15,7 @@ export async function initPage(key, ...actions) {
   const { operator } = await apiFetch('/api/auth/me');
   document.title = `${entry.label} · SimplexCore`;
   const side = h('nav', { class: 'side', 'aria-label': 'Console' },
-    h('div', { class: 'brand' }, h('span', { class: 'mark', 'aria-hidden': 'true' }, 'S'), 'SimplexCore'),
+    h('div', { class: 'brand' }, brandMark(), 'SimplexCore'),
     h('div', { class: 'nav' }, NAV.map((n) => h('a', { href: n.href, 'aria-current': n.key === key ? 'page' : null }, icon(n.icon), n.label))),
     h('div', { class: 'side-foot' },
       h('span', { class: 'who' }, operator.name || operator.email),
@@ -48,7 +48,7 @@ export async function initPage(key, ...actions) {
   scrim.addEventListener('click', () => setOpen(false));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && side.classList.contains('open')) { setOpen(false); menuBtn.focus(); } });
   const top = h('div', { class: 'topbar' },
-    h('span', { class: 'brand-mini' }, h('span', { class: 'mark', 'aria-hidden': 'true' }, 'S'), 'SimplexCore'), menuBtn);
+    h('span', { class: 'brand-mini' }, brandMark(), 'SimplexCore'), menuBtn);
   document.body.replaceChildren(h('div', { class: 'layout' }, side, scrim, h('div', {}, top, main)));
   return { body, operator };
 }

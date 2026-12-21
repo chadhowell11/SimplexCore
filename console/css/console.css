@@ -22,7 +22,7 @@ a { color: var(--accent); }
 .layout { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; min-height: 100dvh; }
 .side { background: var(--panel); border-right: 1px solid var(--line); padding: 18px 12px; display: flex; flex-direction: column; gap: 4px; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 15px; padding: 4px 10px 16px; }
-.brand .mark { width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-weight: 700; }
+.brand .mark, .brand-mini .mark { width: 24px; height: 30px; flex: none; color: var(--ink); }
 .nav a { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; color: var(--muted); text-decoration: none; min-height: 40px; }
 .nav a:hover { background: var(--panel-2); color: var(--ink); }
 .nav a[aria-current="page"] { background: var(--accent-soft); color: var(--ink); font-weight: 600; }
@@ -104,6 +104,7 @@ dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top
 .auth-wrap { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: calc(24px + env(safe-area-inset-top, 0px)) 24px calc(24px + env(safe-area-inset-bottom, 0px)); }
 .auth { width: min(400px, 100%); }
 .auth .brand { justify-content: center; padding-bottom: 8px; }
+.auth .brand .mark { width: 32px; height: 40px; }
 .auth h1 { font-size: 20px; margin: 0 0 4px; text-align: center; }
 .auth p.lead { text-align: center; color: var(--muted); margin: 0 0 18px; }
 .qr { display: grid; place-items: center; background: #fff; border-radius: 10px; padding: 10px; }
@@ -188,4 +189,3 @@ input[type="file"] { padding: 7px; }
 }
 @media (prefers-reduced-motion: reduce) { .side { transition: none; } }
 .topbar .brand-mini { display: flex; align-items: center; gap: 10px; font-weight: 650; }
-.topbar .brand-mini .mark { width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-weight: 700; }
