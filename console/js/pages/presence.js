@@ -7,6 +7,7 @@ import { apiFetch } from '../api.js';
 import { withBtn } from '../btn.js';
 import { day, when } from '../format.js';
 import { confirmDialog } from '../dialog.js';
+import { tenantChoices } from '../tenant-choices.js';
 
 let body;
 try { ({ body } = await initPage('presence')); } catch { /* signing in */ }
@@ -368,17 +369,45 @@ async function linksPanel(d) {
   const { products } = await apiFetch('/api/overview');
   const plats = products.filter((p) => p.data_scope === 'directory');
   const prod = h('select', { 'aria-label': 'Platform' }, plats.map((p) => h('option', { value: p.key }, p.name)));
-  const tenant = h('input', { type: 'text', 'aria-label': 'Tenant id', placeholder: 'Tenant id', list: 'tenant-ids' });
-  const ids = h('datalist', { id: 'tenant-ids' });
+  // The tenant is picked from what SimplexCore has read of the platform (D20). A read that failed or never ran is said
+  // so, and the id can still be typed; "Other" opens the typed field when the tenant isn't in the list yet.
+  const OTHER = '__other__';
+  const pick = h('select', { 'aria-label': 'Tenant' });
+  const typed = h('input', { type: 'text', 'aria-label': 'Tenant id', placeholder: 'Tenant id' });
+  const note = h('p', { class: 'small muted', hidden: true });
+  const linkedIds = (key) => d.links.filter((l) => l.product_key === key).map((l) => l.tenant_id);
+  const showTyped = (on) => { typed.hidden = !on; if (on) typed.focus(); };
+  let seq = 0;
   const fill = async () => {
-    try { const { tenants } = await apiFetch(`/api/tenants?product=${encodeURIComponent(prod.value)}`); ids.replaceChildren(...tenants.map((t) => h('option', { value: t.tenant_id }, t.name))); } catch { ids.replaceChildren(); }
+    const my = ++seq;
+    const plat = plats.find((p) => p.key === prod.value);
+    pick.disabled = true; pick.hidden = false; typed.hidden = true; note.hidden = true;
+    pick.replaceChildren(h('option', { value: '' }, 'Loading tenants…'));
+    let tenants = null; let run = null; let readError = null;
+    try {
+      const r = await apiFetch(`/api/tenants?product=${encodeURIComponent(prod.value)}`);
+      tenants = r.tenants; run = r.runs.find((x) => x.product_key === prod.value) || null;
+    } catch (e) { readError = (e && e.message) || 'the request failed'; }
+    if (my !== seq) return;
+    const c = tenantChoices({ productName: plat ? plat.name : prod.value, tenants, run, readError, linkedIds: linkedIds(prod.value) });
+    note.textContent = c.note || ''; note.hidden = !c.note; note.className = c.tone === 'warn' ? 'small warn-text' : 'small muted';
+    if (c.mode === 'list') {
+      pick.replaceChildren(h('option', { value: '' }, 'Choose a tenant'), ...c.options.map((o) => h('option', { value: o.value }, o.label)),
+        h('option', { value: OTHER }, 'Other: type the id'));
+      pick.disabled = false; typed.value = '';
+    } else {
+      pick.hidden = true; typed.hidden = false;
+    }
   };
+  pick.addEventListener('change', () => { errBox.hidden = true; showTyped(pick.value === OTHER); });
   prod.addEventListener('change', fill);
   if (plats.length) fill();
+  const chosen = () => (!pick.hidden && pick.value !== OTHER ? pick.value : typed.value.trim());
   const link = h('button', { class: 'btn', type: 'button' }, 'Link');
   link.addEventListener('click', () => withBtn(link, 'Linking…', async () => {
     errBox.hidden = true;
-    try { await apiFetch(`/api/presence/links/${encodeURIComponent(prod.value)}/${encodeURIComponent(tenant.value.trim())}`, { method: 'PUT', body: { companyId: s.company_id } }); await showScan(s.id); } catch (e) { err(errBox, e); }
+    if (!chosen()) { err(errBox, new Error(pick.hidden || pick.value === OTHER ? 'Type the tenant id first.' : 'Choose a tenant first.')); return; }
+    try { await apiFetch(`/api/presence/links/${encodeURIComponent(prod.value)}/${encodeURIComponent(chosen())}`, { method: 'PUT', body: { companyId: s.company_id } }); await showScan(s.id); } catch (e) { err(errBox, e); }
   }));
   return h('div', { class: 'panel' }, h('h2', {}, 'Platform tenants'),
     h('p', { class: 'small muted' }, 'A linked tenant\'s platform can show it this business\'s latest approved scan through its feed. OwnHealth is never linked.'),
@@ -392,7 +421,7 @@ async function linksPanel(d) {
       });
       return h('li', { class: 'row' }, h('span', { class: 'grow' }, h('strong', {}, l.product_name), ` · ${l.tenant_name || ''} `, h('span', { class: 'mono small' }, l.tenant_id)), un);
     })) : h('p', { class: 'muted' }, 'Not linked to any tenant.'),
-    plats.length ? h('div', { class: 'row' }, prod, h('div', { class: 'grow' }, tenant), ids, link) : null, errBox);
+    plats.length ? h('div', { class: 'row' }, prod, h('div', { class: 'grow' }, pick, typed), link) : null, note, errBox);
 }
 
 if (body) {

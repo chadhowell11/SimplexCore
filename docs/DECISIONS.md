@@ -149,3 +149,15 @@ the first being what most people mean by it:
 - The password is never skipped, the first sign-in always enrolls an authenticator, a password change forgets the other
   remembered devices, and `grant-operator.js --reset` turns codes back on and forgets them all. "Forget all remembered
   devices" is in the same dialog. Migration 0005; no new env var.
+
+**D20 (2026-12-21) — A tenant is picked from a list, not typed.** Owner, after testing a scan: "we should give a
+dropdown list of tenant once the platform is selected instead of having to enter the tenant ID".
+- On a scan's Platform tenants panel, choosing a platform reads its tenants (`GET /api/tenants?product=`, what the
+  directory collector has read) and offers them by name and address, sorted, leaving out tenants already linked to this
+  business. No new route and no new data: the same read the Tenants page uses.
+- Failure is not absence. A read that failed, a platform whose data isn't connected yet, and a platform that has no
+  tenants each get their own note, and the tenant id can still be typed in each case, so linking never waits on the
+  collector. A list kept from before a failed read is shown and marked possibly out of date. "Other: type the id" at the
+  end of the list covers a tenant created since the last read.
+- The choices are worked out by `console/js/tenant-choices.js` (pure, unit-tested and mutation-checked); the server's
+  link check is unchanged.
