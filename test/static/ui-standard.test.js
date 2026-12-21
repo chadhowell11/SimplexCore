@@ -79,3 +79,55 @@ test('home-screen icons are square PNGs with no transparency (iOS shows it as bl
     assert.equal(meta.hasAlpha, false, file);
   }
 });
+
+// The frame (§2.3, §2.4, §2.6): read from the shell, the stylesheet and the head script, each with a control.
+const shell = read(join(CONSOLE, 'js', 'shell.js'));
+const sheet = read(join(CONSOLE, 'css', 'console.css'));
+const headJs = read(join(CONSOLE, 'js', 'head.js'));
+
+/** The declarations of the first top-level rule whose selector is exactly `sel`, or ''. */
+export function ruleBody(src, sel) {
+  const esc = sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const m = src.replace(/\/\*[\s\S]*?\*\//g, '').match(new RegExp(`(?:^|\\})\\s*${esc}\\s*\\{([^{}]*)\\}`));
+  return m ? m[1] : '';
+}
+
+test('the page header shows the nav entry\'s own icon in a tile to the left of the title (§2.3, §2.4)', () => {
+  const tileThenTitle = /h\('span', \{ class: 'page-icon' \}, icon\(entry\.icon\)\),\s*h\('div', \{ class: 'page-title' \}, h\('h1', \{\}, entry\.label\)/;
+  assert.doesNotMatch("h('div', { class: 'page-title' }, h('h1', {}, entry.label))", tileThenTitle, 'control: no tile');
+  assert.doesNotMatch("h('span', { class: 'page-icon' }, icon('overview')), h('div', { class: 'page-title' }, h('h1', {}, entry.label)", tileThenTitle, 'control: a fixed icon');
+  assert.match(shell, tileThenTitle);
+  // The nav row uses the same entry's icon.
+  assert.match(shell, /NAV\.map\(\(n\) => h\('a', \{ href: n\.href, title: n\.label[^)]*\)?[^\n]*icon\(n\.icon\), h\('span', \{ class: 'label' \}, n\.label\)/);
+});
+
+test('the page header is a band on the panel surface with a border under it, and tabs sit on that border (§2.4)', () => {
+  assert.equal(ruleBody('.page-head { padding: 4px; }', '.page-head').includes('border-bottom'), false, 'control');
+  const band = ruleBody(sheet, '.page-head');
+  assert.match(band, /background:\s*var\(--panel\)/);
+  assert.match(band, /border-bottom:\s*1px solid var\(--line\)/);
+  assert.match(ruleBody(sheet, '.page-head.has-tabs'), /padding-bottom:\s*0/);
+  assert.match(ruleBody(sheet, '.page-tabs .tabs'), /border-bottom:\s*0/);
+  assert.match(shell, /class: 'page-tabs', hidden: true/, 'no tabs, no empty row');
+});
+
+test('the sidebar opens with the brand row and its fold button, and the fold applies before first paint (§2.6, §7.6)', () => {
+  const headRow = /h\('div', \{ class: 'side-head' \}, brand, fold\)/;
+  assert.doesNotMatch("h('div', { class: 'side-head' }, brand)", headRow, 'control');
+  assert.match(shell, headRow);
+  assert.match(shell, /'Collapse the menu'/);
+  assert.match(shell, /'Expand the menu'/);
+  assert.match(shell, /setAttribute\('aria-expanded'/);
+  // The shell and the head script agree on the key and the class.
+  const key = (shell.match(/const SIDE_KEY = '([^']+)'/) || [])[1];
+  const cls = (shell.match(/const FOLDED = '([^']+)'/) || [])[1];
+  assert.ok(key && cls);
+  assert.ok(headJs.includes(`localStorage.getItem('${key}') === 'folded'`), 'head.js reads the same key');
+  assert.ok(headJs.includes(`classList.add('${cls}')`), 'head.js sets the same class');
+  // The rail is desktop only and keeps the icons: it hides the labels, never the links or buttons.
+  const rail = sheet.match(/@media \(min-width: 901px\) \{([\s\S]*?)\n\}/);
+  assert.ok(rail && rail[1].includes(`html.${cls} .layout { grid-template-columns: 64px`));
+  assert.match(rail[1], new RegExp(`html\\.${cls} \\.side \\.label`));
+  assert.doesNotMatch(rail[1], /\.nav a[^{,]*\{[^}]*display:\s*none|\.side-foot \.btn[^{,]*\{[^}]*display:\s*none/);
+  assert.match(sheet, /\.side \.side-head, \.side-fold \{ display: none; \}/, 'phones never fold');
+});

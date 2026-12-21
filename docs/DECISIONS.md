@@ -195,3 +195,24 @@ not accessing lab results we are fine."
   full-bleed (no transparency, which iOS shows as black), the mark in the middle so a round crop keeps it whole.
 - The product name beside the mark stays "SimplexCore". `test/static/brand.test.js` keeps the three copies of the path
   equal and the letter tile gone, with positive controls.
+
+**D23 (2026-12-21) — The console's frame matches Restful's admin, and the standard says exactly how.** Owner, pointing
+at Restful's admin: "the main navigation should have a collapsible option that reduces the nav bar down to just the
+icons. Also, the header of each page should have the same icon that shows in the navigation to the left of the title
+at the top, and there should be a bottom border separating the header from the main page area, which is where page
+tabs would appear if needed." Also: the header's spacing, background and border, and the logo and name top left with
+the fold button beside them; "add these details to the standard UI UX documentation in core to be leveraged as a
+default standard moving forward."
+- `docs/UI-UX-STANDARD.md` §2.3, §2.4 and §2.6 now spell the frame out: the brand row (mark, name, a muted line saying
+  whose area it is, the fold button at its right, a border under it); the 64 px rail (mark alone, fold button under
+  it, icons with their names as titles, account actions kept as icons), remembered per browser and applied before
+  first paint; and the header band (panel surface, 1 px bottom border, the nav icon in a tinted 44 px tile left of the
+  title, the description under it, actions on the right, tabs as the band's bottom row on its border). §2.6 is raised
+  from default to must. §13 and §15 carry the new rows.
+- The console implements it: `initPage()` builds the brand row, the fold (`sxc-side` in `localStorage`, class
+  `side-folded`, set early by `console/js/head.js`) and the header band, and returns `setTabs()`; Tenants and Domains
+  put their platform tabs there. Phones keep the top bar and drawer (§2.7) and never fold.
+- `withBtn()` now restores a button's icon and label, not just its text, so an icon button survives a busy state.
+- `test/static/ui-standard.test.js` holds the header's icon to the nav entry's, the band's border and background, the
+  tabs slot, the brand row and both fold labels, and the head script's key and class to the shell's, each with a
+  control.

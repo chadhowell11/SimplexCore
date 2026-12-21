@@ -10,28 +10,65 @@ const THEME_KEY = 'sxc-theme';
 export function applyTheme() { document.documentElement.dataset.theme = localStorage.getItem(THEME_KEY) || 'dark'; }
 applyTheme();
 
+const SIDE_KEY = 'sxc-side';
+const FOLDED = 'side-folded';
+
+// The frame (UI-UX-STANDARD §2.3, §2.4, §2.6), built from the page's nav entry:
+// - the sidebar's head row: the mark, the name and what this is, with the fold button at its right;
+// - the nav: each link is its icon and its name, the name in its own span so the folded rail can hide it and keep the
+//   icon, with the name as the link's title (the tooltip and, in the rail, its accessible name);
+// - the page header: a band on the panel surface with a border under it, the page's own nav icon in a tinted tile to
+//   the left of the title, the one-line description under it, the page's actions on the right, and a slot along its
+//   bottom edge for the page's tabs.
 export async function initPage(key, ...actions) {
   const entry = NAV.find((n) => n.key === key);
   const { operator } = await apiFetch('/api/auth/me');
   document.title = `${entry.label} · SimplexCore`;
+  const labelled = (ico, text, attrs) => h('button', { class: 'btn ghost', type: 'button', title: text, ...attrs }, icon(ico), h('span', { class: 'label' }, text));
+  const fold = h('button', { class: 'side-fold', type: 'button', 'aria-controls': 'console-nav' });
+  const brand = h('a', { class: 'brand', href: '/', title: 'SimplexCore' }, brandMark(),
+    h('span', { class: 'brand-text' }, h('b', {}, 'SimplexCore'), h('small', {}, 'Operator console')));
+  const who = operator.name || operator.email;
+  const whoEl = h('span', { class: 'who' }, who);
   const side = h('nav', { class: 'side', 'aria-label': 'Console' },
-    h('div', { class: 'brand' }, brandMark(), 'SimplexCore'),
-    h('div', { class: 'nav' }, NAV.map((n) => h('a', { href: n.href, 'aria-current': n.key === key ? 'page' : null }, icon(n.icon), n.label))),
+    h('div', { class: 'side-head' }, brand, fold),
+    h('div', { class: 'nav' }, NAV.map((n) => h('a', { href: n.href, title: n.label, 'aria-current': n.key === key ? 'page' : null }, icon(n.icon), h('span', { class: 'label' }, n.label)))),
     h('div', { class: 'side-foot' },
-      h('span', { class: 'who' }, operator.name || operator.email),
-      h('button', { class: 'btn ghost', type: 'button', onclick: () => {
+      whoEl,
+      labelled('theme', 'Switch theme', { onclick: () => {
         const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
         localStorage.setItem(THEME_KEY, next); applyTheme();
-      } }, icon('theme'), 'Switch theme'),
-      h('button', { class: 'btn ghost', type: 'button', onclick: () => changePassword() }, icon('key'), 'Change password'),
-      h('button', { class: 'btn ghost', type: 'button', onclick: () => signInSettings() }, icon('shield'), 'Sign-in settings'),
-      h('button', { class: 'btn ghost', type: 'button', onclick: (e) => withBtn(e.currentTarget, 'Signing out…', async () => {
+      } }),
+      labelled('key', 'Change password', { onclick: () => changePassword() }),
+      labelled('shield', 'Sign-in settings', { onclick: () => signInSettings() }),
+      labelled('signout', 'Sign out', { onclick: (e) => withBtn(e.currentTarget, 'Signing out…', async () => {
         await apiFetch('/api/auth/logout', { method: 'POST' }); location.assign('/login');
-      }) }, icon('signout'), 'Sign out')));
-  const main = h('main', { class: 'main', id: 'main' },
-    h('div', { class: 'page-head' }, h('div', {}, h('h1', {}, entry.label), h('p', {}, entry.desc)), h('div', { class: 'toolbar' }, actions)));
+      }) })));
+  // Fold to a rail of icons (§2.6): desktop only, remembered per browser; head.js applies it before the first paint.
+  const showFold = (folded) => {
+    const label = folded ? 'Expand the menu' : 'Collapse the menu';
+    fold.replaceChildren(icon(folded ? 'sideUnfold' : 'sideFold'));
+    fold.setAttribute('aria-label', label); fold.title = label;
+    fold.setAttribute('aria-expanded', String(!folded));
+    // In the rail the operator's name is hidden; it moves to the tooltip.
+    if (folded) whoEl.title = who; else whoEl.removeAttribute('title');
+  };
+  showFold(document.documentElement.classList.contains(FOLDED));
+  fold.addEventListener('click', () => {
+    const folded = document.documentElement.classList.toggle(FOLDED);
+    try { if (folded) localStorage.setItem(SIDE_KEY, 'folded'); else localStorage.removeItem(SIDE_KEY); } catch { /* this page only */ }
+    showFold(folded);
+  });
+
+  const tabs = h('div', { class: 'page-tabs', hidden: true });
+  const head = h('header', { class: 'page-head' },
+    h('div', { class: 'page-head-row' },
+      h('span', { class: 'page-icon' }, icon(entry.icon)),
+      h('div', { class: 'page-title' }, h('h1', {}, entry.label), h('p', {}, entry.desc)),
+      actions.length ? h('div', { class: 'page-actions' }, actions) : null),
+    tabs);
   const body = h('div', { class: 'stack' });
-  main.append(body);
+  const main = h('main', { class: 'main', id: 'main' }, body);
   // Phones (UI-UX-STANDARD §2.7): mark and name on the left, the menu button on the right; it turns into a close
   // button while the drawer (under the bar) is open. The scrim, Esc and choosing a page close it.
   const menuBtn = h('button', { class: 'btn ghost menu-btn', type: 'button', 'aria-label': 'Open menu', 'aria-expanded': 'false', 'aria-controls': 'console-nav' }, icon('menu'));
@@ -49,8 +86,10 @@ export async function initPage(key, ...actions) {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && side.classList.contains('open')) { setOpen(false); menuBtn.focus(); } });
   const top = h('div', { class: 'topbar' },
     h('span', { class: 'brand-mini' }, brandMark(), 'SimplexCore'), menuBtn);
-  document.body.replaceChildren(h('div', { class: 'layout' }, side, scrim, h('div', {}, top, main)));
-  return { body, operator };
+  document.body.replaceChildren(h('div', { class: 'layout' }, side, scrim, h('div', { class: 'app-col' }, top, head, main)));
+  // setTabs(node): the page's tabs go along the bottom of the header band, on its border (§2.5).
+  const setTabs = (node) => { tabs.replaceChildren(node); tabs.hidden = !node; head.classList.toggle('has-tabs', !!node); };
+  return { body, operator, setTabs };
 }
 
 // Change password: current, new, new again. Other devices are signed out; this one stays.

@@ -4,8 +4,8 @@ import { apiFetch } from '../api.js';
 import { day, num } from '../format.js';
 import { productTabs, readNotices } from './_filters.js';
 
-let body;
-try { ({ body } = await initPage('tenants')); } catch { /* signing in */ }
+let body, setTabs;
+try { ({ body, setTabs } = await initPage('tenants')); } catch { /* signing in */ }
 let product = new URLSearchParams(location.search).get('product');
 let search = '';
 let showGone = false;
@@ -44,8 +44,8 @@ if (body) {
     box.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { search = box.value.trim(); load().catch((e) => showLoadError(results, e)); }, 250); });
     const gone = h('input', { type: 'checkbox' });
     gone.addEventListener('change', () => { showGone = gone.checked; load().catch((e) => showLoadError(results, e)); });
+    setTabs(productTabs(products.filter((p) => p.data_scope === 'directory'), product, (k) => { product = k; document.querySelectorAll('.page-tabs .tabs a').forEach((a) => a.setAttribute('aria-selected', String(a.getAttribute('href') === (k ? `?product=${k}` : '?')))); load().catch((e) => showLoadError(results, e)); }));
     body.replaceChildren(
-      productTabs(products.filter((p) => p.data_scope === 'directory'), product, (k) => { product = k; body.querySelectorAll('.tabs a').forEach((a) => a.setAttribute('aria-selected', String(a.getAttribute('href') === (k ? `?product=${k}` : '?')))); load().catch((e) => showLoadError(results, e)); }),
       h('div', { class: 'toolbar' }, h('div', { class: 'grow' }, box), h('label', { class: 'check' }, gone, 'Include removed tenants')),
       results);
     await load();

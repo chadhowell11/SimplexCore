@@ -60,13 +60,33 @@ Each registry entry names one line icon (§3). The same icon appears in the side
 page header's icon tile, so a person learns one picture per page. The active row tints its icon with the accent.
 - From: PLATFORM-STANDARD §9; OwnHealth `PAGE_NAV_ICONS`; MorphSight `PageHeader` icon tile; TatamiWay
   `.app-header__icon`.
+- Copy from: Restful `page()` in `admin/js/shell.js` (`.phead-ico`); SimplexCore `initPage()` (`.page-icon`).
+- Test: SimplexCore `test/static/ui-standard.test.js` (the header's icon is the entry's icon).
 
 ### 2.4 Page header (must)
-Title, one-line description and the page's own actions (for example **New special**), from the registry. On a desk
-the header is a full-width band; when tabs follow, they join the band and one border runs under the tabs. Content is
-left-aligned under it with a 32 px gutter (16 px on phones), not centred in a narrow column.
-- From: Restful D158 (modelled on the OwnHealth admin).
-- Copy from: Restful `page()` in `admin/js/shell.js`; MorphSight `components/ui/PageHeader`.
+Every signed-in page opens with the same header, built from its registry entry, never by hand:
+- **Icon tile, then title.** The page's nav icon (§2.3) sits to the left of the title in a rounded tile (about 44 px,
+  12 px radius, 24 px icon; 40 px on phones), tinted with the accent at low strength and the icon in the accent colour.
+- **Title and one line.** The title (about 24 px, 21 px on phones) with the one-line description under it in the muted
+  colour. The browser tab's title is the same label.
+- **Actions on the right.** The page's own actions (for example **New special**, **Refresh**, the help button) sit at
+  the right of the title row; on phones they wrap under it, left-aligned.
+- **A band, with a border under it.** On a desk the header is a full-width band on the panel surface (the sidebar's
+  colour, not the page's), padded about 22 px top, 18 px bottom and the page's 32 px gutter at the sides, with a 1 px
+  border along its bottom edge. The page's content starts under that border on the page background, so the header
+  and the work area are always told apart in both themes.
+- **Tabs sit on that border.** When the page has tabs (§2.5) they are the bottom row of the band: the band loses its
+  bottom padding, the tabs' own border is dropped, and the open tab's underline sits on the band's border. No tabs, no
+  empty row. Nothing else (filters, banners, search) goes in the band; those start the content below.
+- **Not sticky on phones**: the header scrolls away under the sticky top bar (§2.7).
+
+Content is left-aligned under the band with a 32 px gutter (16 px on phones), not centred in a narrow column.
+- From: Restful D158 (modelled on the OwnHealth admin); owner, 21 Dec 2026, pointing at Restful's admin as the
+  reference ("the same icon that shows in the navigation to the left of the title", "a bottom border separating the
+  header from the main page area, which is where page tabs would appear").
+- Copy from: Restful `page()` in `admin/js/shell.js` and `.phead` in `admin/css/admin.css`; SimplexCore `initPage()`
+  (`.page-head`, `setTabs()`); MorphSight `components/ui/PageHeader`.
+- Test: SimplexCore `test/static/ui-standard.test.js`.
 
 ### 2.5 Tabs (must)
 One shared tabs helper; two levels at most (page tabs, then sub-tabs). The open tab is in the URL, so a refresh, a
@@ -75,13 +95,29 @@ in the page header, and is remembered per person on the device.
 - From: PLATFORM-STANDARD §9; Restful D321; MorphSight `?view=` with `localStorage` fallback.
 - Copy from: Restful `admin/js/tabs.js`, `viewToggle.js`; MorphSight `PageTabs`.
 
-### 2.6 Desktop sidebar folds to a rail (default)
-A button in the brand row folds the sidebar from about 256 px to a 64 px rail of icons and back. In the rail each link
-keeps its name as its tooltip and accessible name; group headings hide; sign-out is never hidden. The choice is a
-layout preference in `localStorage` (or a cookie for server-rendered apps), per browser and per area, applied by a
-one-line head script before first paint so there is no wide-then-narrow flash. Phones never fold.
-- From: MorphSight SIDEBAR-COLLAPSE-SPEC, then Restful D246.
-- Copy from: Restful `lib/logic/sidebar.js`, `lib/sidebar-head.js`; MorphSight `lib/sidebar.ts`.
+### 2.6 The sidebar: brand row on top, folds to a rail (must)
+**The brand row.** The sidebar opens with one head row, separated from the nav by a 1 px border: the product's mark
+(or the tenant's logo), then its name in bold with a small muted line under it saying whose area this is (for example
+*Staff admin*, *Operator console*). The name truncates with an ellipsis, never wraps. The mark and name link to the
+area's home. The fold button sits at the right end of the same row.
+
+**The fold.** That button (a line icon of a panel with a chevron pointing the way it will go: left to fold, right to
+open, with the tooltip and accessible name *Collapse the menu* / *Expand the menu* and `aria-expanded`) folds the
+sidebar from about 256 px to a 64 px rail of icons and back. In the rail:
+- the brand row stacks: the mark alone (a wide logo falls back to its mark or initial), the fold button under it;
+- each link is its icon alone, centred, keeping its name as its `title` (the tooltip and its accessible name); the
+  active link keeps its tinted background;
+- group headings and the account's name hide (the name moves to a tooltip); account actions such as sign-out are
+  never hidden, they keep their icons.
+
+The choice is a layout preference in `localStorage` (or a cookie for server-rendered apps), per browser and per area,
+applied by a one-line head script before first paint so there is no wide-then-narrow flash (§7.6). Phones never fold:
+below the phone breakpoint the toggle is hidden and the drawer (§2.7) always shows names.
+- From: MorphSight SIDEBAR-COLLAPSE-SPEC, then Restful D246; owner, 21 Dec 2026 ("the main navigation should have a
+  collapsible option that reduces the nav bar down to just the icons"), raised from default to must.
+- Copy from: Restful `lib/logic/sidebar.js`, `lib/sidebar-head.js`, `initFrame()` in `admin/js/shell.js`;
+  SimplexCore `initPage()` and `console/js/head.js`; MorphSight `lib/sidebar.ts`.
+- Test: SimplexCore `test/static/ui-standard.test.js`; drive it in Playwright (folded, reloaded, at 1280 and 390).
 
 ### 2.7 Phones: a top bar and a drawer (must)
 At 900 px and below (default value), the sidebar becomes a drawer opened from a sticky top bar (mark and name on the
@@ -438,6 +474,7 @@ is shown.
 | No native dialogs | TatamiWay `test/no-native-dialogs.test.mjs` |
 | Every `vh` height has a `dvh` after it | TatamiWay `test/mobile-viewport.test.mjs` |
 | Every nav entry has its page and `initPage` | SimplexCore `guards.test.js` |
+| The frame: header icon from the entry, header band border, rail before first paint | SimplexCore `ui-standard.test.js` |
 | No raw `fetch` in client files | MorphSight `tests/static/apiFetch.test.mjs` |
 | `[hidden]` is not overridden | OwnHealth `tests/hidden-attr-is-not-overridden.test.js` |
 | Shared pages carry no tenant strings or colours | Restful guard 5; TatamiWay `test/tenant-isolation.test.mjs` |
@@ -453,7 +490,8 @@ is shown.
 | Rule | Restful | TatamiWay | MorphSight | OwnHealth |
 |---|---|---|---|---|
 | Nav registry + page icons (§2.1, §2.3) | yes | yes | yes | yes (icons on a 28 px grid at 1.6, not 24 / 1.7) |
-| Sidebar rail (§2.6) | yes | no | yes | no |
+| Sidebar brand row + rail (§2.6) | yes (the source) | no | yes | no |
+| Header band: icon tile, bottom border, tabs on it (§2.4) | yes (the source) | icon yes, band not checked | icon tile yes, band not checked | not checked |
 | Phone drawer under the top bar + named Back (§2.7, §2.8) | yes | drawer yes, named Back not confirmed | topbar + drawer | page flyout + site nav |
 | No emoji, enforced (§3.1) | rule only, no test found | test on the platform site only | rule not written down (a lock pill uses one) | yes (app purge was scoped separately, §100.6) |
 | Panels stand off the page (§4.1) | partly | yes (the source) | partly | partly |
@@ -469,7 +507,8 @@ is shown.
 | No native dialogs (§8.2) | yes | yes | yes | yes |
 
 "Not checked" means this audit did not find it either way. Each gap is its own change, made only with the owner's
-go-ahead for that platform. SimplexCore's own console meets the standard since D16 (`test/static/ui-standard.test.js`).
+go-ahead for that platform. SimplexCore's own console meets the standard since D16 (`test/static/ui-standard.test.js`), and has the brand
+row, the rail and the header band since D23.
 
 ## 14. Adjusting the standard for a platform
 
@@ -486,7 +525,9 @@ go-ahead for that platform. SimplexCore's own console meets the standard since D
 - [ ] Viewport meta with `viewport-fit=cover`; no zoom lock (§6.1).
 - [ ] Tokens file with panel, on-accent and status tokens; dark default; pre-paint theme script (§9, §7.6).
 - [ ] `[hidden] { display: none !important; }` (§4.5).
-- [ ] Nav registry, `initPage`, page header with icon tile, tabs helper with the tab in the URL (§2).
+- [ ] Nav registry, `initPage`, page header band (icon tile left of the title, bottom border, tabs on it), tabs
+  helper with the tab in the URL (§2.1–§2.5).
+- [ ] Sidebar brand row (mark, name, area line, fold button) and the 64 px rail, applied before first paint (§2.6).
 - [ ] One icons file in the house style (§3.2).
 - [ ] Phone top bar and drawer at 900 px, under the top bar, sized in `dvh`, safe areas padded (§2.7, §6.2, §6.3).
 - [ ] 16 px fields on phones (§6.4).
