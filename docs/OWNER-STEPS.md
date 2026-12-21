@@ -29,11 +29,13 @@ remembered-device sign-in (D19).
 | `SXC_READER_RESTFUL` | Set | Restful's read-only address | Built in section 5, step D. |
 | `SXC_READER_TATAMIWAY` | Set | TatamiWay's read-only address | Same steps, in TatamiWay's Supabase. |
 | `SXC_READER_MORPHSIGHT` | Set | MorphSight's read-only address | Same steps, in MorphSight's Supabase. |
+| `SXC_READER_OWNHEALTH` | **Still needed** (section 5, OwnHealth) | OwnHealth's read-only address: activity counts only (D21) | Same steps with `setup/ownhealth.sql`, in OwnHealth's Supabase. |
 | `SXC_FEED_KEY_RESTFUL` (and `_TATAMIWAY`, `_MORPHSIGHT`) | Not yet | Lets a platform read its approved scans | Later, only when that platform is changed to show scores (section 5, last item). |
 | `SXC_MONITOR`, `SXC_PRESENCE`, `SXC_AI` | Leave unset | Emergency switches: `off` stops that part | See "Switches" at the bottom. |
 | `SXC_TEST_PLACES_BASE`, `SXC_TEST_SPEED_BASE`, `SXC_TEST_AI_BASE` | Never set | Test fakes | Refused in production; the service won't scan with them. |
 
-There is never an `SXC_READER_OWNHEALTH` or an OwnHealth feed key: OwnHealth is health-only (a test fails if one is added).
+There is never an OwnHealth feed key, and OwnHealth's reader sees counts only (D21; a test fails if its script exposes
+anything else).
 
 ## 1. SimplexCore itself (Phase 1)
 - [x] Supabase project for SimplexCore (its own), Session pooler address set as `SXC_DATABASE_URL`.
@@ -102,7 +104,8 @@ Nothing to set; the migration runs on deploy.
       opens the console from anywhere.
 
 ## 5. Platform data: tenants, domains and sign-in counts
-Your call per platform: Restful first, then TatamiWay, then MorphSight. **Never OwnHealth.** Each one is an additive
+Your call per platform: Restful first, then TatamiWay, then MorphSight; OwnHealth last, counts only (its own notes
+below step 11). Each one is an additive
 change to that platform's production database: a schema `simplexcore` of three views and a login `simplexcore_reader`
 that can only read them. No table, row or code of the platform changes, the platform never calls it, and two statements
 remove it. The views carry tenant names, slugs, status and plan, each domain's state, and counts of sign-ins: no
@@ -167,6 +170,26 @@ your password manager.
     - [x] Restful (`SXC_READER_RESTFUL`), 21 Dec
     - [x] TatamiWay (`SXC_READER_TATAMIWAY`), 21 Dec
     - [x] MorphSight (`SXC_READER_MORPHSIGHT`), 21 Dec
+    - [ ] OwnHealth (`SXC_READER_OWNHEALTH`), counts only: see below
+
+**OwnHealth (D21): the same steps A to F, with these differences.**
+- The script is `setup/ownhealth.sql`, run in **OwnHealth's** Supabase project. It makes one view,
+  `simplexcore.activity`: a single row of five numbers (accounts, active in the last 1, 7 and 30 days, new in 30 days).
+  No tenants or domains view, no names or emails, nothing from the `store` table, nothing from labs. If you ever ran
+  another platform's script there, it removes that script's tenants and domains views.
+- Step 5 (check) is instead, expecting one row of five numbers, then `true, false, false, false`:
+  ```sql
+  select * from simplexcore.activity;
+  select has_table_privilege('simplexcore_reader', 'simplexcore.activity', 'select') as counts_ok,
+         has_table_privilege('simplexcore_reader', 'public.users', 'select')        as users_blocked_if_false,
+         has_table_privilege('simplexcore_reader', 'public.store', 'select')        as store_blocked_if_false,
+         exists (select 1 from information_schema.views where table_schema = 'simplexcore' and table_name <> 'activity') as other_views;
+  ```
+- Step 8's key is `SXC_READER_OWNHEALTH`.
+- Step 9: OwnHealth has no Tenants or Domains tab. Its card on **Overview** shows *Active, 7 days* and *Accounts*, and
+  **Activity** shows its counts. "Active" there means any signed-in visit, not only a fresh sign-in, so it reads higher
+  than the other platforms' "signed in".
+- *Test:* after the first read, **Platforms** shows OwnHealth as "Activity counts only" and "Read … ago".
 
 To change the password later: step 4 with a new one, then step 8 with the new address. To remove access completely,
 in the platform's SQL editor: `drop schema simplexcore cascade; drop role simplexcore_reader;` then delete its

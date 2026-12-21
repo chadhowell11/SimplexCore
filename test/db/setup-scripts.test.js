@@ -43,6 +43,31 @@ for (const key of ['restful', 'tatamiway', 'morphsight']) {
   });
 }
 
+test('ownhealth: the reader reads one row of counts and nothing else (D21)', async () => {
+  const { readerUrl, ownerUrl } = await platformDb('ownhealth');
+  await runSql(ownerUrl, [join(SETUP, 'ownhealth.sql')]); // safe to run twice
+  await asReader(readerUrl, async (c) => {
+    const rows = (await c.query('select * from simplexcore.activity')).rows;
+    assert.equal(rows.length, 1);
+    // a: signed in 2 h ago; b: last sign-in 40 days ago but active 3 days ago; c: 20 days ago; d, e: never (d's stamp
+    // isn't a time and is ignored, not an error). c and d are new.
+    assert.deepEqual({ ...rows[0] }, { users_total: 5, active_1d: 1, active_7d: 2, active_30d: 3, new_30d: 2 });
+    const views = (await c.query(`select table_name from information_schema.views where table_schema = 'simplexcore'`)).rows.map((r) => r.table_name);
+    assert.deepEqual(views, ['activity'], 'no tenants or domains view');
+  });
+});
+
+test('ownhealth: the reader can\'t read users, the store, lab results or anything else, or write', async () => {
+  const { readerUrl, ownerUrl } = await platformDb('ownhealth');
+  await asReader(ownerUrl, async (c) => assert.ok((await c.query('select * from public.lab_results')).rows.length >= 1, 'control: the owner can read it'));
+  await asReader(readerUrl, async (c) => {
+    for (const t of ['public.users', 'public.store', 'public.lab_results', 'auth.users']) {
+      await assert.rejects(c.query(`select * from ${t}`), /permission denied/, t);
+    }
+    await assert.rejects(c.query('create table simplexcore.x (a int)'), /read-only transaction|permission denied/);
+  });
+});
+
 test('restful: a domain that was verified stays active through a failing re-check; unverified is awaiting DNS', async () => {
   const { readerUrl, ownerUrl } = await platformDb('restful');
   const o = new pg.Client({ connectionString: ownerUrl }); await o.connect();

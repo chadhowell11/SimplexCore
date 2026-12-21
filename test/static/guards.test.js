@@ -90,11 +90,44 @@ test('SimplexCore never writes to a platform: the reader is only used inside rea
   }
 });
 
-test('OwnHealth (health-only, HIPAA) has no setup script and no reader variable anywhere', () => {
-  const setups = readdirSync(new URL('../../setup/', import.meta.url));
-  assert.ok(setups.includes('restful.sql'), 'positive control: setup scripts are where we look');
-  assert.ok(!setups.some((f) => /ownhealth/i.test(f)), 'a setup script for OwnHealth');
+// OwnHealth holds health information (HIPAA). Since D21 its script may expose one row of counts and nothing else: one
+// view, simplexcore.activity, reading only public.users, whose every output column is a count. No directory, no names,
+// no store (protocols, journals, labs), and never a feed key or a Presence link.
+function countsOnlyProblems(sql) {
+  const s = sql.replace(/--[^\n]*/g, '').toLowerCase();
+  const problems = [];
+  const views = [...s.matchAll(/create\s+(?:or\s+replace\s+)?view\s+([\w.]+)/g)].map((m) => m[1]);
+  if (views.join() !== 'simplexcore.activity') problems.push(`views: ${views.join(', ')}`);
+  const grants = [...s.matchAll(/grant\s+select\s+on\s+([^;]+?)\s+to/g)].map((m) => m[1].trim());
+  if (grants.join() !== 'simplexcore.activity') problems.push(`grants: ${grants.join(', ')}`);
+  const sources = [...s.matchAll(/\b(?:from|join)\s+([a-z_][\w.]*)/g)].map((m) => m[1]).filter((t) => !['seen', 'pg_roles', 'public'].includes(t));
+  if (sources.some((t) => t !== 'public.users')) problems.push(`reads from: ${sources.join(', ')}`);
+  const v = s.slice(s.indexOf('create or replace view simplexcore.activity'));
+  const body = v.slice(0, v.indexOf(';'));
+  const finalSelect = body.slice(body.lastIndexOf('select'));
+  const cols = finalSelect.replace(/^select/, '').split(/\bas\s+\w+\s*,?/).map((x) => x.trim()).filter((x) => x && !x.startsWith('from'));
+  if (!cols.length || cols.some((c) => !/^count\(\*\)/.test(c))) problems.push(`non-count columns: ${cols.join(' | ')}`);
+  for (const word of ['email', 'name', 'store', 'lab', 'journal', 'coach', 'group', 'sex']) {
+    if (new RegExp(`\\b${word}`).test(s)) problems.push(`mentions ${word}`);
+  }
+  const userCols = [...s.matchAll(/\bu\.(\w+)/g)].map((m) => m[1]).filter((c) => !['created_at', 'last_login_at', 'metadata'].includes(c));
+  if (userCols.length) problems.push(`reads users columns: ${userCols.join(', ')}`);
+  const metaKeys = [...s.matchAll(/metadata->>?'(\w+)'/g)].map((m) => m[1]).filter((k) => k !== 'lastactiveat');
+  if (metaKeys.length) problems.push(`reads metadata keys: ${metaKeys.join(', ')}`);
+  return problems;
+}
+
+test('OwnHealth (HIPAA) gets counts only: one view of counts over users, no directory, no feed key (D21)', () => {
+  const setup = (f) => readFileSync(new URL(`../../setup/${f}`, import.meta.url), 'utf8');
+  assert.ok(countsOnlyProblems(setup('restful.sql')).length > 0, 'control: a directory script fails the counts-only check');
+  assert.ok(countsOnlyProblems(setup('ownhealth.sql').replace('count(*)::int                                                     as users_total', 'max(u.email) as users_total')).length > 0,
+    'control: a non-count column is caught');
+  assert.ok(countsOnlyProblems(setup('ownhealth.sql').replace("u.metadata->>'lastActiveAt' ~", "u.metadata->>'labs' ~")).length > 0,
+    'control: another metadata key is caught');
+  assert.deepEqual(countsOnlyProblems(setup('ownhealth.sql')), []);
   const render = readFileSync(new URL('../../render.yaml', import.meta.url), 'utf8');
   assert.match(render, /SXC_READER_RESTFUL/, 'positive control: reader variables are listed here');
-  assert.doesNotMatch(render, /SXC_READER_OWNHEALTH/);
+  assert.doesNotMatch(render, /SXC_FEED_KEY_OWNHEALTH/);
+  const store = read(join(ROOT, 'lib', 'presence-store.js'));
+  assert.match(store, /data_scope !== 'directory'\) throw new HttpError\(409, 'PRODUCT_HEALTH_ONLY'/, 'only a directory platform can be linked to a Presence scan');
 });

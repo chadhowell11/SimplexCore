@@ -24,7 +24,7 @@ function spark(points) {
 if (body) {
   try {
     const [{ products }, d] = await Promise.all([apiFetch('/api/overview'), apiFetch('/api/activity?days=30')]);
-    const cards = products.filter((p) => p.data_scope === 'directory').map((p) => {
+    const cards = products.filter((p) => p.data_scope === 'directory' || p.data_scope === 'activity_only').map((p) => {
       const rows = d.activity.filter((a) => a.product_key === p.key);
       const last = rows.at(-1);
       const st = readState(d.runs.find((r) => r.product_key === p.key));
@@ -38,6 +38,6 @@ if (body) {
         st.kind === 'failed' ? h('div', { class: 'notice warn' }, st.text) : null);
     });
     body.replaceChildren(h('div', { class: 'grid' }, cards),
-      h('p', { class: 'muted small' }, 'Counts only: SimplexCore never receives who signed in. "Signed in" means a fresh sign-in, so people who stay signed in for weeks are undercounted. OwnHealth is not included (health only).'));
+      h('p', { class: 'muted small' }, 'Counts only: SimplexCore never receives who signed in. "Signed in" means a fresh sign-in, so people who stay signed in for weeks are undercounted. OwnHealth counts any signed-in visit, and SimplexCore reads nothing else from it (counts only, no health or lab data).'));
   } catch (e) { showLoadError(body, e); }
 }

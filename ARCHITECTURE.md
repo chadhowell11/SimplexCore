@@ -15,7 +15,7 @@ has, and how many people sign in. Phase 1 only **reads**; it never changes a pla
               │ monitor: health every 60 s, collectors every 15 min       │
               └───────┬──────────────────────────────┬────────────────────┘
                       │ HTTPS GET health URL          │ read-only SQL (simplexcore_reader)
-          Restful · TatamiWay · MorphSight · OwnHealth   Restful · TatamiWay · MorphSight  (never OwnHealth)
+          Restful · TatamiWay · MorphSight · OwnHealth   Restful · TatamiWay · MorphSight · OwnHealth (counts only)
 ```
 
 ## 2. Stack and layout
@@ -48,8 +48,9 @@ Node 22, Express 5, ESM, `pg`. No build step; the console is vanilla ES modules.
 - `operators` (with `codes_off_at`, D19), `sessions` (sha256 of the token; `idle_secs` for a long one),
   `trusted_devices` (remembered browsers, sha256 of the `sxc_device` token, 30 days), `login_attempts` — the people
   who can open the console.
-- `products` — one row per platform: key, name, base and health URLs, `data_scope` (`directory` | `health_only`; a health-only product is never read even if an address is set), enabled.
-  Seeded with the four platforms; OwnHealth is `health_only`.
+- `products` — one row per platform: key, name, base and health URLs, `data_scope` (`directory` | `activity_only` | `health_only`; an activity-only product is read for its one row of counts
+  and nothing else, a health-only product is never read even if an address is set), enabled.
+  Seeded with the four platforms; OwnHealth is `activity_only` since migration 0006 (D21; it was `health_only`, D3).
 - `health_checks` (30 days) and `product_status` (state, streak, last ok, last failure).
 - `collector_runs` — one row per product and collector: `not_configured` | `ok` | `failed`, when, why.
 - `tenants`, `domains` — the last good copy of each platform's directory; `gone_at` marks one that disappeared.
@@ -99,6 +100,11 @@ Node 22, Express 5, ESM, `pg`. No build step; the console is vanilla ES modules.
   read-only transaction with a 15 s timeout and read `simplexcore.tenants`, `.domains`, `.activity`. All three land
   in one transaction on our side or none do. A failed read keeps the last good copy and says why, with any connection
   string redacted.
+- **Activity only (OwnHealth, D21):** a product with `data_scope = 'activity_only'` is read the same way for
+  `simplexcore.activity` alone; its tenants and domains are never asked for, and no `directory` run is recorded.
+  `setup/ownhealth.sql` makes that view the only thing the role can read: one row of five counts over `public.users`
+  (active = the later of the last sign-in and the `lastActiveAt` visit stamp), nothing from the store or lab data. A
+  static guard (`guards.test.js`) holds the script to counts only, with controls.
 - Each tick takes a Postgres advisory lock, so two instances never double-poll.
 
 ## 5b. Alerts

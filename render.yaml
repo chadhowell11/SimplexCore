@@ -37,3 +37,5 @@ services:
         sync: false
       - key: SXC_READER_MORPHSIGHT
         sync: false
+      - key: SXC_READER_OWNHEALTH
+        sync: false

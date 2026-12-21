@@ -78,13 +78,13 @@ function alertsPanel(a) {
 async function render() {
   const [{ products }, { entries }, alerts] = await Promise.all([apiFetch('/api/overview'), apiFetch('/api/audit'), apiFetch('/api/alerts')]);
   const rows = await Promise.all(products.map(async (p) => {
-    const dir = readState(p.runs.find((r) => r.collector === 'directory'));
+    const dir = readState(p.runs.find((r) => r.collector === (p.data_scope === 'activity_only' ? 'activity' : 'directory')));
     return h('tr', {},
       h('td', {}, h('strong', {}, p.name), h('div', { class: 'small muted' }, p.enabled ? 'Watched' : 'Not watched')),
       h('td', {}, healthChip(p.status?.state || 'unknown'), h('div', { class: 'small mono' }, p.health_url)),
       h('td', { class: 'bars-cell' }, await checkBars(p.key).catch(() => h('span', { class: 'muted small' }, "Couldn't load checks"))),
       h('td', {}, p.data_scope === 'health_only' ? h('span', { class: 'muted' }, 'Health only (no data read)')
-        : h('div', {}, dir.text, h('div', { class: 'small muted' }, 'Read-only address: ', h('code', {}, p.reader_env), ' · setup: ', h('code', {}, `setup/${p.key}.sql`)))),
+        : h('div', {}, p.data_scope === 'activity_only' ? h('div', { class: 'small muted' }, 'Activity counts only') : null, dir.text, h('div', { class: 'small muted' }, 'Read-only address: ', h('code', {}, p.reader_env), ' · setup: ', h('code', {}, `setup/${p.key}.sql`)))),
       h('td', {}, h('button', { class: 'btn', type: 'button', onclick: () => openEditor(p, () => render().catch((e) => showLoadError(body, e))) }, 'Edit')));
   }));
   body.replaceChildren(
