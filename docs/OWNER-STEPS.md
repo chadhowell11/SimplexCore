@@ -29,7 +29,7 @@ remembered-device sign-in (D19).
 | `SXC_READER_RESTFUL` | Set | Restful's read-only address | Built in section 5, step D. |
 | `SXC_READER_TATAMIWAY` | Set | TatamiWay's read-only address | Same steps, in TatamiWay's Supabase. |
 | `SXC_READER_MORPHSIGHT` | Set | MorphSight's read-only address | Same steps, in MorphSight's Supabase. |
-| `SXC_READER_OWNHEALTH` | **Still needed** (section 5, OwnHealth) | OwnHealth's read-only address: activity counts only (D21) | Same steps with `setup/ownhealth.sql`, in OwnHealth's Supabase. |
+| `SXC_READER_OWNHEALTH` | Set | OwnHealth's read-only address: activity counts only (D21) | Same steps with `setup/ownhealth.sql`, in OwnHealth's Supabase. |
 | `SXC_FEED_KEY_RESTFUL` (and `_TATAMIWAY`, `_MORPHSIGHT`) | Not yet | Lets a platform read its approved scans | Later, only when that platform is changed to show scores (section 5, last item). |
 | `SXC_MONITOR`, `SXC_PRESENCE`, `SXC_AI` | Leave unset | Emergency switches: `off` stops that part | See "Switches" at the bottom. |
 | `SXC_TEST_PLACES_BASE`, `SXC_TEST_SPEED_BASE`, `SXC_TEST_AI_BASE` | Never set | Test fakes | Refused in production; the service won't scan with them. |
@@ -170,7 +170,7 @@ your password manager.
     - [x] Restful (`SXC_READER_RESTFUL`), 21 Dec
     - [x] TatamiWay (`SXC_READER_TATAMIWAY`), 21 Dec
     - [x] MorphSight (`SXC_READER_MORPHSIGHT`), 21 Dec
-    - [ ] OwnHealth (`SXC_READER_OWNHEALTH`), counts only: see below
+    - [x] OwnHealth (`SXC_READER_OWNHEALTH`), counts only, 21 Dec: see below
 
 **OwnHealth (D21): the same steps A to F, with these differences.**
 - The script is `setup/ownhealth.sql`, run in **OwnHealth's** Supabase project. It makes one view,
