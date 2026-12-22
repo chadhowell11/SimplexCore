@@ -131,3 +131,27 @@ test('OwnHealth (HIPAA) gets counts only: one view of counts over users, no dire
   const store = read(join(ROOT, 'lib', 'presence-store.js'));
   assert.match(store, /data_scope !== 'directory'\) throw new HttpError\(409, 'PRODUCT_HEALTH_ONLY'/, 'only a directory platform can be linked to a Presence scan');
 });
+
+// Telemetry (D27): platforms may send counts, and that is all they may send. No column could hold a person, an address
+// or a moment in time, and the key is checked before the body is read.
+function personalColumns(sql) {
+  const s = sql.replace(/--[^\n]*/g, '').toLowerCase();
+  const daily = s.slice(s.indexOf('create table if not exists core.telemetry_daily'));
+  return [...daily.slice(0, daily.indexOf(');')).matchAll(/^\s+([a-z_]+)\s+(text|date|bigint|timestamptz|inet|uuid|jsonb)/gm)].map((m) => m[1])
+    .filter((c) => !['product_key', 'tenant_id', 'surface', 'day', 'event', 'page', 'action', 'item', 'source', 'device', 'role', 'n', 'units'].includes(c));
+}
+test('telemetry stores counts only, takes them only with a key, and never offers OwnHealth one (D27)', () => {
+  const sql = read(join(ROOT, 'migrations', '0007_telemetry.sql'));
+  assert.deepEqual(personalColumns(sql.replace("  role        text not null default '',", "  role        text not null default '',\n  visitor     inet,")), ['visitor'], 'control');
+  assert.deepEqual(personalColumns(sql), []);
+  const routes = [...read(join(ROOT, 'routes', 'collect.js')).matchAll(/r\.(post|put|get|patch|delete)\('([^']+)', (\w+), (express\.json)?/g)];
+  assert.equal(routes.length, 2);
+  for (const m of routes) { assert.equal(m[3], 'requireTrafficKey', m[2]); assert.ok(m[4], `${m[2]}: the body is parsed after the key`); }
+  assert.match(read(join(ROOT, 'app.js')), /app\.use\('\/collect', collectRoutes\(\)\);/, 'no body parser in front of the collector');
+  assert.doesNotMatch(read(join(ROOT, 'render.yaml')), /SXC_TRAFFIC_KEY_OWNHEALTH/);
+});
+test('Results never changes the Presence Score: the scoring code knows nothing of telemetry (D27)', () => {
+  const re = /telemetry|traffic/i;
+  assert.match("import { siteReport } from '../telemetry/report.js';", re, 'control');
+  assert.deepEqual(walk(join(ROOT, 'lib', 'logic', 'presence'), ['.js']).filter((p) => re.test(read(p))).map(rel), []);
+});

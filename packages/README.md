@@ -17,6 +17,7 @@ go-ahead, one platform and one package at a time (`docs/OWNER-STEPS.md` §6). Ow
 | [`ops`](ops/README.md) | `/healthz` with timeouts and a short cache, honest errors with request ids, security headers | Restful `routes/public.js` + `lib/errors.js`; TatamiWay `lib/health.js`; MorphSight `lib/health.ts` |
 | [`audit`](audit/README.md) | `{from, to}` diffs, the row trigger, a writer that never fails the change it records | Restful `platform.audit()`; TatamiWay `platform-store.audit`; MorphSight console audit |
 | [`guards`](guards/README.md) | the static rules (dialogs, innerHTML, emoji, env and import boundaries) as data with positive controls | each repo's own `test/static/*` copies |
+| [`telemetry`](telemetry/README.md) | counting visits, item views, orders and admin use on the platform's server, and sending only the counts (D27) | nothing: no platform counts visits today |
 | [`admin-ui`](admin-ui/README.md) | the admin shell: nav registry, page header, tabs, dialogs, busy buttons, icons, phone drawer, tokens | Restful `admin/js/*`; TatamiWay `shared/assets/js/*`; MorphSight console components |
 
 ## How every package is built

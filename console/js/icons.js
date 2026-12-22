@@ -4,6 +4,7 @@ const P = {
   tenants: '<path d="M4 20V8l8-4 8 4v12"/><path d="M9 20v-6h6v6"/>',
   domains: '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.5 2.5 13.5 0 16M12 4c-2.5 2.5-2.5 13.5 0 16"/>',
   activity: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+  traffic: '<path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>',
   products: '<rect x="4" y="4" width="16" height="6" rx="2"/><rect x="4" y="14" width="16" height="6" rx="2"/><path d="M8 7h.01M8 17h.01"/>',
   presence: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4M8.5 12.5l2 -2 1.5 1.5 2.5 -3"/>',
   // The sidebar fold (UI-UX-STANDARD §2.6): a panel with its left column, and a chevron that says which way it will go.

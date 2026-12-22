@@ -278,3 +278,23 @@ already on simplexit.ai: a dark mark in light mode, a white one in dark mode, so
   change. Both follow the browser's mode, not the console's own theme button, because the tab bar does.
 - The light mark is the logo's own near-black (`#1d1d1b`). `scripts/make-icons.mjs` makes all of these; the tests hold
   the path equal to the brand file, the two inks apart and the links on every page.
+
+**D27 (2026-12-22) — Telemetry approved; SimplexCore's side is built. No platform sends anything yet.** Owner, on the five
+questions in `docs/TELEMETRY-DESIGN.md` §12: "go with your reccs". So: (1) platforms may send counts to SimplexCore, one
+key per platform, which amends `CLAUDE.md`'s "read in exactly two ways"; (2) visits sit beside the Presence Score as
+Results, not in it, to be looked at again with about six months of data; (3) admin use is counted by role, in the console
+only; (4) it is included for every tenant; (5) step 1 is built here. The pilot on Restful's own site needs its own go.
+- Built: migration 0007, the collector (`routes/collect.js`), a tenant's report in the feed, the operator API, the
+  **Traffic** page (Websites, Admin use), Results on a Presence scan, the "stopped sending" attention item, pruning, and
+  `@simplexit/telemetry` (the server part and `browser.js`), the kit's tenth package.
+- Where the build settled something the design left open: one bad row is refused and named and the rest of its batch
+  kept; "up" or "down" also needs a difference bigger than chance (95%); an item switched off during the period is
+  marked, from the nightly item list, and never called "rarely ordered"; a day can be closed up to 35 days late, so an
+  outage leaves no permanent gap; past 2,000 kinds of row a day only browser-made rows fold into "(other)", never orders.
+- Results suggests where to start only with 28 full days: under 200 visits, Found; under 1 outcome per 100 visits, Chosen.
+  Both numbers are judgment calls to check in the pilot. It never changes the score, its points or the order of fixes.
+- Not built, and waiting: Results on the printed kickoff report and in the Presence feed, visits on the Over time panel
+  (the design's step 6), and leaving a demo tenant out of view (step 3).
+- Checked by `test/unit/telemetry.test.js`, `test/db/telemetry.test.js` (a stand-in platform end to end: down, retry, close),
+  the package's tests (a planted token reaches no count or log), two static guards, twelve hand mutations each caught, and
+  `scripts/probe-traffic.mjs` (the real browser script, then the console at 1280 and 390).

@@ -31,6 +31,8 @@ services:
         sync: false
       - key: SXC_AI_KEY
         sync: false
+      - key: SXC_TRAFFIC_KEY_RESTFUL
+        sync: false
       - key: SXC_READER_RESTFUL
         sync: false
       - key: SXC_READER_TATAMIWAY

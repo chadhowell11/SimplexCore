@@ -10,6 +10,9 @@ page, and propose changes to it there first.
 Every platform has live production users. Until the owner says otherwise for a named change:
 - SimplexCore never writes to a platform's database, never calls a platform's write API, and no PR here changes a
   platform's repository.
+- **A platform may also send counts here [Added by D27, 2026-12-22].** The one door is `/collect/v1/*`, with that platform's own
+  key: daily counts and a finished day's totals, never an event about one visit or person. SimplexCore still never writes to
+  a platform. Only a `directory` platform can send; OwnHealth is refused even with a key set.
 - A platform is read in exactly two ways: its public health URL, and the `simplexcore.*` views that the owner
   installs with `setup/<platform>.sql` (role `simplexcore_reader`, SELECT only, read-only transactions, 15 s timeout).
 - **OwnHealth is counts only** ~~health-only~~ **[Amended by D21, 2026-12-21]**. It is a HIPAA platform: its setup
@@ -43,6 +46,17 @@ Every platform has live production users. Until the owner says otherwise for a n
 - A monthly rescan (D15) is a draft unless the operator chose auto-approve for that company; a rescan without a score is
   never auto-approved. A failed rescan stays due. Keep `docs/OWNER-STEPS.md` the owner's one running checklist: every
   new key, setup step or check lands there in the same PR.
+
+## Telemetry (D27; `docs/TELEMETRY-DESIGN.md`)
+- Counts only. No table, log line or error may hold a visitor, an address, a web address or a staff member. A refused value
+  is never repeated back. Item views and outcomes never carry a source or device.
+- Visits stay beside the Presence Score, never in it: `lib/logic/presence/` knows nothing of telemetry (static guard).
+- Admin use is by page, action and role, in the console only; never in a feed.
+- Not measured, just started, gone quiet and a true zero are four states with four different words. Only closed days are
+  reported, and a period with a missing day is never compared.
+- Dishes show views and orders side by side, never a conversion rate.
+- Turning it on for a platform changes that platform: it waits for the owner's go, and that platform's privacy page says so
+  in the same release.
 
 ## Failure is not absence
 - A collector that could not read is `failed`, not "no tenants"; the last good copy stays, marked stale.

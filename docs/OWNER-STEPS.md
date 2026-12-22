@@ -227,9 +227,16 @@ Nothing to set: no platform uses the packages yet, and nothing here changes a pl
 - [ ] *Optional, to see it:* `node scripts/probe-admin-ui.mjs --shots /tmp` on a machine with Playwright draws the
       shared admin shell at desktop and phone width.
 
-## 7. Telemetry (D25, a design only)
-Nothing to set: nothing is built.
-- [ ] *Decide* the five questions in `docs/TELEMETRY-DESIGN.md` §12.
+## 7. Telemetry (D27): website visits and admin use
+Nothing to set now: no platform sends counts yet, and the **Traffic** page says "Not connected yet" until one does.
+- [x] *Decided* (22 Dec): the five questions in `docs/TELEMETRY-DESIGN.md` §12, all as recommended.
+- [ ] *Test, after this deploys:* open **Traffic** in the console. It should list Restful, TatamiWay and MorphSight as not
+      connected, with no error. On GitHub, **Tags** should list `telemetry-v0.1.0`.
+- [ ] *Decide:* say "go" for the pilot on Restful's own site. It changes Restful: a small script on its public pages, one
+      new route, and a line in its privacy policy, behind a switch.
+- [ ] *When a platform's pilot starts:* make a key with `openssl rand -hex 32` and set the same value in two places on
+      Render: `SXC_TRAFFIC_KEY_RESTFUL` (or `_TATAMIWAY`, `_MORPHSIGHT`) on SimplexCore, and the name its pull request
+      gives on that platform. Never set one for OwnHealth; it would be refused.
 - [ ] *Optional, any time:* add each public domain to Google Search Console (search.google.com/search-console). It is
       free, needs one DNS record per domain, and shows which searches bring people in.
 
@@ -237,4 +244,5 @@ Nothing to set: nothing is built.
 - `SXC_MONITOR=off` stops all polling and the monthly rescans at once.
 - `SXC_PRESENCE=off` stops scans, social readings and rescans; `SXC_AI=off` stops every model call (scans still run
   without the design grade; social posts are still scored without the AI's reading).
+- `SXC_TELEMETRY=off` refuses every platform's counts. Their websites are unaffected; the counts of that time are lost.
 - On a platform: `drop schema simplexcore cascade; drop role simplexcore_reader;`
