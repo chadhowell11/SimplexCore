@@ -1,6 +1,6 @@
 {
   "name": "@simplexit/telemetry",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Counts website visits, item interest and admin use on a platform's own server, and sends only the counts to SimplexCore.",
   "type": "module",
   "exports": {

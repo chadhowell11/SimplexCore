@@ -78,6 +78,11 @@ const counts = async () => { await new Promise((r) => setTimeout(r, 300)); await
   c = await counts();
   check(c.visit === 1, `a reload, the next page and Back add no visits (${JSON.stringify(c)})`);
   check(c.page_view >= 3, 'control: those pages were opened and counted');
+  // A "Powered by" link: the campaign is what's counted; the tenant in its utm_source goes nowhere.
+  await page.goto('about:blank'); await page.goto(`${home}/?utm_source=planted-tenant&utm_campaign=powered_by`);
+  c = await counts();
+  const [pb] = await q(`select coalesce(sum(n), 0)::int as n from core.telemetry_daily where event = 'visit' and source = 'powered_by'`);
+  check(c.visit === 2 && pb.n === 1, `a "Powered by" link counts as one (${JSON.stringify(c)}, ${pb.n})`);
   await page.goto(`${home}/menu`); await page.click('#dish');
   c = await counts();
   check(c.item_view === 1, 'opening a dish is one look');

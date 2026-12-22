@@ -298,3 +298,11 @@ only; (4) it is included for every tenant; (5) step 1 is built here. The pilot o
 - Checked by `test/unit/telemetry.test.js`, `test/db/telemetry.test.js` (a stand-in platform end to end: down, retry, close),
   the package's tests (a planted token reaches no count or log), two static guards, twelve hand mutations each caught, and
   `scripts/probe-traffic.mjs` (the real browser script, then the console at 1280 and 390).
+
+**D28 (2026-12-22) — The pilot on Restful's own site is approved; `@simplexit/telemetry` 0.1.1.** Owner, asked "Start the
+visit tracking pilot on restful.menu?": "Start the pilot". The change to Restful is a pull request there. Here:
+- The names SimplexCore had for restful.menu's pages were guesses (features, pricing); they are now its real pages.
+- `browser.js` reads `utm_campaign=powered_by`: a "Powered by" link carries the restaurant's short name in `utm_source`, so
+  it would have counted as "another website" and sent that name to the platform's server.
+- Restful closes each day from its web service, not its nightly job, so the key is set in one place. It closes only a day
+  it knows it was counting; any other is left open ("couldn't tell"), never reported as a day with no visits.

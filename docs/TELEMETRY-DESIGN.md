@@ -78,7 +78,7 @@ SimplexCore was also down. The nightly totals show any gap in orders. Lost visit
 | `p` | A page type from the platform's list. **Never the address** |
 | `i` / `a` | A public item id, or an action name |
 | `r` | The referring site's hostname only |
-| `s` | The page's `utm_source` or `src` tag, if any |
+| `s` | The page's `utm_source` or `src` tag, if any; `powered_by` when `utm_campaign` says so |
 | `n` | True when the browser says this was a real navigation, not a reload or the Back button |
 
 The server decides everything that matters: tenant (from the domain), day (in the tenant's time zone), source and device
