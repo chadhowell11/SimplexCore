@@ -236,7 +236,7 @@ The **Traffic** page says "Not connected yet" until one does.
 - [ ] *Set, to start the pilot* (nothing is counted until both are in): run `openssl rand -hex 32` once, then on Render put
       that same value in `SXC_TRAFFIC_KEY_RESTFUL` on SimplexCore, and in `TS_TELEMETRY_KEY` on Restful's web service.
 - [ ] *Test, after both redeploy:* open restful.menu on your phone, wait a minute, then open **Traffic**: Restful's own site
-      should say it has started. The first full day shows the morning after next.
+      should say it has started. The first day shows the next morning, and is a part day.
 - [ ] *Check, after 14 days:* demo and support requests on **Traffic** should match Restful's own count every day. Then
       decide on the next step, the showroom.
 - Later platforms: the same, with `SXC_TRAFFIC_KEY_TATAMIWAY` or `_MORPHSIGHT`. Never set one for OwnHealth; it is refused.

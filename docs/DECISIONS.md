@@ -304,5 +304,5 @@ visit tracking pilot on restful.menu?": "Start the pilot". The change to Restful
 - The names SimplexCore had for restful.menu's pages were guesses (features, pricing); they are now its real pages.
 - `browser.js` reads `utm_campaign=powered_by`: a "Powered by" link carries the restaurant's short name in `utm_source`, so
   it would have counted as "another website" and sent that name to the platform's server.
-- Restful closes each day from its web service, not its nightly job, so the key is set in one place. It never closes a day it
-  wasn't counting, so the first day of tracking is left open rather than reported as a full one.
+- Restful closes each day from its web service, not its nightly job, so the key is set in one place. It closes only a day
+  it knows it was counting; any other is left open ("couldn't tell"), never reported as a day with no visits.
