@@ -1,0 +1,25 @@
+{
+  "name": "@simplexit/telemetry",
+  "version": "0.1.0",
+  "description": "Counts website visits, item interest and admin use on a platform's own server, and sends only the counts to SimplexCore.",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./browser.js": "./browser.js"
+  },
+  "files": [
+    "index.js",
+    "browser.js",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/chadhowell11/SimplexCore.git",
+    "directory": "packages/telemetry"
+  },
+  "license": "UNLICENSED"
+}
