@@ -239,6 +239,10 @@ The **Traffic** page says "Not connected yet" until one does.
       should say it has started. The first day shows the next morning, and is a part day.
 - [ ] *Check, after 14 days:* demo and support requests on **Traffic** should match Restful's own count every day. Then
       decide on the next step, the showroom.
+- [ ] *Then, one restaurant* (D29; built, and off for every restaurant): tell its owner first, because its privacy page gains a
+      paragraph. In Restful's console open the restaurant, then **Features**, and turn on **Website visits**. No new key. Open its site
+      on a phone that isn't signed in to its admin; within a minute **Traffic** should list it as started. After a full week,
+      its orders and requests should match. Then turn it on for the others.
 - Later platforms: the same, with `SXC_TRAFFIC_KEY_TATAMIWAY` or `_MORPHSIGHT`. Never set one for OwnHealth; it is refused.
 - [ ] *Optional, any time:* add each public domain to Google Search Console (search.google.com/search-console). It is
       free, needs one DNS record per domain, and shows which searches bring people in.

@@ -138,3 +138,11 @@ test('a silent platform needs attention; one that never started does not; OwnHea
   assert.equal(items([{ product_key: 'a', last_closed_at: new Date(now.getTime() - 49 * 3600_000) }])[0].kind, 'telemetry');
   assert.ok(!('ownhealth' in NAMES));
 });
+
+test('a restaurant site lists exactly what Restful sends (D29): a name nobody counts would read as a true zero', async () => {
+  const { siteNames } = await import('../../lib/logic/telemetry/names.js');
+  const n = siteNames('restful', 't1');
+  assert.deepEqual(Object.keys({ ...n.outcomes, ...n.reported }), ['order_placed', 'request_sent']);
+  assert.deepEqual(Object.keys(n.taps), ['call_tap', 'directions_tap']);
+  assert.deepEqual(Object.keys(n.pages).sort(), ['dish', 'event', 'events', 'extra', 'home', 'menu', 'photos', 'picks', 'privacy', 'specials', 'visit', 'whats_on']);
+});

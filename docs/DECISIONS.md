@@ -306,3 +306,12 @@ visit tracking pilot on restful.menu?": "Start the pilot". The change to Restful
   it would have counted as "another website" and sent that name to the platform's server.
 - Restful closes each day from its web service, not its nightly job, so the key is set in one place. It closes only a day
   it knows it was counting; any other is left open ("couldn't tell"), never reported as a day with no visits.
+
+**D29 (2026-12-22) — Restaurants' own sites can be counted; the names match what Restful sends.** Owner: "Yes - expand to
+cover tenant restaurant websites". The change to Restful is a pull request there: a switch per restaurant, off for all, same key
+and collector. Here:
+- The page names for a restaurant's site were partly guesses (Order, Request a table); they are now the pages it sends.
+- `list_joined` is out of the list until Restful counts it. A listed name is reported even at zero, so it would have read
+  as "nobody joined" when the truth is "not measured".
+- The step order changes: Restful's showroom (design §10, step 3) is not counted, because its nightly reset and demo use would
+  prove little; dish views and orders are first checked on one real restaurant instead.
