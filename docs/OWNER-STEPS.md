@@ -227,6 +227,12 @@ Nothing to set: no platform uses the packages yet, and nothing here changes a pl
 - [ ] *Optional, to see it:* `node scripts/probe-admin-ui.mjs --shots /tmp` on a machine with Playwright draws the
       shared admin shell at desktop and phone width.
 
+## 7. Telemetry (D25, a design only)
+Nothing to set: nothing is built.
+- [ ] *Decide* the five questions in `docs/TELEMETRY-DESIGN.md` §12.
+- [ ] *Optional, any time:* add each public domain to Google Search Console (search.google.com/search-console). It is
+      free, needs one DNS record per domain, and shows which searches bring people in.
+
 ## Switches, if something goes wrong
 - `SXC_MONITOR=off` stops all polling and the monthly rescans at once.
 - `SXC_PRESENCE=off` stops scans, social readings and rescans; `SXC_AI=off` stops every model call (scans still run
