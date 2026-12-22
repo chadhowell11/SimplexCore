@@ -257,3 +257,12 @@ roadmap's next step (port Restful's printed one-pager, branded per selling platf
   routes in `test/db/presence.test.js` (default and picked brands, Restful with nothing for a school, 400, 404, signed
   out, and that reading a report writes nothing; two mutations checked by hand), and `scripts/probe-presence-print.mjs`
   (1280 and 390, the scan page as the control, both reports, the brand switch, print media and a printed PDF).
+
+**D25 (2026-12-22) — Telemetry is designed as a SimplexCore service; nothing is built or approved yet.** Owner, on
+tracking public website and admin activity across the platforms (menu items viewed against ordered, for one), with the
+approach outlined to them: "yes - proceed", asking also how it might contribute to the Presence Score. The design is
+`docs/TELEMETRY-DESIGN.md`. What it proposes: each platform counts on its own server and sends only batched daily counts,
+never an event about one visit; outcomes are recorded on the server on success and checked nightly against the
+platform's own totals; admin use by page, action and role, never a person; visits and follow-through shown beside the
+Presence Score as Results, not in its 100 points; OwnHealth left out. It would amend the "read in exactly two ways" rule
+in `CLAUDE.md`, so that rule stands until the owner decides (the design's §12). No platform was changed.

@@ -53,6 +53,10 @@ kept past 30 days, AI spend reserved against a budget.
 the same restaurants within a point of Restful's own engine. Only then, with the owner's go-ahead, switch Restful's
 console to call it and retire Restful's copy. TatamiWay (dojos) and MorphSight (breeders) get profiles next.
 
+### 2c. Telemetry: website visits, item interest and admin use (designed, D25; not built)
+`docs/TELEMETRY-DESIGN.md`: one counts format, a collector, daily counts and reports here; a small `/e` route on each
+platform; a pilot on restful.menu. **Next:** the owner's five decisions (its §12), then the SimplexCore side.
+
 ### 2b. Others in the plan
 Domains and TLS status, social posting, transactional email, billing events, AI budget and keys — in the order the plan
 doc sets out.
