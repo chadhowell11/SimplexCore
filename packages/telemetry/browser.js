@@ -20,7 +20,8 @@ function send(body) {
   } catch { /* counting never breaks the page */ }
 }
 const refHost = () => { try { return document.referrer ? new URL(document.referrer).hostname : ''; } catch { return ''; } };
-const tagWord = () => { const q = new URLSearchParams(location.search); return (q.get('utm_source') || q.get('src') || '').slice(0, 40); };
+// A "Powered by" link names its campaign, and its utm_source is the tenant it was on: that name is never sent.
+const tagWord = () => { const q = new URLSearchParams(location.search); return q.get('utm_campaign') === 'powered_by' ? 'powered_by' : (q.get('utm_source') || q.get('src') || '').slice(0, 40); };
 
 /** A person opened an item: its page, or its pop-up on a list. Scrolling past one isn't a view. */
 export function itemView(id) { send({ e: 'item_view', i: String(id) }); }

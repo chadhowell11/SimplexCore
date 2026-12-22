@@ -228,15 +228,18 @@ Nothing to set: no platform uses the packages yet, and nothing here changes a pl
       shared admin shell at desktop and phone width.
 
 ## 7. Telemetry (D27): website visits and admin use
-Nothing to set now: no platform sends counts yet, and the **Traffic** page says "Not connected yet" until one does.
+The **Traffic** page says "Not connected yet" until one does.
 - [x] *Decided* (22 Dec): the five questions in `docs/TELEMETRY-DESIGN.md` §12, all as recommended.
 - [ ] *Test, after this deploys:* open **Traffic** in the console. It should list Restful, TatamiWay and MorphSight as not
-      connected, with no error. On GitHub, **Tags** should list `telemetry-v0.1.0`.
-- [ ] *Decide:* say "go" for the pilot on Restful's own site. It changes Restful: a small script on its public pages, one
-      new route, and a line in its privacy policy, behind a switch.
-- [ ] *When a platform's pilot starts:* make a key with `openssl rand -hex 32` and set the same value in two places on
-      Render: `SXC_TRAFFIC_KEY_RESTFUL` (or `_TATAMIWAY`, `_MORPHSIGHT`) on SimplexCore, and the name its pull request
-      gives on that platform. Never set one for OwnHealth; it would be refused.
+      connected, with no error. On GitHub, **Tags** should list `telemetry-v0.1.1`.
+- [x] *Decided* (22 Dec): the pilot on Restful's own site (D28).
+- [ ] *Set, to start the pilot* (nothing is counted until both are in): run `openssl rand -hex 32` once, then on Render put
+      that same value in `SXC_TRAFFIC_KEY_RESTFUL` on SimplexCore, and in `TS_TELEMETRY_KEY` on Restful's web service.
+- [ ] *Test, after both redeploy:* open restful.menu on your phone, wait a minute, then open **Traffic**: Restful's own site
+      should say it has started. The first full day shows the morning after next.
+- [ ] *Check, after 14 days:* demo and support requests on **Traffic** should match Restful's own count every day. Then
+      decide on the next step, the showroom.
+- Later platforms: the same, with `SXC_TRAFFIC_KEY_TATAMIWAY` or `_MORPHSIGHT`. Never set one for OwnHealth; it is refused.
 - [ ] *Optional, any time:* add each public domain to Google Search Console (search.google.com/search-console). It is
       free, needs one DNS record per domain, and shows which searches bring people in.
 
