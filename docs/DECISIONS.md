@@ -266,3 +266,15 @@ never an event about one visit; outcomes are recorded on the server on success a
 platform's own totals; admin use by page, action and role, never a person; visits and follow-through shown beside the
 Presence Score as Results, not in its 100 points; OwnHealth left out. It would amend the "read in exactly two ways" rule
 in `CLAUDE.md`, so that rule stands until the owner decides (the design's §12). No platform was changed.
+
+**D26 (2026-12-22) — The tab icon follows the browser's light or dark mode.** Owner's favicon handoff, the approach
+already on simplexit.ai: a dark mark in light mode, a white one in dark mode, so it never disappears into the tab bar.
+- `console/favicon.svg` is the traced mark (D22) on no background, with a `prefers-color-scheme` rule inside the file
+  that turns it white; page CSS can't reach a favicon. The mark is a vector, so it is one path rather than two embedded
+  PNGs. It replaces the white tile (`icon.svg`) in the tab; that tile stays the source of the home-screen icons, which
+  already are what the handoff asks for (the dark mark on white).
+- `favicon-light.png` and `favicon-dark.png` are for browsers that don't show SVG favicons. The CSP forbids the
+  handoff's inline script, so `console/js/head.js`, already first on every page, picks between them and listens for a
+  change. Both follow the browser's mode, not the console's own theme button, because the tab bar does.
+- The light mark is the logo's own near-black (`#1d1d1b`). `scripts/make-icons.mjs` makes all of these; the tests hold
+  the path equal to the brand file, the two inks apart and the links on every page.

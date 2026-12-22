@@ -2,14 +2,16 @@
 // committed brand file. A copy that drifts from the others fails here; the "S" letter tile it replaced must not return.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import sharp from 'sharp';
 import { read } from '../helpers/files.js';
 
 const pathOf = (src) => (src.match(/MARK_PATH = '([^']+)'/) || src.match(/ d="([^"]+)"/) || [])[1];
 
-test('the mark is the same path in the brand file, the favicon and icons.js', () => {
+test('the mark is the same path in the brand file, the icons and icons.js', () => {
   const brand = pathOf(read('docs/brand/simplexit-mark.svg'));
   assert.ok(brand && brand.length > 1000, 'brand file has the traced mark');
-  assert.equal(pathOf(read('console/icon.svg')), brand, 'favicon');
+  assert.equal(pathOf(read('console/icon.svg')), brand, 'home-screen icon');
+  assert.equal(pathOf(read('console/favicon.svg')), brand, 'favicon');
   assert.equal(pathOf(read('console/js/icons.js')), brand, 'icons.js MARK_PATH');
   // Positive control: a changed path is caught.
   assert.notEqual(pathOf(read('console/icon.svg').replace(/M/, 'M1')), brand);
@@ -25,4 +27,24 @@ test('the header and sign-in use brandMark(), never the old letter tile', () => 
     assert.equal(letterTiles(src), 0, f);
     assert.match(src, /brandMark\(\)/, f);
   }
+});
+
+/** Luminance (0 to 255) of an image's opaque pixels, and whether its corner is see-through. */
+async function ink(input) {
+  const { data, info } = await sharp(input).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  let sum = 0; let n = 0;
+  for (let i = 0; i < data.length; i += info.channels) if (data[i + 3] === 255) { sum += (data[i] + data[i + 1] + data[i + 2]) / 3; n++; }
+  return { size: [info.width, info.height], lum: n ? sum / n : null, clear: data[3] === 0 };
+}
+
+test('the tab icon is dark for a light tab bar and white for a dark one, on no background (D26)', async () => {
+  const tile = await ink('console/icon-192.png');
+  assert.equal(tile.clear, false, 'control: the home-screen tile is not see-through');
+  const [light, dark] = [await ink('console/favicon-light.png'), await ink('console/favicon-dark.png')];
+  for (const i of [light, dark]) { assert.deepEqual(i.size, [64, 64]); assert.equal(i.clear, true); }
+  assert.ok(light.lum < 60, `light: ${light.lum}`);
+  assert.ok(dark.lum > 240, `dark: ${dark.lum}`);
+  const svg = read('console/favicon.svg');
+  assert.match(svg, /path\{fill:#1d1d1b\}@media \(prefers-color-scheme:dark\)\{path\{fill:#ffffff\}\}/);
+  assert.doesNotMatch(svg, /<rect/);
 });
