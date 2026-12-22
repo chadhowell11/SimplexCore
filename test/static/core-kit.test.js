@@ -11,8 +11,8 @@ const PKGS = join(ROOT, 'packages');
 const names = readdirSync(PKGS).filter((n) => existsSync(join(PKGS, n, 'package.json')));
 const src = walk(PKGS, { exts: ['.js', '.mjs'], skip: ['node_modules', 'test', 'demo'] });
 
-test('the kit has the nine packages the plan names', () => {
-  assert.deepEqual(names.sort(), ['admin-ui', 'audit', 'domains', 'email', 'features', 'guards', 'ops', 'stripe', 'tenancy']);
+test('the kit has the ten packages the plan names', () => {
+  assert.deepEqual(names.sort(), ['admin-ui', 'audit', 'domains', 'email', 'features', 'guards', 'ops', 'stripe', 'telemetry', 'tenancy']);
 });
 
 test('every package: @simplexit name, no dependencies, a README, its sql shipped', () => {

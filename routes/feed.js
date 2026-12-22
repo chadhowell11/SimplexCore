@@ -6,32 +6,59 @@
 import { Router } from 'express';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { HttpError } from '../lib/errors.js';
-import { feedKey } from '../lib/env.js';
+import { feedKey, trafficKey } from '../lib/env.js';
 import { feedFor } from '../lib/presence-store.js';
+import { siteTraffic, sendsTelemetry } from '../lib/telemetry-store.js';
+import { DAY_CHOICES } from '../lib/logic/telemetry/report.js';
 
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 const digest = (/** @type {string} */ s) => createHash('sha256').update(s).digest();
 
-/** Is `given` this platform's key? Compared in constant time. @param {string} productKey @param {string} given */
-export function feedAuthorized(productKey, given) {
+/** Is `given` this platform's key? Compared in constant time. @param {string} productKey @param {string} given @param {(k: string) => string | null} keyOf */
+function authorized(productKey, given, keyOf) {
   if (!/^[a-z][a-z0-9_]*$/.test(productKey)) return 'off';
-  const want = feedKey(productKey);
+  const want = keyOf(productKey);
   if (!want) return 'off';
   return given && timingSafeEqual(digest(given), digest(want)) ? 'ok' : 'denied';
 }
+/** The Presence feed's key. @param {string} productKey @param {string} given */
+export const feedAuthorized = (productKey, given) => authorized(productKey, given, feedKey);
+/** Telemetry's own key (D27): sending counts and reading them back, and nothing else. @param {string} productKey @param {string} given */
+export const trafficAuthorized = (productKey, given) => authorized(productKey, given, trafficKey);
+
+/** @param {import('express').Request} req */
+const bearer = (req) => { const m = /^Bearer\s+(\S+)$/i.exec(req.get('authorization') || ''); return m ? m[1] : ''; };
+
+/** Refuses anyone but this platform, before anything else about the request is read. @type {import('express').RequestHandler} */
+export const requireTrafficKey = wrap(async (req, res, next) => {
+  const product = String(req.params.product);
+  const auth = trafficAuthorized(product, bearer(req));
+  if (auth === 'off') throw new HttpError(404, 'TRAFFIC_OFF', 'Telemetry is not set up for this platform.');
+  if (auth === 'denied') throw new HttpError(401, 'TRAFFIC_KEY', 'That isn\'t this platform\'s telemetry key.');
+  // OwnHealth and any other platform read for counts or health alone can never use this, even with a key set.
+  if (!(await sendsTelemetry(product))) throw new HttpError(404, 'TRAFFIC_OFF', 'Telemetry is not set up for this platform.');
+  next();
+});
 
 export function feedRoutes() {
   const r = Router();
   r.get('/v1/presence/:product/:tenant', wrap(async (req, res) => {
     const product = String(req.params.product);
-    const m = /^Bearer\s+(\S+)$/i.exec(req.get('authorization') || '');
-    const auth = feedAuthorized(product, m ? m[1] : '');
+    const auth = feedAuthorized(product, bearer(req));
     if (auth === 'off') throw new HttpError(404, 'FEED_OFF', 'There is no Presence feed for this platform.');
     if (auth === 'denied') throw new HttpError(401, 'FEED_KEY', 'That isn\'t this platform\'s feed key.');
     const tenant = String(req.params.tenant);
     if (!tenant || tenant.length > 200) throw new HttpError(404, 'NOT_LINKED', 'This tenant isn\'t linked to a company.');
     const out = await feedFor(product, tenant);
     if (!out) throw new HttpError(404, 'NOT_LINKED', 'This tenant isn\'t linked to a company.');
+    res.set('Cache-Control', 'no-store').json(out);
+  }));
+  // One tenant's website report, for the platform's own admin page (D27). Never the admin counts. The platform checks
+  // that whoever is asking may see this tenant.
+  r.get('/v1/traffic/:product/:tenant', requireTrafficKey, wrap(async (req, res) => {
+    const days = req.query.days === undefined ? 28 : Number(req.query.days);
+    if (!DAY_CHOICES.includes(days)) throw new HttpError(400, 'VALIDATION', `days must be one of ${DAY_CHOICES.join(', ')}.`);
+    const out = await siteTraffic(String(req.params.product), String(req.params.tenant), days);
     res.set('Cache-Control', 'no-store').json(out);
   }));
   r.use((req, _res, next) => next(new HttpError(404, 'NOT_FOUND', `No such feed: ${req.method} ${req.originalUrl}`)));

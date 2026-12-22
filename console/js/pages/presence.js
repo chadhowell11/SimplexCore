@@ -9,6 +9,7 @@ import { withBtn } from '../btn.js';
 import { day, when } from '../format.js';
 import { confirmDialog } from '../dialog.js';
 import { tenantChoices } from '../tenant-choices.js';
+import { resultsPanel } from './traffic-parts.js';
 import { showReport, showKickoff } from './presence-print.js';
 
 let body;
@@ -214,7 +215,7 @@ async function showScan(id) {
     h('ul', { class: 'plain-list' }, f.design.items.map((it) => h('li', {}, h('span', { class: `chip ${{ good: 'good', fair: 'warn', poor: 'bad' }[it.rating] || 'plain'}` }, it.rating), ' ',
       h('strong', {}, ((d.rubric && d.rubric.design.find((x) => x.key === it.key)) || { label: it.key }).label), `: ${it.reason}`)))) : null;
 
-  body.replaceChildren(...[h('p', {}, h('a', { href: '/presence' }, 'All scans')), head, pillarsPanel(r), cmp, fixes,
+  body.replaceChildren(...[h('p', {}, h('a', { href: '/presence' }, 'All scans')), head, pillarsPanel(r), cmp, await resultsPanel(d.scan.company_id), fixes,
     h('section', { 'aria-labelledby': 'checks-title' }, h('h2', { id: 'checks-title', class: 'section-title' }, 'Every check'), checks),
     h('div', { class: 'grid' }, sources, searches, design), trendPanel(d), socialPanel(d), await linksPanel(d)].filter(Boolean));
   body.querySelectorAll('.meter .fill').forEach((el) => { el.style.width = `${el.dataset.pct}%`; });

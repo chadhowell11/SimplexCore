@@ -30,7 +30,7 @@ export function apiRoutes() {
   r.use(requireOperator);
 
   r.get('/overview', wrap(async (_req, res) => {
-    const [products, status, runs, tenantCounts, domainRows, activity, uptime] = await Promise.all([
+    const [products, status, runs, tenantCounts, domainRows, activity, uptime, telemetry] = await Promise.all([
       q('select key, name, base_url, health_url, kind, data_scope, enabled, sort from core.products order by sort, key'),
       q('select * from core.product_status'),
       q('select * from core.collector_runs'),
@@ -41,8 +41,9 @@ export function apiRoutes() {
       q(`select distinct on (product_key) * from core.activity_daily order by product_key, day desc`),
       q(`select product_key, count(*)::int as checks, count(*) filter (where ok)::int as passed
            from core.health_checks where checked_at > now() - interval '24 hours' group by product_key`),
+      q('select product_key, max(closed_at) as last_closed_at from core.telemetry_days group by product_key'),
     ]);
-    const items = attentionItems({ products, status, runs, domains: domainRows }, new Date());
+    const items = attentionItems({ products, status, runs, domains: domainRows, telemetry }, new Date());
     res.json({
       products: products.map((p) => ({
         ...p,

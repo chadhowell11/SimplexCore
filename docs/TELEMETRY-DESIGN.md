@@ -1,6 +1,7 @@
 # Telemetry: website visits, item interest and admin use, once for every platform
 
-**Status: a design, not built (D25, 2026-12-22).** Nothing here is approved to change a platform. It turns the website
+**Status: approved; SimplexCore's side (step 1 of §10) is built (D27, 2026-12-22). No platform sends anything yet.** Every
+step that changes a platform still waits for the owner's go. What the build settled is in D27. It turns the website
 analytics proposal written from Restful into a SimplexCore service. OwnHealth is out of scope throughout.
 Platform facts were read from each repository's `main` on 2026-12-22; live sites were not checked.
 
@@ -39,8 +40,8 @@ On the platforms:
 - **MorphSight** already has a `track()` function with five marketing events and no provider chosen. It could point here.
 
 **A rule this changes.** `CLAUDE.md` says SimplexCore reads a platform in exactly two ways and no platform calls it with
-data. Telemetry adds a third: a platform *sends* counts. SimplexCore still never writes to a platform. The rule needs the
-owner's amendment before the build (§12, decision 1).
+data. Telemetry adds a third: a platform *sends* counts. SimplexCore still never writes to a platform. The owner
+amended the rule on 2026-12-22 (D27).
 
 ## 3. How it flows
 
@@ -347,5 +348,7 @@ and can be set up now. Google Analytics stays an option for a tenant who asks fo
 | 3 | Admin use by role, where one owner is one person? | Yes, in the console only, never shown to the tenant |
 | 4 | Is it included for every tenant, or paid? | Included. It shows tenants what the platform brings them |
 | 5 | Build step 1 (SimplexCore only)? | Yes. Step 2 needs a separate go because it changes Restful |
+
+**Decided 2026-12-22: all five as recommended (D27).**
 
 Set as defaults unless changed: 25 months of counts, no unique visitors, Global Privacy Control honored.

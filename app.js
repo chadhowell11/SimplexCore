@@ -11,6 +11,8 @@ import { authRoutes } from './routes/auth.js';
 import { apiRoutes } from './routes/api.js';
 import { presenceRoutes } from './routes/presence.js';
 import { feedRoutes } from './routes/feed.js';
+import { collectRoutes } from './routes/collect.js';
+import { trafficRoutes } from './routes/traffic.js';
 import { isProduction } from './lib/env.js';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -67,8 +69,10 @@ export function createApp(deps = {}) {
   app.use('/api', express.json({ limit: '32kb' }), sameOriginWrites);
   app.use('/api/auth', authRoutes());
   app.use('/api/presence', presenceRoutes(deps.presence));
+  app.use('/api/traffic', trafficRoutes());
   app.use('/api', apiRoutes());
   app.use('/feed', feedRoutes());
+  app.use('/collect', collectRoutes());
   app.use(express.static(join(ROOT, 'console'), { extensions: ['html'], index: 'index.html', setHeaders: (res) => res.set('Cache-Control', 'no-cache') }));
   app.use((_req, res) => res.status(404).sendFile(join(ROOT, 'console', '404.html')));
   app.use(errorHandler);
