@@ -119,7 +119,7 @@ shown as "unlabelled", so a platform release never loses counts because SimplexC
 
 | | Outcomes (server, on success) | Taps (browser) | Items |
 |---|---|---|---|
-| Restful restaurants | `order_placed`, `request_sent`, `list_joined` | `call_tap`, `directions_tap` | dishes |
+| Restful restaurants | `order_placed`, `request_sent`, ~~`list_joined`~~ **[D29:** not counted yet**]** | `call_tap`, `directions_tap` | dishes |
 | restful.menu | `demo_requested`, `support_requested` | `call_tap`, `showroom_open` | none |
 | TatamiWay (later) | `trial_requested`, `inquiry_sent` | `call_tap`, `directions_tap` | programs |
 | MorphSight (later) | `inquiry_sent`, `order_placed` | to be listed with its adoption | animals |
@@ -316,7 +316,7 @@ Each step on Restful is a change to Restful and waits for the owner's go.
 |---|---|---|
 | 1. Build the collector, tables, reports, Traffic page and `@simplexit/telemetry` | SimplexCore only | Tests pass; a fake platform sends, retries and closes days end to end |
 | 2. restful.menu: page views, sources, demo and support requests. Privacy policy updated in the same release | Restful, behind a switch | 14 days in a row where demo requests match the database exactly |
-| 3. Restful's showroom: dish views, orders, requests | Restful | Dish counts match its database. It is a demo, so its numbers are marked and left out of totals |
+| 3. ~~Restful's showroom: dish views, orders, requests~~ **[D29:** skipped; step 4 checks dishes**]** | Restful | Dish counts match its database. It is a demo, so its numbers are marked and left out of totals |
 | 4. One restaurant, with its owner told | Restful | A full week where orders match, then the **Website visits** page |
 | 5. Admin use counts | Restful | Pages match the nav list; no person in any row |
 | 6. Other restaurants, then Results on the Presence report, then TatamiWay and MorphSight | One platform at a time | The owner's go for each |
