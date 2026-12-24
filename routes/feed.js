@@ -6,7 +6,7 @@
 import { Router } from 'express';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { HttpError } from '../lib/errors.js';
-import { feedKey, trafficKey } from '../lib/env.js';
+import { feedKey, metaKey, metaOn, trafficKey } from '../lib/env.js';
 import { feedFor } from '../lib/presence-store.js';
 import { siteTraffic, sendsTelemetry } from '../lib/telemetry-store.js';
 import { DAY_CHOICES } from '../lib/logic/telemetry/report.js';
@@ -37,6 +37,18 @@ export const requireTrafficKey = wrap(async (req, res, next) => {
   if (auth === 'denied') throw new HttpError(401, 'TRAFFIC_KEY', 'That isn\'t this platform\'s telemetry key.');
   // OwnHealth and any other platform read for counts or health alone can never use this, even with a key set.
   if (!(await sendsTelemetry(product))) throw new HttpError(404, 'TRAFFIC_OFF', 'Telemetry is not set up for this platform.');
+  next();
+});
+
+/** The Meta app's own key (D31): connecting tenants and posting for them, and nothing else. @type {import('express').RequestHandler} */
+export const requireMetaKey = wrap(async (req, res, next) => {
+  const product = String(req.params.product);
+  const auth = authorized(product, bearer(req), metaKey);
+  if (auth === 'denied') throw new HttpError(401, 'META_KEY', 'That isn\'t this platform\'s Meta key.');
+  // OwnHealth and any other platform read for counts or health alone can never use this, even with a key set.
+  if (auth === 'off' || !(await sendsTelemetry(product))) throw new HttpError(404, 'META_NOT_FOR_PLATFORM', 'Facebook and Instagram are not set up for this platform.');
+  // Switched off, a tenant can still see its connection and still disconnect.
+  if (!metaOn() && req.method !== 'GET' && !(req.method === 'DELETE' && req.path === '/connection')) throw new HttpError(503, 'META_OFF', 'SimplexIT\'s Facebook and Instagram connection is switched off just now. Nothing was sent.');
   next();
 });
 

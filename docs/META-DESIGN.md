@@ -1,13 +1,14 @@
 # The SimplexIT Meta app: Facebook and Instagram, once for every platform
 
-**Status: design, 2026-12-24 (D30). Nothing is built and no platform is changed.** The owner's steps are in
-`docs/OWNER-STEPS.md` §8. Meta's rules below were read on 2026-12-24, some from stored copies of Meta's pages up to two
+**Status: SimplexCore's side is built (D31, 2026-12-24); no platform uses it yet.** It has only been tried against a stand-in
+for Meta. The owner's steps are in `docs/OWNER-STEPS.md` §8; the review answers and recording script in `docs/META-APP-REVIEW.md`. Meta's rules below were read on 2026-12-24, some from stored copies of Meta's pages up to two
 months old; check names and rules on the day you apply.
 
 ## 1. In short
 
-- **One Meta app, owned by SimplexIT, serves every platform.** Restful, TatamiWay and MorphSight ask SimplexCore to post
-  or read; SimplexCore holds the connection to Meta. One verification, one app secret, and one review per permission.
+- **One connection service, run by SimplexCore, serves every platform**, through one shared Meta app or one app per platform,
+  all owned by the SimplexIT business (§2). Restful, TatamiWay and MorphSight ask SimplexCore to post
+  or read; SimplexCore holds the connection to Meta. SimplexIT is verified once either way.
 - A tenant presses **Connect Facebook** in their own platform's admin, agrees on Meta's screen, picks their Page, and
   lands back where they started. They need no Zapier account.
 - Approval of each post stays on the platform. SimplexCore only delivers what was approved.
@@ -15,19 +16,22 @@ months old; check names and rules on the day you apply.
 - Zapier keeps working beside this. Each tenant moves by connecting once. **Google Business Profile posts still go through
   Zapier**: that is Google's API with its own approval, so this app alone does not end the need for Zapier.
 
-## 2. One app, and what it costs
+## 2. One app, or one per platform
 
-This replaces the plan in Restful's D336 (each product with its own app).
+SimplexIT's business portfolio is verified once and can own several apps. Approval is given app by app. The build works with
+either, and a platform can move to an app of its own later (its tenants then connect again).
 
 | | One SimplexIT app | One app per platform |
 |---|---|---|
-| Meta reviews | Once per permission | Once per permission, per platform |
+| Business verification | Once | Once |
+| Meta reviews | Once per permission | Once per permission, per platform; the answers and script are mostly reused |
 | Name on Meta's consent screen | SimplexIT, so each platform's Connect page must say "Facebook will show SimplexIT, the company behind Restful" | The platform's own |
 | If Meta restricts the app | Every platform stops posting | One platform stops |
 | New platform | Works from its first day | Starts again |
+| Keeping it alive | One app to keep in use | Each app must be used at least every 28 days |
 
-If one platform later needs its own name on the screen, the design allows a second app: a connection records which app made
-it. Each client's data must be kept apart (Meta Platform Terms §5), so every record names its product and tenant.
+Recommended since the owner asked to keep Restful and TatamiWay apart: **one app per platform, Restful first.** Each client's
+data is kept apart either way (Meta Platform Terms §5): every record names its app, product and tenant.
 
 ## 3. What our own app can do that Zapier can't
 
@@ -62,18 +66,24 @@ for a permission the app does not visibly use is a common reason to be refused, 
 
 ## 4. How it works
 
+- **Apps.** A platform uses its own app when `SXC_META_APP_ID_<PRODUCT>` and `SXC_META_APP_SECRET_<PRODUCT>` are set, else the
+  shared one (`SXC_META_APP_ID`, `SXC_META_APP_SECRET`). Every app uses the same three addresses; Meta's calls back are matched
+  to an app by its signature.
 - **Product keys.** `SXC_META_KEY_<PRODUCT>`, the pattern of the feed and traffic keys. Unset means off (404). Only a
   `directory` platform may have one.
 - **Connect.** The platform's server asks SimplexCore for a connect link for one tenant and one return address on that
-  tenant's registered domains. The link is signed, works once and lasts ten minutes. Meta returns to
-  `https://core.simplexit.ai/meta/callback`; SimplexCore keeps the connection and sends the browser back.
+  tenant's live domains. The link works once and lasts ten minutes. Meta returns to
+  `https://core.simplexit.ai/meta/callback`; SimplexCore sends the browser back with a one-time `meta_code`, and nothing counts
+  until the platform's server confirms that code for the tenant the person is signed in to. That stops anyone being tricked
+  into connecting their Page to somebody else's account.
 - **Login setup.** Facebook Login for Business, with a *user* access token configuration. A system-user token needs the
   client to have a business portfolio, which a small business may not have. Page tokens come from the long-lived user token.
 - **Tokens** are sealed in SimplexCore's database with a key of their own (`SXC_META_SEAL_KEY`), never logged, and never sent
   to a browser or a platform. A platform sees only the Page's name and the state of the connection.
 - **Publish.** The platform posts the approved words, picture addresses, places and time with its own post id. That id makes
   a retry safe: the same id never posts twice. The answer is *posted*, *saved as a draft*, *scheduled*, *refused by Meta* with
-  the reason, *reconnect needed*, or *couldn't tell*. *Couldn't tell* is never retried blindly.
+  the reason, *not sent* (safe to send again), *reconnect needed*, or *couldn't tell*. *Couldn't tell* is never sent again by
+  itself. Neither the words nor the pictures are kept.
 - **Meta's calls back.** `/meta/deauthorize` and `/meta/data-deletion`, checked with the app secret, forget the connection for
   every product that person connected. A deletion gets a status page.
 - **Console.** A **Meta** page: connections by platform and tenant, what failed, which need reconnecting.
@@ -83,7 +93,29 @@ for a permission the app does not visibly use is a common reason to be refused, 
 
 Restful's `lib/meta.js` and `routes/meta.js` (its D336) already do the sign-in, Page choice, posting, disconnect and deletion
 for one platform, tested against a stand-in for Meta. That is the starting point here, not a fresh build. It pins Graph API
-v25.0; v26.0 came out on 2026-07-29 and a newer one is reported, so the version is chosen at build time.
+v25.0; this uses v27.0 (2026-11-04), since a new app starts on the newest version.
+
+### What a platform calls
+`Authorization: Bearer <SXC_META_KEY_<PRODUCT>>`, from its server only, at `https://core.simplexit.ai/meta/v1/<product>/<tenant>`.
+The platform checks who may act for the tenant and that a person approved the post.
+
+| Call | What |
+|---|---|
+| `GET /connection` | `state`: `none`, `choose_page`, `connected` or `reconnect`; the Page, the Instagram name, what is wrong |
+| `POST /connect` `{return_url}` | `{url, expires_at}`: send the browser there. It comes back to `return_url` with `meta=confirm&meta_code=…`, `meta=cancelled` or `meta=failed` |
+| `POST /connect/confirm` `{code}` | Makes the connection real. The Page chosen before is kept if this person can still post to it |
+| `GET /pages`, `PUT /page` `{page_id}` | The Pages this person can post to; choose one |
+| `POST /connection/check`, `DELETE /connection` | Ask Meta if it still works; disconnect (works even with `SXC_META=off`) |
+| `POST /posts` | `{ref, place, kind, message, link, photos: [{url, alt}], video, when, scheduled_for}`. 202 while Instagram prepares the media |
+| `GET /posts/:ref` | What became of it |
+| `PATCH /posts/:ref` `{message}`, `DELETE /posts/:ref` | Facebook only; Meta offers neither for Instagram |
+
+`place` facebook: `post`, `video`, `story` (photo); `when` `now`, `draft` or `schedule`. `place` instagram: `post` (1 to 10 JPEG
+photos), `reel`, `story`; now only. The same `ref` never posts twice; `refused`, `not_sent` and `reconnect` may be sent again under it.
+
+**To confirm in the pilot**, since only a stand-in has answered so far: scheduled posts with several photos, draft videos, picture
+descriptions, and whether a Page run through a business portfolio also asks for `ads_read` and `ads_management` on Instagram
+(Meta's Instagram page says so for some roles; the first review does not ask for them).
 
 ## 5. The order of work
 
@@ -91,8 +123,8 @@ v25.0; v26.0 came out on 2026-07-29 and a newer one is reported, so the version 
 |---|---|---|
 | 1. Business verification of the SimplexIT portfolio | Owner | Meta (reported: up to 14 business days) |
 | 2. Create the app, unpublished | Owner | Nothing; can be done now |
-| 3. Build §4 in SimplexCore | Claude | Owner's go |
-| 4. Privacy, terms and data-deletion pages for SimplexIT, naming the platforms | Claude drafts, owner signs off | Where the site lives |
+| 3. Build §4 in SimplexCore | Claude | Done (D31) |
+| 4. Privacy, terms and data-deletion pages for SimplexIT, naming the platforms | Claude | Done, live on simplexit.ai |
 | 5. Restful uses SimplexCore for its showroom only | Claude | Owner's go for a change to Restful |
 | 6. Pilot with people who have a role on the app | Owner | 2, 3, 5 |
 | 7. App Review: descriptions, recording, reviewer sign-in | Claude writes, owner records | 1, 4, 6 |
@@ -125,6 +157,7 @@ proves the flow, not a public post. Meta says most reviews finish within a week;
 - App modes: https://developers.facebook.com/documentation/development/build-and-test/app-modes
 - Access Verification retired: https://developers.facebook.com/blog/post/2026/10/09/retiring-access-verification-for-tech-provider-apps/
 - Platform Terms: https://developers.facebook.com/terms/dfc_platform_terms
+- Graph API v27.0: https://developers.facebook.com/blog/post/2026/11/04/introducing-graph-api-v27-and-marketing-api-v27/
 - Page posts: https://developers.facebook.com/documentation/pages-api/posts
 - Page Stories: https://developers.facebook.com/documentation/video-api/page-stories-api
 - Instagram publishing: https://developers.facebook.com/documentation/instagram-platform/content-publishing

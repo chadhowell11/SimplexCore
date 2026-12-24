@@ -8,6 +8,7 @@ import { audit } from '../lib/audit.js';
 import { requireOperator } from '../lib/auth/session.js';
 import { attentionItems } from '../lib/logic/attention.js';
 import { readerEnvName } from '../lib/env.js';
+import { metaOverview } from '../lib/meta-store.js';
 import { enqueue, sendPending, alertTargets } from '../lib/alerts.js';
 
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
@@ -30,7 +31,7 @@ export function apiRoutes() {
   r.use(requireOperator);
 
   r.get('/overview', wrap(async (_req, res) => {
-    const [products, status, runs, tenantCounts, domainRows, activity, uptime, telemetry] = await Promise.all([
+    const [products, status, runs, tenantCounts, domainRows, activity, uptime, telemetry, meta] = await Promise.all([
       q('select key, name, base_url, health_url, kind, data_scope, enabled, sort from core.products order by sort, key'),
       q('select * from core.product_status'),
       q('select * from core.collector_runs'),
@@ -42,8 +43,9 @@ export function apiRoutes() {
       q(`select product_key, count(*)::int as checks, count(*) filter (where ok)::int as passed
            from core.health_checks where checked_at > now() - interval '24 hours' group by product_key`),
       q('select product_key, max(closed_at) as last_closed_at from core.telemetry_days group by product_key'),
+      metaOverview(),
     ]);
-    const items = attentionItems({ products, status, runs, domains: domainRows, telemetry }, new Date());
+    const items = attentionItems({ products, status, runs, domains: domainRows, telemetry, meta: meta.connections }, new Date());
     res.json({
       products: products.map((p) => ({
         ...p,

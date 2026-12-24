@@ -35,12 +35,13 @@ Node 22, Express 5, ESM, `pg`. No build step; the console is vanilla ES modules.
 | `routes/auth.js`, `routes/api.js` | Sign-in; the operator API |
 | `routes/presence.js`, `routes/feed.js` | The Presence Score's operator API; the read-only feed platforms call (§5c) |
 | `routes/collect.js`, `routes/traffic.js`, `lib/telemetry-store.js`, `lib/logic/telemetry/` | Telemetry (§5e, D27): where platforms send counts; the operator API; the rows; the pure rules (`rows.js` what is kept, `report.js` what is said, `names.js` each platform's words) |
+| `lib/meta.js`, `lib/meta-store.js`, `lib/logic/meta-post.js`, `routes/meta.js`, `routes/meta-admin.js` | Facebook and Instagram (§5f, D31): the only file that calls Meta; connections, posts and forgetting; the pure rules; Meta's and the platforms' addresses; the operator API |
 | `lib/presence.js` | The only file that calls Google (Places API New, PageSpeed) and asks for the design grade |
 | `lib/presence-store.js` | Companies, scans (draft, approved, withdrawn), baselines, tenant links, Google-detail pruning |
 | `lib/ai.js` | The only file that imports the Anthropic SDK; every call reserved against a monthly budget first |
 | `lib/site-fetch.js` | Fetches a business's home page: no private addresses, 4 redirects, 2 MB, 8 s |
 | `lib/logic/presence/` | Pure: `profiles.js` (the industry profiles), `industry.js` (detection), `site.js` (reading a page), `score.js` (the rubric), `assemble.js` (facts) |
-| `console/` | Pages: Overview, Tenants, Domains, Presence, Traffic, Activity, Platforms, sign-in; `js/` shell, nav, dialogs, icons; `js/head.js` (theme and folded sidebar before first paint); `js/shell.js` `initPage()` builds the frame: brand row with the fold button, the 64 px rail, and the page header band with its icon tile and tabs slot (D23); `manifest.webmanifest`, `icon.svg` (the SimplexIT mark, D22; source in `docs/brand/`) and the home-screen PNGs made from it by `scripts/make-icons.mjs` (D16); `favicon.svg` (light and dark in one) with `favicon-light.png` / `favicon-dark.png` behind it, from the same script (D26) |
+| `console/` | Pages: Overview, Tenants, Domains, Presence, Traffic, Meta, Activity, Platforms, sign-in; `js/` shell, nav, dialogs, icons; `js/head.js` (theme and folded sidebar before first paint); `js/shell.js` `initPage()` builds the frame: brand row with the fold button, the 64 px rail, and the page header band with its icon tile and tabs slot (D23); `manifest.webmanifest`, `icon.svg` (the SimplexIT mark, D22; source in `docs/brand/`) and the home-screen PNGs made from it by `scripts/make-icons.mjs` (D16); `favicon.svg` (light and dark in one) with `favicon-light.png` / `favicon-dark.png` behind it, from the same script (D26) |
 | `setup/<platform>.sql` | What the owner runs in a platform's database to let SimplexCore read it |
 | `scripts/` | `migrate.js`, `grant-operator.js`, `dev-db.sh`, `presence-parity.mjs` (compares with Restful's engine, D12), `probe-admin-ui.mjs` (drives the kit's admin shell, D17), `package-tags.sh` (the kit's release tags, D18) |
 | `packages/` | The Core Kit (§5d, D17): `@simplexit/*` packages for the platforms. The console does not import them. |
@@ -57,6 +58,8 @@ Node 22, Express 5, ESM, `pg`. No build step; the console is vanilla ES modules.
 - `tenants`, `domains` — the last good copy of each platform's directory; `gone_at` marks one that disappeared.
 - `activity_daily` — per product per day: accounts, new in 30 days, signed in within 1, 7 and 30 days.
 - `audit_log` — every operator action with `{from, to}`.
+- Migration 0008 (D31): `meta_connects` (one attempt, hashed state and code), `meta_connections` (sealed tokens, the Page),
+  `meta_posts` (an outcome and a fingerprint, never words), `meta_deletions` (a code and how much, never who).
 - `alerts` (migration 0002) — the email outbox: kind (`down`, `recovered`, `read_failing`, `read_recovered`, `test`),
   state (`pending`, `sent`, `failed` after 5 tries, `not_configured`), attempts, last error. `collector_runs` gained
   `failing_since` and `alerted_at`.
@@ -99,6 +102,9 @@ Node 22, Express 5, ESM, `pg`. No build step; the console is vanilla ES modules.
 | `GET /feed/v1/traffic/:product/:tenant?days=` | For platforms, with `SXC_TRAFFIC_KEY_<PRODUCT>`: one tenant's website report, never admin use (§5e) |
 | `POST /collect/v1/counts/:product`, `PUT /collect/v1/days/:product/:day` | For platforms, same key, checked before the body is read: a batch of counts (202, or 200 for a repeat); a finished day's totals (§5e) |
 | `GET /api/traffic?days=&product=`, `/api/traffic/tenant/:product/:tenant`, `/api/traffic/admin/:product`, `/api/traffic/results/:company` | Every counted website; one in full; admin use; Results beside a company's Presence Score |
+| `/meta/v1/:product/:tenant/*` | For platforms, with `SXC_META_KEY_<PRODUCT>`: connect, choose a Page, post, change, disconnect (§5f; the calls are listed in `docs/META-DESIGN.md` §4) |
+| `GET /meta/callback`, `POST /meta/deauthorize`, `POST /meta/data-deletion`, `GET /meta/deletion/:code` | Browsers back from Meta (a one-time state), and Meta's own signed calls |
+| `GET /api/meta`, `POST /api/meta/disconnect` `{product, tenant}` | Setup by name, connections, posts of 30 days that need a look; Disconnect is audited |
 | `GET /healthz` | 200 only when the database reads and writes |
 
 ## 5. How a platform is read
@@ -208,6 +214,13 @@ is "couldn't tell". States: `not_started`, `too_little` (under 28 full days), `o
 Follow-through needs 200 visits; up or down needs 30 outcomes in each period and a difference beyond chance. Limits: 2,000
 rows and 256 kB a batch, counts from three days back to tomorrow, 2,000 kinds of row per tenant per day, 25 months kept.
 
+## 5f. Facebook and Instagram (D31; the design is `docs/META-DESIGN.md`)
+A platform's server asks for a connect link, confirms who came back, and sends posts a person approved. Tokens are sealed with
+`SXC_META_SEAL_KEY` and never leave. A post is claimed under the platform's own id before anything is sent. Everything up to the call
+that makes it public is safe to repeat; a silent answer to that call is `unknown` and never repeated by itself. Every minute
+`metaTick` finishes Instagram media being prepared and confirms scheduled posts; hourly `pruneMeta` forgets unconfirmed connects,
+tenants gone 30 days and history 85 days after leaving, and checks each connection weekly.
+
 ## 6. Environment
 | Variable | What |
 |---|---|
@@ -225,6 +238,11 @@ rows and 256 kB a batch, counts from three days back to tomorrow, 2,000 kinds of
 | `SXC_FEED_KEY_<PRODUCT>` | A platform's key to read its feed (32+ characters). Unset: that platform's feed is off |
 | `SXC_TRAFFIC_KEY_<PRODUCT>` | A platform's key to send counts and read its traffic (32+ characters). Unset: telemetry is off for it. Refused for OwnHealth |
 | `SXC_TELEMETRY` | `off` makes the collector answer 503 and store nothing |
+| `SXC_META_APP_ID_<PRODUCT>`, `SXC_META_APP_SECRET_<PRODUCT>`, `SXC_META_CONFIG_ID_<PRODUCT>` | A platform's own Meta app and its login configuration. Without `_<PRODUCT>`: the app shared by platforms with none of their own |
+| `SXC_META_SEAL_KEY` | 64 hex characters; seals Meta's tokens. Changing it means every tenant connects again |
+| `SXC_META_KEY_<PRODUCT>` | A platform's key to connect tenants and post for them (32+ characters). Unset: off for it. Refused for OwnHealth |
+| `SXC_META` | `off` sends nothing to Meta; disconnecting still works |
+| `SXC_META_GRAPH_VERSION` | Overrides the Graph API version (default in `lib/env.js`) |
 | `NODE_ENV=production` | Secure cookies, HSTS |
 
 ## 7. Security
@@ -242,6 +260,7 @@ auto-approve and its audit, the monitor's hour), and the printed reports (brands
 scripts/probe-presence-print.mjs` drives the printed reports in Chromium at 1280 and 390 (needs the dev Postgres). `npm test` also runs each Core Kit package's tests and
 the kit's static rules; `npm run test:db` applies the kit's SQL twice and drives it (`test/db/core-kit.test.js`).
 Telemetry has `test/db/telemetry.test.js` (a stand-in platform end to end) and `node scripts/probe-traffic.mjs` (Chromium).
+Meta has `test/db/meta.test.js` against a stand-in (`test/helpers/fake-meta.js`) and `node scripts/probe-meta.mjs` (Chromium).
 
 ## 9. Known gaps
 - The four health URLs are the expected ones and are not yet confirmed against production.

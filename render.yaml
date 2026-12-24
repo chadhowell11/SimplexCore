@@ -33,6 +33,16 @@ services:
         sync: false
       - key: SXC_TRAFFIC_KEY_RESTFUL
         sync: false
+      - key: SXC_META_SEAL_KEY
+        sync: false
+      - key: SXC_META_APP_ID_RESTFUL
+        sync: false
+      - key: SXC_META_APP_SECRET_RESTFUL
+        sync: false
+      - key: SXC_META_CONFIG_ID_RESTFUL
+        sync: false
+      - key: SXC_META_KEY_RESTFUL
+        sync: false
       - key: SXC_READER_RESTFUL
         sync: false
       - key: SXC_READER_TATAMIWAY

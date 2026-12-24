@@ -155,3 +155,21 @@ test('Results never changes the Presence Score: the scoring code knows nothing o
   assert.match("import { siteReport } from '../telemetry/report.js';", re, 'control');
   assert.deepEqual(walk(join(ROOT, 'lib', 'logic', 'presence'), ['.js']).filter((p) => re.test(read(p))).map(rel), []);
 });
+
+// Meta (D31): one file talks to Meta, a platform's key is checked before a body is read, a token is only stored
+// sealed, a post's words are never stored, and OwnHealth is never offered a key.
+test('only lib/meta.js calls Meta (D31)', () => {
+  const re = /graph\.facebook\.com|rupload\.facebook\.com|graph\.instagram\.com|\/dialog\/oauth/;
+  assert.match("fetch('https://graph.facebook.com/v27.0/me')", re, 'control');
+  assert.deepEqual(js.filter((p) => rel(p) !== 'lib/meta.js' && re.test(read(p))).map(rel), []);
+});
+test('Meta: the key comes before the body, tokens are stored sealed, words are not stored, never OwnHealth (D31)', () => {
+  const routes = read(join(ROOT, 'routes', 'meta.js'));
+  assert.match(routes, /r\.use\('\/v1\/:product\/:tenant', requireMetaKey,/);
+  assert.match(read(join(ROOT, 'app.js')), /app\.use\('\/meta', metaRoutes\(deps\.meta\)\);/, 'no body parser in front of it');
+  const badColumns = (sql) => [...sql.replace(/--[^\n]*/g, '').matchAll(/^\s+([a-z_]+)\s+(?:text|jsonb|bytea)/gm)].map((m) => m[1]).filter((c) => (/token/.test(c) && !/_enc$/.test(c)) || /message|caption|words|photo|video|image/.test(c));
+  const sql = read(join(ROOT, 'migrations', '0008_meta.sql'));
+  assert.deepEqual(badColumns(sql.replace('  page_name      text,', '  page_name      text,\n  page_token     text,\n  message        text,')), ['page_token', 'message'], 'control');
+  assert.deepEqual(badColumns(sql), []);
+  assert.doesNotMatch(read(join(ROOT, 'render.yaml')), /SXC_META\w*_OWNHEALTH/);
+});
