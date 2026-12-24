@@ -249,7 +249,7 @@ The **Traffic** page says "Not connected yet" until one does.
 
 ## 8. The Restful Meta app (D30 to D32): Facebook and Instagram without Zapier
 The design, and what each later option needs from Meta, is in `docs/META-DESIGN.md`. SimplexCore's side is
-built (D31). **Decided 24 Dec: a separate app for each platform, Restful first (D32).** Do A to D now, for an app named Restful.
+built (D31). **Decided 24 Dec: a separate app for each platform, Restful first (D32).** Do A to F in order, for an app named Restful.
 TatamiWay repeats B to D later with its own app; the business is verified only once.
 
 **A. Business verification** (started 13 Dec on the existing portfolio, renamed for the LLC)
@@ -287,11 +287,23 @@ TatamiWay repeats B to D later with its own app; the business is verified only o
 - [ ] `SXC_META_SEAL_KEY`: 64 hex characters. In a terminal: `openssl rand -hex 32`. Keep a copy in your password manager: if it
       is lost or changed, every tenant has to connect again.
 - [ ] *Check:* the console's **Meta** page shows Restful's app and lists only `SXC_META_KEY_RESTFUL` as still to set. That key
-      comes with the change to Restful.
+      is the first step of E.
 
-**E. Later**
-- [ ] *Decide:* go for the change to Restful, on its showroom only.
-- [ ] Pilot: connect a test Page and post to it. Then record from `docs/META-APP-REVIEW.md` and submit.
+**E. Connect Restful's showroom** (Restful's side is built, its D404; the showroom only)
+- [ ] Make one more key with `openssl rand -hex 32`. On Render add it twice: `SXC_META_KEY_RESTFUL` on SimplexCore, and
+      `TS_CORE_META_KEY` on **rest-platform** (the web service). *Check:* the console's **Meta** page has nothing left to set.
+- [ ] Restful's console > **Rest Easy** > **Features**: turn on **Connect Facebook directly** and **Instagram and Google posts**.
+- [ ] A test Facebook Page (not a client's) in the SimplexIT portfolio, and an Instagram **business** account linked to it. While
+      the app is unpublished, only Facebook accounts with a role on the app can connect.
+- [ ] The showroom's admin > **Social posts** > **Setup** > **Facebook** > **Continue with Facebook**. Choose the test Page, press
+      **Check the connection**, and under Instagram press **Post there too**. Untick **Review on Facebook first** and save.
+- [ ] On the **Posts** tab, press **Approve and send now** on one draft that has a photo. *Check:* it is on the Page and on Instagram.
+
+**F. App Review** (after A says verified and E has posted once to each place)
+- [ ] The showroom's admin > **Staff**: invite a second email address of yours as **Manager** and set its password. That is the
+      reviewer's sign-in; try it in a private window. Type the password only into Meta's form.
+- [ ] Record the screen, following `docs/META-APP-REVIEW.md`, and paste its answers into Meta's form. Submit.
+- [ ] When Meta approves, publish the app. Moving a real restaurant onto it is a separate decision, one at a time.
 
 ## Switches, if something goes wrong
 - `SXC_MONITOR=off` stops all polling and the monthly rescans at once.

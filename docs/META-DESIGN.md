@@ -125,7 +125,7 @@ descriptions, and whether a Page run through a business portfolio also asks for 
 | 2. Create the app, unpublished | Owner | Nothing; can be done now |
 | 3. Build §4 in SimplexCore | Claude | Done (D31) |
 | 4. Privacy, terms and data-deletion pages for SimplexIT, naming the platforms | Claude | Done, live on simplexit.ai |
-| 5. Restful uses SimplexCore for its showroom only | Claude | Owner's go for a change to Restful |
+| 5. Restful uses SimplexCore for its showroom only | Claude | Built (Restful D404), off until its key is set |
 | 6. Pilot with people who have a role on the app | Owner | 2, 3, 5 |
 | 7. App Review: descriptions, recording, reviewer sign-in | Claude writes, owner records | 1, 4, 6 |
 | 8. Publish the app, then move tenants one at a time | Owner's go per platform | 7 |

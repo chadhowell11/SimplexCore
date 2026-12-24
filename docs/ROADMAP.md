@@ -58,10 +58,10 @@ console to call it and retire Restful's copy. TatamiWay (dojos) and MorphSight (
 the `@simplexit/telemetry` package. No platform sends anything yet. **Next:** the owner's go for the pilot on Restful's own
 site (step 2), then its showroom, then one restaurant.
 
-### 2d. Facebook and Instagram through SimplexCore (built, D31; not used by a platform yet)
+### 2d. Facebook and Instagram through SimplexCore (built, D31; Restful's showroom can use it)
 `docs/META-DESIGN.md`: one connection service for every platform, through a shared Meta app or one each, in place of each tenant's Zapier account,
 with what it adds and what each option needs from Meta. **Next:** the owner's Meta steps (`docs/OWNER-STEPS.md` §8), then the
-go for Restful's showroom to use it, the pilot, and App Review (`docs/META-APP-REVIEW.md`).
+pilot on Restful's showroom (its D404, off until the key is set) and App Review (`docs/META-APP-REVIEW.md`).
 
 ### 2b. Others in the plan
 Domains and TLS status, transactional email, billing events, AI budget and keys — in the order the plan
