@@ -347,3 +347,9 @@ verification is done once, for SimplexIT. The shared-app fallback stays in the c
 Restful (its D404), which names the showroom in code, so no real restaurant can reach it. It is off until `SXC_META_KEY_RESTFUL` is set on
 both sides. The App Review answers and recording steps now match Restful's real screens, and `docs/OWNER-STEPS.md` §8 runs from the first
 step to submitting.
+
+**D34 (2026-12-24) — Instagram stays on the Facebook login setup, not Unified login.** Meta's dashboard now calls "API setup with
+Facebook login" legacy and gives new Instagram features only to Unified login. We post to a Page and its linked Instagram account with
+one connection, which is what the Facebook login setup is for; Unified login's token belongs to a business portfolio, which a small
+business may not have (`docs/META-DESIGN.md` §4). Meta's migration page gives no retirement date, and its permissions page says Advanced Access already granted
+for the same permissions carries over. Look again if Meta sets a date, or if a platform needs Instagram without a Facebook Page.
