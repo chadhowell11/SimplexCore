@@ -247,6 +247,36 @@ The **Traffic** page says "Not connected yet" until one does.
 - [ ] *Optional, any time:* add each public domain to Google Search Console (search.google.com/search-console). It is
       free, needs one DNS record per domain, and shows which searches bring people in.
 
+## 8. The SimplexIT Meta app (D30): Facebook and Instagram without Zapier
+The design, and what each later option needs from Meta, is in `docs/META-DESIGN.md`. Steps A and B can be done now, in either
+order. No key goes on Render until the build is ready.
+
+**A. Business verification** (started 13 Dec on the existing portfolio, renamed for the LLC)
+- [ ] business.facebook.com > the SimplexIT portfolio > **Settings** > **Security Center**. Read the verification status.
+      - *Verified:* done.
+      - *In review:* wait; up to 14 business days is reported.
+      - *Not started, or more information needed:* enter the legal name as on the Louisiana record (`SIMPLEXIT, LLC`, with the
+        comma), and the address and phone as on that filing. Upload the articles of organization or a certificate of good
+        standing. The website you give must load over https.
+
+**B. Create the app** (about 10 minutes, on a computer, signed in to the Facebook account that manages the portfolio)
+- [ ] First check developers.facebook.com > **My Apps**. If a Restful app was already made there, stop and say so.
+- [ ] developers.facebook.com/apps/creation. Name: `SimplexIT` (if Meta refuses the capitals, `Simplexit`). Contact email: one
+      you read daily, since review notices go there.
+- [ ] Use cases: tick **Manage everything on your Page** and **Manage messaging & content on Instagram**. If the second is
+      greyed out, take the first only and say so. A use case can't be removed later, so tick nothing else.
+- [ ] Business: choose the SimplexIT portfolio, verified or not yet. Finish, and leave the app unpublished.
+- [ ] In the Instagram use case choose the **Facebook Login** setup, not Instagram Login (an app can have only one).
+- [ ] Send Claude the **App ID** (it is public). Put the **App secret** (App settings > Basic) in your password manager only;
+      never in a chat, an email or this repository.
+
+**C. Later, each with exact steps when it is ready**
+- [ ] *Decide:* go for the SimplexCore build, then go for the change to Restful's showroom.
+- [ ] Privacy policy, terms and data-deletion pages for SimplexIT: read and sign off the words.
+- [ ] Render keys, the return addresses in Meta's Login settings, the 1024×1024 icon.
+- [ ] Pilot: connect a test Page and post to it.
+- [ ] Record the screen from Claude's script, then submit for App Review.
+
 ## Switches, if something goes wrong
 - `SXC_MONITOR=off` stops all polling and the monthly rescans at once.
 - `SXC_PRESENCE=off` stops scans, social readings and rescans; `SXC_AI=off` stops every model call (scans still run
