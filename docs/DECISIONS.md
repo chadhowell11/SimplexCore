@@ -324,3 +324,16 @@ service all of our systems." Design in `docs/META-DESIGN.md`, owner's steps in `
 - SimplexCore holds the tokens and delivers; a platform keeps its drafts and approvals. OwnHealth is out of scope.
 - The first review asks only for posting to Facebook and Instagram. Results, comments and the inbox come in later reviews.
 - Zapier stays for Google Business Profile, which Meta's app cannot replace.
+
+**D31 (2026-12-24) — SimplexCore's Meta service is built; a platform may have a Meta app of its own.** Owner: "Proceed with the
+needed changes to best support the meta app approval process with full support," and asked whether Restful and TatamiWay could be
+isolated on separate connections. Amends D30, which had one app only.
+- Apps are per platform when `SXC_META_APP_ID_<PRODUCT>` is set, else shared. Half an app is "not configured", never the shared one
+  by accident. Moving a platform to another app means its tenants connect again.
+- A connection counts only when the platform confirms the one-time code its own signed-in person came back with. Restful's D336
+  trusted the signed state alone, which let a link made in one account be finished by someone else's Facebook.
+- Meta's permission is one per person and app, so Disconnect takes it back only when no other tenant relies on that person.
+- *Couldn't tell* is a state of its own: when Meta doesn't answer the call that makes a post public, it is never sent again by itself.
+- Nothing of a post is kept but its outcome and a fingerprint. History goes 85 days after a tenant leaves, inside the 90 days the
+  privacy policy promises, and at once on a deletion request.
+- The watch-only rule holds: SimplexCore writes to Meta for a tenant who connected; it writes nothing to a platform.

@@ -33,3 +33,12 @@ for (const [mode, ink] of Object.entries(INK)) {
   await sharp(Buffer.from(tab(`path{fill:${ink}}`)), { density: 300 }).resize(64, 64).png().toFile(join(CONSOLE, `favicon-${mode}.png`));
   console.log(`favicon-${mode}.png`, 64);
 }
+
+// The Meta app's icon (D31): 1024 square, on white, no transparency and nothing of Meta's. The mark was traced from a small
+// logo, so at this size its edges are smoothed (blur, then a hard edge, at four times the size). Each platform's own icon is
+// its mark at the same size (docs/brand/meta/).
+const big = await sharp(Buffer.from(tab(`path{fill:${INK.light}}`).replace('viewBox="1 -3.5 122 122"', 'viewBox="-14 -18.5 152 152"')), { density: 1900 })
+  .resize(4096, 4096).flatten({ background: '#ffffff' }).greyscale().blur(18).png().toBuffer();
+const sharpEdge = await sharp(big).threshold(175).png().toBuffer(); // its own step: sharp would threshold before blurring
+await sharp(sharpEdge).resize(1024, 1024).toColourspace('srgb').removeAlpha().png().toFile(join(ROOT, 'docs', 'brand', 'meta', 'simplexit-1024.png'));
+console.log('docs/brand/meta/simplexit-1024.png', 1024);

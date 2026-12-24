@@ -58,6 +58,12 @@ Every platform has live production users. Until the owner says otherwise for a n
 - Turning it on for a platform changes that platform: it waits for the owner's go, and that platform's privacy page says so
   in the same release.
 
+## Facebook and Instagram (D31; `docs/META-DESIGN.md`)
+- Only `lib/meta.js` calls Meta. Tokens are stored sealed and never leave SimplexCore, not to a platform, a page or a log.
+- A post's words and pictures are never stored. A post Meta gave no clear answer on is `unknown` and never sent again by itself.
+- SimplexCore delivers only what a platform says a person approved. OwnHealth never gets a key.
+- What `simplexit.ai/privacy.html` promises about Facebook data is a rule for this code; change both together.
+
 ## Failure is not absence
 - A collector that could not read is `failed`, not "no tenants"; the last good copy stays, marked stale.
 - Not configured is its own state, never failed. Unknown health is never "up" or "down".

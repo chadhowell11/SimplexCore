@@ -249,7 +249,8 @@ The **Traffic** page says "Not connected yet" until one does.
 
 ## 8. The SimplexIT Meta app (D30): Facebook and Instagram without Zapier
 The design, and what each later option needs from Meta, is in `docs/META-DESIGN.md`. Steps A and B can be done now, in either
-order. No key goes on Render until the build is ready.
+order. SimplexCore's side is built (D31). **Decide first: an app for each platform (recommended, Restful first) or one SimplexIT
+app.** It sets the app's name in step B. The steps are the same for each app.
 
 **A. Business verification** (started 13 Dec on the existing portfolio, renamed for the LLC)
 - [ ] business.facebook.com > the SimplexIT portfolio > **Settings** > **Security Center**. Read the verification status.
@@ -261,7 +262,8 @@ order. No key goes on Render until the build is ready.
 
 **B. Create the app** (about 10 minutes, on a computer, signed in to the Facebook account that manages the portfolio)
 - [ ] First check developers.facebook.com > **My Apps**. If a Restful app was already made there, stop and say so.
-- [ ] developers.facebook.com/apps/creation. Name: `SimplexIT` (if Meta refuses the capitals, `Simplexit`). Contact email: one
+- [ ] developers.facebook.com/apps/creation. Name: `Restful` for an app of its own, or
+      `SimplexIT` for a shared one (if Meta refuses the capitals, `Simplexit`). Contact email: one
       you read daily, since review notices go there.
 - [ ] Use cases: tick **Manage everything on your Page** and **Manage messaging & content on Instagram**. If the second is
       greyed out, take the first only and say so. A use case can't be removed later, so tick nothing else.
@@ -270,16 +272,32 @@ order. No key goes on Render until the build is ready.
 - [ ] Send Claude the **App ID** (it is public). Put the **App secret** (App settings > Basic) in your password manager only;
       never in a chat, an email or this repository.
 
-**C. Later, each with exact steps when it is ready**
-- [ ] *Decide:* go for the SimplexCore build, then go for the change to Restful's showroom.
-- [ ] Privacy policy, terms and data-deletion pages for SimplexIT: read and sign off the words.
-- [ ] Render keys, the return addresses in Meta's Login settings, the 1024×1024 icon.
-- [ ] Pilot: connect a test Page and post to it.
-- [ ] Record the screen from Claude's script, then submit for App Review.
+**C. Settings on Meta** (about 10 minutes, after B; the console's **Meta** page shows the same addresses to copy)
+- [ ] App settings > **Basic**: icon `docs/brand/meta/restful-1024.png` (or `simplexit-1024.png`); privacy policy
+      `https://simplexit.ai/privacy.html`; terms `https://simplexit.ai/terms.html`; data deletion: choose the **callback** and
+      enter `https://core.simplexit.ai/meta/data-deletion`; app domain `core.simplexit.ai`. Save.
+- [ ] **Facebook Login for Business** > Settings: valid OAuth redirect URI `https://core.simplexit.ai/meta/callback`; deauthorize
+      callback `https://core.simplexit.ai/meta/deauthorize`. Leave client and web OAuth login on. Save.
+- [ ] **Facebook Login for Business** > Configurations > create one. Token type: **User access token**. Permissions, exactly these:
+      `business_management`, `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `instagram_basic`,
+      `instagram_content_publish`. Copy the **configuration ID**.
+
+**D. Keys on Render** (SimplexCore > Environment; for a shared app, leave `_RESTFUL` off the first three names)
+- [ ] `SXC_META_APP_ID_RESTFUL`: the App ID. `SXC_META_APP_SECRET_RESTFUL`: the App secret. `SXC_META_CONFIG_ID_RESTFUL`: the
+      configuration ID.
+- [ ] `SXC_META_SEAL_KEY`: 64 hex characters. In a terminal: `openssl rand -hex 32`. Keep a copy in your password manager: if it
+      is lost or changed, every tenant has to connect again.
+- [ ] *Check:* the console's **Meta** page shows Restful's app and lists only `SXC_META_KEY_RESTFUL` as still to set. That key
+      comes with the change to Restful.
+
+**E. Later**
+- [ ] *Decide:* go for the change to Restful, on its showroom only.
+- [ ] Pilot: connect a test Page and post to it. Then record from `docs/META-APP-REVIEW.md` and submit.
 
 ## Switches, if something goes wrong
 - `SXC_MONITOR=off` stops all polling and the monthly rescans at once.
 - `SXC_PRESENCE=off` stops scans, social readings and rescans; `SXC_AI=off` stops every model call (scans still run
   without the design grade; social posts are still scored without the AI's reading).
 - `SXC_TELEMETRY=off` refuses every platform's counts. Their websites are unaffected; the counts of that time are lost.
+- `SXC_META=off` stops every call to Facebook and Instagram. Tenants can still disconnect; Meta's own deletion calls still work.
 - On a platform: `drop schema simplexcore cascade; drop role simplexcore_reader;`
