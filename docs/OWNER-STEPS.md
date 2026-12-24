@@ -262,13 +262,14 @@ TatamiWay repeats B to D later with its own app; the business is verified only o
       Up to 14 business days is reported.
 
 **B. Create the app** (about 10 minutes, on a computer, signed in to the Facebook account that manages the portfolio)
-- [ ] First check developers.facebook.com > **My Apps**. If a Restful app was already made there, stop and say so.
-- [ ] developers.facebook.com/apps/creation. Name: `Restful`. Contact email: one you read daily, since review
+- [x] First check developers.facebook.com > **My Apps**. If a Restful app was already made there, stop and say so.
+- [x] (Done 24 Dec, App ID 2279553522658751.) developers.facebook.com/apps/creation. Name: `Restful`. Contact email: one you read daily, since review
       notices go there.
 - [ ] Use cases: tick **Manage everything on your Page** and **Manage messaging & content on Instagram**. If the second is
       greyed out, take the first only and say so. A use case can't be removed later, so tick nothing else.
 - [ ] Business: choose the SimplexIT portfolio, verified or not yet. Finish, and leave the app unpublished.
-- [ ] In the Instagram use case choose the **Facebook Login** setup, not Instagram Login (an app can have only one).
+- [ ] In the Instagram use case use **API setup with Facebook login**. Meta marks it legacy and suggests Unified login; stay with
+      Facebook login (D34). Don't press **Add required messaging permissions**.
 - [ ] Send Claude the **App ID** (it is public). Put the **App secret** (App settings > Basic) in your password manager only;
       never in a chat, an email or this repository.
 
