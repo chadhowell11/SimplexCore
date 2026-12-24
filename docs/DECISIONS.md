@@ -315,3 +315,12 @@ and collector. Here:
   as "nobody joined" when the truth is "not measured".
 - The step order changes: Restful's showroom (design §10, step 3) is not counted, because its nightly reset and demo use would
   prove little; dish views and orders are first checked on one real restaurant instead.
+
+**D30 (2026-12-24) — One SimplexIT Meta app for every platform; designed, not built.** Owner: "I want to start the process of
+applying for a meta app under SimplexIT so I can move away from Zapier... I'd like to build this into SimplexCore so that it can
+service all of our systems." Design in `docs/META-DESIGN.md`, owner's steps in `docs/OWNER-STEPS.md` §8.
+- This replaces Restful's D336 plan of one app per product. The cost, said plainly: Meta's consent screen shows SimplexIT, and
+  a restriction on the app stops every platform.
+- SimplexCore holds the tokens and delivers; a platform keeps its drafts and approvals. OwnHealth is out of scope.
+- The first review asks only for posting to Facebook and Instagram. Results, comments and the inbox come in later reviews.
+- Zapier stays for Google Business Profile, which Meta's app cannot replace.
