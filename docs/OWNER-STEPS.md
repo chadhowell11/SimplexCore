@@ -247,10 +247,10 @@ The **Traffic** page says "Not connected yet" until one does.
 - [ ] *Optional, any time:* add each public domain to Google Search Console (search.google.com/search-console). It is
       free, needs one DNS record per domain, and shows which searches bring people in.
 
-## 8. The SimplexIT Meta app (D30): Facebook and Instagram without Zapier
-The design, and what each later option needs from Meta, is in `docs/META-DESIGN.md`. Steps A and B can be done now, in either
-order. SimplexCore's side is built (D31). **Decide first: an app for each platform (recommended, Restful first) or one SimplexIT
-app.** It sets the app's name in step B. The steps are the same for each app.
+## 8. The Restful Meta app (D30 to D32): Facebook and Instagram without Zapier
+The design, and what each later option needs from Meta, is in `docs/META-DESIGN.md`. SimplexCore's side is
+built (D31). **Decided 24 Dec: a separate app for each platform, Restful first (D32).** Do A to D now, for an app named Restful.
+TatamiWay repeats B to D later with its own app; the business is verified only once.
 
 **A. Business verification** (started 13 Dec on the existing portfolio, renamed for the LLC)
 - [ ] business.facebook.com > the SimplexIT portfolio > **Settings** > **Security Center**. Read the verification status.
@@ -262,9 +262,8 @@ app.** It sets the app's name in step B. The steps are the same for each app.
 
 **B. Create the app** (about 10 minutes, on a computer, signed in to the Facebook account that manages the portfolio)
 - [ ] First check developers.facebook.com > **My Apps**. If a Restful app was already made there, stop and say so.
-- [ ] developers.facebook.com/apps/creation. Name: `Restful` for an app of its own, or
-      `SimplexIT` for a shared one (if Meta refuses the capitals, `Simplexit`). Contact email: one
-      you read daily, since review notices go there.
+- [ ] developers.facebook.com/apps/creation. Name: `Restful`. Contact email: one you read daily, since review
+      notices go there.
 - [ ] Use cases: tick **Manage everything on your Page** and **Manage messaging & content on Instagram**. If the second is
       greyed out, take the first only and say so. A use case can't be removed later, so tick nothing else.
 - [ ] Business: choose the SimplexIT portfolio, verified or not yet. Finish, and leave the app unpublished.
@@ -273,7 +272,7 @@ app.** It sets the app's name in step B. The steps are the same for each app.
       never in a chat, an email or this repository.
 
 **C. Settings on Meta** (about 10 minutes, after B; the console's **Meta** page shows the same addresses to copy)
-- [ ] App settings > **Basic**: icon `docs/brand/meta/restful-1024.png` (or `simplexit-1024.png`); privacy policy
+- [ ] App settings > **Basic**: icon `docs/brand/meta/restful-1024.png`; privacy policy
       `https://simplexit.ai/privacy.html`; terms `https://simplexit.ai/terms.html`; data deletion: choose the **callback** and
       enter `https://core.simplexit.ai/meta/data-deletion`; app domain `core.simplexit.ai`. Save.
 - [ ] **Facebook Login for Business** > Settings: valid OAuth redirect URI `https://core.simplexit.ai/meta/callback`; deauthorize
@@ -282,7 +281,7 @@ app.** It sets the app's name in step B. The steps are the same for each app.
       `business_management`, `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `instagram_basic`,
       `instagram_content_publish`. Copy the **configuration ID**.
 
-**D. Keys on Render** (SimplexCore > Environment; for a shared app, leave `_RESTFUL` off the first three names)
+**D. Keys on Render** (SimplexCore > Environment)
 - [ ] `SXC_META_APP_ID_RESTFUL`: the App ID. `SXC_META_APP_SECRET_RESTFUL`: the App secret. `SXC_META_CONFIG_ID_RESTFUL`: the
       configuration ID.
 - [ ] `SXC_META_SEAL_KEY`: 64 hex characters. In a terminal: `openssl rand -hex 32`. Keep a copy in your password manager: if it

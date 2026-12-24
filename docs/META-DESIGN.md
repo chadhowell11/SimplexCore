@@ -30,7 +30,7 @@ either, and a platform can move to an app of its own later (its tenants then con
 | New platform | Works from its first day | Starts again |
 | Keeping it alive | One app to keep in use | Each app must be used at least every 28 days |
 
-Recommended since the owner asked to keep Restful and TatamiWay apart: **one app per platform, Restful first.** Each client's
+**Decided 2026-12-24 (D32): one app per platform, Restful first.** Each client's
 data is kept apart either way (Meta Platform Terms §5): every record names its app, product and tenant.
 
 ## 3. What our own app can do that Zapier can't

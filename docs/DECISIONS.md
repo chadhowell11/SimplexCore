@@ -337,3 +337,8 @@ isolated on separate connections. Amends D30, which had one app only.
 - Nothing of a post is kept but its outcome and a fingerprint. History goes 85 days after a tenant leaves, inside the 90 days the
   privacy policy promises, and at once on a deletion request.
 - The watch-only rule holds: SimplexCore writes to Meta for a tenant who connected; it writes nothing to a platform.
+
+**D32 (2026-12-24) — Each platform gets its own Meta app; Restful first.** The owner chose "Separate apps, Restful first" over one
+SimplexIT app. Settles the choice D31 left open and replaces D30's single app. Clients see the platform's own name on Meta's consent
+screen, and a restriction on one app doesn't stop the others. The cost is an App Review and a recording for each app. Business
+verification is done once, for SimplexIT. The shared-app fallback stays in the code, unused.
