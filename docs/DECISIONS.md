@@ -342,3 +342,8 @@ isolated on separate connections. Amends D30, which had one app only.
 SimplexIT app. Settles the choice D31 left open and replaces D30's single app. Clients see the platform's own name on Meta's consent
 screen, and a restriction on one app doesn't stop the others. The cost is an App Review and a recording for each app. Business
 verification is done once, for SimplexIT. The shared-app fallback stays in the code, unused.
+
+**D33 (2026-12-24) — Restful's showroom is the first to use the Meta service.** The owner chose "Yes, showroom only". The change is in
+Restful (its D404), which names the showroom in code, so no real restaurant can reach it. It is off until `SXC_META_KEY_RESTFUL` is set on
+both sides. The App Review answers and recording steps now match Restful's real screens, and `docs/OWNER-STEPS.md` §8 runs from the first
+step to submitting.
