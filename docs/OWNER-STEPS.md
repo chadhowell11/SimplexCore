@@ -273,7 +273,7 @@ TatamiWay repeats B to D later with its own app; the business is verified only o
       never in a chat, an email or this repository.
 
 **C. Settings on Meta** (about 10 minutes, after B; the console's **Meta** page shows the same addresses to copy)
-- [ ] App settings > **Basic**: icon `docs/brand/meta/restful-1024.png`; privacy policy
+- [ ] App settings > **Basic**: icon `docs/brand/meta/restful-1024.png` (transparent; Meta refuses a white background); privacy policy
       `https://simplexit.ai/privacy.html`; terms `https://simplexit.ai/terms.html`; data deletion: choose the **callback** and
       enter `https://core.simplexit.ai/meta/data-deletion`; app domain `core.simplexit.ai`. Save.
 - [ ] **Facebook Login for Business** > Settings: valid OAuth redirect URI `https://core.simplexit.ai/meta/callback`; deauthorize
