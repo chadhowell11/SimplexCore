@@ -249,16 +249,17 @@ The **Traffic** page says "Not connected yet" until one does.
 
 ## 8. The Restful Meta app (D30 to D32): Facebook and Instagram without Zapier
 The design, and what each later option needs from Meta, is in `docs/META-DESIGN.md`. SimplexCore's side is
-built (D31). **Decided 24 Dec: a separate app for each platform, Restful first (D32).** Do A to F in order, for an app named Restful.
+built (D31). **Decided 24 Dec: a separate app for each platform, Restful first (D32).** Start with B, for an app named Restful; A follows it.
 TatamiWay repeats B to D later with its own app; the business is verified only once.
 
-**A. Business verification** (started 13 Dec on the existing portfolio, renamed for the LLC)
-- [ ] business.facebook.com > the SimplexIT portfolio > **Settings** > **Security Center**. Read the verification status.
-      - *Verified:* done.
-      - *In review:* wait; up to 14 business days is reported.
-      - *Not started, or more information needed:* enter the legal name as on the Louisiana record (`SIMPLEXIT, LLC`, with the
-        comma), and the address and phone as on that filing. Upload the articles of organization or a certificate of good
-        standing. The website you give must load over https.
+**A. Business verification** (checked 24 Dec: not verified, and not offered yet. Do B first, then come back here)
+- [x] business.facebook.com > the SimplexIT portfolio > **Settings** > **Security Center** says "Your organization does not need to be
+      verified". That most likely means nothing in the portfolio needs it yet; it is not a verification. Leave **Meta Verified** alone.
+- [ ] After B: the app > **Settings** > **Basic** > **Verification** > **Start Verification**. If it isn't there, carry on with C to E
+      and look again when App Review starts.
+- [ ] Enter the legal name as on the Louisiana record (`SIMPLEXIT, LLC`, with the comma), and the address and phone as on that
+      filing. Upload the articles of organization or a certificate of good standing. The website you give must load over https.
+      Up to 14 business days is reported.
 
 **B. Create the app** (about 10 minutes, on a computer, signed in to the Facebook account that manages the portfolio)
 - [ ] First check developers.facebook.com > **My Apps**. If a Restful app was already made there, stop and say so.
