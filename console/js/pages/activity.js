@@ -3,6 +3,9 @@ import { initPage, showLoadError } from '../shell.js';
 import { h } from '../dom.js';
 import { apiFetch } from '../api.js';
 import { num, day, readState } from '../format.js';
+import { platformLogo } from '../logos.js';
+import { table } from '../parts.js';
+import { viewToggle } from '../view-toggle.js';
 
 let body;
 try { ({ body } = await initPage('activity')); } catch { /* signing in */ }
@@ -21,23 +24,31 @@ function spark(points) {
   return svg;
 }
 
+const COLS = [['Accounts', 'users_total'], ['New, 30 days', 'new_30d'], ['Signed in, 1 day', 'active_1d'], ['Signed in, 7 days', 'active_7d'], ['Signed in, 30 days', 'active_30d']];
+const why = (st) => (st.kind === 'not_configured' ? 'Not connected yet.' : st.kind === 'failed' ? 'Could not read yet.' : 'No reading yet.');
+const ident = (p, sub, tag) => h('div', { class: 'ident' }, platformLogo(p.key, p.name), h('div', { class: 'ident-text' }, h(tag, { class: 'ident-name' }, p.name), h('div', { class: 'small muted' }, sub)));
+const trend = (rows) => (rows.length > 1 ? spark(rows.map((r) => r.active_7d)) : null);
+
+const panel = ({ p, rows, last, st }) => h('article', { class: 'card' }, ident(p, last ? `As of ${day(last.taken_at)}` : why(st), 'h3'),
+  last ? h('dl', { class: 'kv' }, COLS.map(([k, f]) => h('div', {}, h('dt', {}, k), h('dd', {}, num(last[f]))))) : null,
+  rows.length > 1 ? h('div', {}, h('p', { class: 'small muted' }, 'Signed in within 7 days, by day'), trend(rows)) : null,
+  st.kind === 'failed' ? h('div', { class: 'notice warn' }, st.text) : null);
+const list = (all) => table(['Platform', ...COLS.map(([k]) => k), 'Last 30 days'], all.map(({ p, rows, last, st }) => h('tr', {},
+  h('td', {}, ident(p, last ? `As of ${day(last.taken_at)}` : why(st), 'strong'), st.kind === 'failed' ? h('div', { class: 'small warn-text' }, st.text) : null),
+  COLS.map(([, f]) => h('td', { class: 'num' }, last ? num(last[f]) : '–')), h('td', { class: 'spark-cell' }, trend(rows)))));
+
 if (body) {
   try {
     const [{ products }, d] = await Promise.all([apiFetch('/api/overview'), apiFetch('/api/activity?days=30')]);
-    const cards = products.filter((p) => p.data_scope === 'directory' || p.data_scope === 'activity_only').map((p) => {
+    const all = products.filter((p) => p.data_scope === 'directory' || p.data_scope === 'activity_only').map((p) => {
       const rows = d.activity.filter((a) => a.product_key === p.key);
-      const last = rows.at(-1);
-      const st = readState(d.runs.find((r) => r.product_key === p.key));
-      return h('article', { class: 'card' },
-        h('div', { class: 'card-head' }, h('h3', {}, p.name), last ? h('span', { class: 'muted small' }, `as of ${day(last.taken_at)}`) : null),
-        last ? h('dl', { class: 'kv' },
-          [['Accounts', last.users_total], ['New, 30 days', last.new_30d], ['Signed in, 1 day', last.active_1d], ['Signed in, 7 days', last.active_7d], ['Signed in, 30 days', last.active_30d]]
-            .map(([k, v]) => h('div', {}, h('dt', {}, k), h('dd', {}, num(v)))))
-          : h('p', { class: 'muted' }, st.kind === 'not_configured' ? 'Not connected yet.' : st.kind === 'failed' ? 'Could not read yet.' : 'No reading yet.'),
-        rows.length > 1 ? h('div', {}, h('p', { class: 'small muted' }, 'Signed in within 7 days, by day'), spark(rows.map((r) => r.active_7d))) : null,
-        st.kind === 'failed' ? h('div', { class: 'notice warn' }, st.text) : null);
+      return { p, rows, last: rows.at(-1), st: readState(d.runs.find((r) => r.product_key === p.key)) };
     });
-    body.replaceChildren(h('div', { class: 'grid' }, cards),
+    const out = h('div');
+    const draw = (view) => out.replaceChildren(view === 'panels' ? h('div', { class: 'grid' }, all.map(panel)) : list(all));
+    const toggle = viewToggle('activity', 'panels', draw);
+    draw(toggle.value);
+    body.replaceChildren(h('div', { class: 'toolbar end-only' }, toggle.el), out,
       h('p', { class: 'muted small' }, 'Counts only: SimplexCore never receives who signed in. "Signed in" means a fresh sign-in, so people who stay signed in for weeks are undercounted. OwnHealth counts any signed-in visit, and SimplexCore reads nothing else from it (counts only, no health or lab data).'));
   } catch (e) { showLoadError(body, e); }
 }

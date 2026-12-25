@@ -11,6 +11,14 @@ const P = {
   // The sidebar fold (UI-UX-STANDARD §2.6): a panel with its left column, and a chevron that says which way it will go.
   sideFold: '<rect x="3" y="3.5" width="18" height="17" rx="3"/><path d="M9 3.5v17M16 9.5l-2.5 2.5 2.5 2.5"/>',
   sideUnfold: '<rect x="3" y="3.5" width="18" height="17" rx="3"/><path d="M9 3.5v17M13.5 9.5 16 12l-2.5 2.5"/>',
+  // The view switch, and small marks used in rows and panels.
+  list: '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
+  panels: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  external: '<path d="M14 5h5v5M19 5l-8 8M17 14v4a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 5 18V9a1.5 1.5 0 0 1 1.5-1.5H10"/>',
+  back: '<path d="M14.5 6l-6 6 6 6"/>',
+  go: '<path d="M9.5 6l6 6-6 6"/>',
+  check: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/>',
+  refresh: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4v4h-4"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   theme: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',

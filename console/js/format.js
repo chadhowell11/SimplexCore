@@ -23,6 +23,9 @@ const DOMAIN = {
   active: ['good', 'Active'], pending_dns: ['note', 'Awaiting DNS'], pending_tls: ['note', 'Issuing TLS'], degraded: ['warn', 'Degraded'], failed: ['bad', 'Failed'],
 };
 export const domainChip = (state) => { const [c, t] = DOMAIN[state] || ['plain', state]; return h('span', { class: `chip ${c}` }, t); };
+// A tenant's status, in the platform's own word. One we don't know is shown as it is, uncoloured.
+const TENANT = { live: 'good', active: 'good', trial: 'note', trialing: 'note', draft: 'note', setup: 'note', onboarding: 'note', suspended: 'warn', past_due: 'warn', paused: 'warn' };
+export const tenantChip = (status) => { const s = String(status || ''); return s ? h('span', { class: `chip ${TENANT[s] || 'plain'}` }, `${s[0].toUpperCase()}${s.slice(1)}`.replace(/_/g, ' ')) : null; };
 export const levelChip = (level) => h('span', { class: `chip ${{ critical: 'bad', warning: 'warn', note: 'note' }[level] || 'plain'}` }, { critical: 'Critical', warning: 'Warning', note: 'Note' }[level] || level);
 
 // A collector's state as a sentence: not connected, could not read (with the last good read), or read.

@@ -236,6 +236,11 @@ in the platform's SQL editor: `drop schema simplexcore cascade; drop role simple
 - [ ] *When another platform is ready to show scores to its tenants* (a separate change to that platform, after your go):
       the same with `SXC_FEED_KEY_TATAMIWAY` or `_MORPHSIGHT`. Until then its feed is off.
 
+### 5b. Tenants' logos (D42)
+Nothing to set up. SimplexCore finds each tenant's logo on its own website, once a day.
+- [ ] *Test, after this deploys:* wait 20 minutes, then open **Tenants**. Tenants with a working address and an icon on their site show their
+  logo; the rest show their initials. Open a tenant to read why at the bottom of its panel.
+
 ## 6. The Core Kit packages (D17)
 Nothing to set: no platform uses the packages yet, and nothing here changes a platform.
 - [x] *Decided* (19 Dec): platforms get them from **git tags** (D18). Nothing to set: each package is tagged

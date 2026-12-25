@@ -9,6 +9,8 @@ import { requireOperator } from '../lib/auth/session.js';
 import { attentionItems } from '../lib/logic/attention.js';
 import { readerEnvName } from '../lib/env.js';
 import { metaOverview } from '../lib/meta-store.js';
+import { logoIndex, logoOf } from '../lib/tenant-logos.js';
+import { siteTraffic } from '../lib/telemetry-store.js';
 import { enqueue, sendPending, alertTargets } from '../lib/alerts.js';
 
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
@@ -31,19 +33,23 @@ export function apiRoutes() {
   r.use(requireOperator);
 
   r.get('/overview', wrap(async (_req, res) => {
-    const [products, status, runs, tenantCounts, domainRows, activity, uptime, telemetry, meta] = await Promise.all([
+    const [products, status, runs, tenantCounts, domainRows, activity, uptime, telemetry, meta, newest] = await Promise.all([
       q('select key, name, base_url, health_url, kind, data_scope, enabled, sort from core.products order by sort, key'),
       q('select * from core.product_status'),
       q('select * from core.collector_runs'),
       q(`select product_key, count(*)::int as tenants,
-                count(*) filter (where status in ('live','active'))::int as live
+                count(*) filter (where status in ('live','active'))::int as live,
+                count(*) filter (where created_at > now() - interval '30 days')::int as new_30d
            from core.tenants where gone_at is null group by product_key`),
-      q('select product_key, host, state, first_seen_at, last_check_error, gone_at from core.domains'),
+      q(`select d.product_key, d.tenant_id, t.name as tenant_name, d.host, d.state, d.first_seen_at, d.last_check_error, d.gone_at from core.domains d
+           left join core.tenants t on t.product_key = d.product_key and t.tenant_id = d.tenant_id`),
       q(`select distinct on (product_key) * from core.activity_daily order by product_key, day desc`),
       q(`select product_key, count(*)::int as checks, count(*) filter (where ok)::int as passed
            from core.health_checks where checked_at > now() - interval '24 hours' group by product_key`),
       q('select product_key, max(closed_at) as last_closed_at from core.telemetry_days group by product_key'),
       metaOverview(),
+      q(`select t.product_key, t.tenant_id, t.name, t.status, t.created_at, p.name as product_name from core.tenants t join core.products p on p.key = t.product_key
+          where t.gone_at is null and t.created_at is not null order by t.created_at desc, t.tenant_id limit 6`),
     ]);
     const items = attentionItems({ products, status, runs, domains: domainRows, telemetry, meta: meta.connections }, new Date());
     res.json({
@@ -60,6 +66,7 @@ export function apiRoutes() {
         uptime_24h: uptime.find((u) => u.product_key === p.key) || null,
       })),
       attention: items,
+      newest_tenants: newest,
       generated_at: new Date().toISOString(),
     });
   }));
@@ -112,10 +119,37 @@ export function apiRoutes() {
     res.json({ tenants: rows, runs });
   }));
 
+  // Everything SimplexCore knows about one tenant, for the panel that opens from its name on any page (D42).
+  r.get('/tenants/:product/:tenant', wrap(async (req, res) => {
+    const product = /** @type {string} */ (await productParam(req.params.product, await productKeys()));
+    const at = [product, String(req.params.tenant)];
+    const tenant = (await q(`select t.*, p.name as product_name from core.tenants t join core.products p on p.key = t.product_key where t.product_key = $1 and t.tenant_id = $2`, at))[0];
+    if (!tenant) throw new HttpError(404, 'NO_SUCH_TENANT', 'SimplexCore hasn\'t read a tenant like that from this platform.');
+    const [domains, logo, presence, meta, traffic] = await Promise.all([
+      q('select host, is_primary, state, verified_at, last_check_at, last_check_error from core.domains where product_key = $1 and tenant_id = $2 and gone_at is null order by is_primary desc, host', at),
+      q('select state, host, why, checked_at from core.tenant_logos where product_key = $1 and tenant_id = $2', at),
+      q(`select c.id::text as company_id, c.name, s.id::text as scan_id, s.score, s.status, s.created_at from core.company_links l join core.companies c on c.id = l.company_id
+           left join lateral (select id, score, status, created_at from core.presence_scans where company_id = c.id and status <> 'withdrawn' order by created_at desc, id desc limit 1) s on true
+          where l.product_key = $1 and l.tenant_id = $2`, at),
+      q('select state, page_name, ig_username, problem from core.meta_connections where product_key = $1 and tenant_id = $2', at),
+      siteTraffic(at[0], at[1], 28),
+    ]);
+    res.json({ tenant, domains, logo: logo[0] || null, presence: presence[0] || null, meta: meta[0] || null,
+      traffic: { state: traffic.state, since: traffic.since, closed_through: traffic.closed_through, visits: traffic.visits, follow_through: traffic.follow_through } });
+  }));
+
+  // Tenants' logos (D42): the versions, for the pages to know which exist, and one picture. Kept copies only.
+  r.get('/logos', wrap(async (_req, res) => { res.json({ logos: await logoIndex() }); }));
+  r.get('/logos/:product/:tenant', wrap(async (req, res) => {
+    const l = await logoOf(String(req.params.product), String(req.params.tenant));
+    if (!l) throw new HttpError(404, 'NO_LOGO', 'There is no logo for this tenant.');
+    res.set({ 'Content-Type': 'image/png', 'Cache-Control': req.query.v === l.sha ? 'private, max-age=31536000, immutable' : 'private, no-cache' }).send(l.png);
+  }));
+
   r.get('/domains', wrap(async (req, res) => {
     const product = await productParam(req.query.product, await productKeys());
     const rows = await q(
-      `select d.*, p.name as product_name, t.name as tenant_name
+      `select d.*, p.name as product_name, t.name as tenant_name, t.status as tenant_status
          from core.domains d join core.products p on p.key = d.product_key
          left join core.tenants t on t.product_key = d.product_key and t.tenant_id = d.tenant_id
         where ($1::text is null or d.product_key = $1) and d.gone_at is null

@@ -100,7 +100,7 @@ test('the page header shows the nav entry\'s own icon in a tile to the left of t
   assert.doesNotMatch("h('span', { class: 'page-icon' }, icon('overview')), h('div', { class: 'page-title' }, h('h1', {}, entry.label)", tileThenTitle, 'control: a fixed icon');
   assert.match(shell, tileThenTitle);
   // The nav row uses the same entry's icon.
-  assert.match(shell, /NAV\.map\(\(n\) => h\('a', \{ href: n\.href, title: n\.label[^)]*\)?[^\n]*icon\(n\.icon\), h\('span', \{ class: 'label' \}, n\.label\)/);
+  assert.match(shell, /NAV\.map\(\(n, i\) => [\s\S]{0,260}h\('a', \{ href: n\.href, title: n\.label[^)]*\)?[^\n]*icon\(n\.icon\), h\('span', \{ class: 'label' \}, n\.label\)/);
 });
 
 test('the page header is a band on the panel surface with a border under it, and tabs sit on that border (§2.4)', () => {
@@ -132,4 +132,15 @@ test('the sidebar opens with the brand row and its fold button, and the fold app
   assert.match(rail[1], new RegExp(`html\\.${cls} \\.side \\.label`));
   assert.doesNotMatch(rail[1], /\.nav a[^{,]*\{[^}]*display:\s*none|\.side-foot \.btn[^{,]*\{[^}]*display:\s*none/);
   assert.match(sheet, /\.side \.side-head, \.side-fold \{ display: none; \}/, 'phones never fold');
+});
+
+test('every page has the List / Panels switch under its own key, and tenants are drawn with their logo (§2.5, D42)', async () => {
+  const { NAV } = await import('../../console/js/nav.js');
+  const file = (key) => read(join(CONSOLE, 'js', 'pages', `${key === 'overview' ? 'index' : key}.js`));
+  const has = (key, src) => new RegExp(`viewToggle\\('${key}', '(panels|list)'`).test(src);
+  assert.equal(has('tenants', "viewToggle('domains', 'list', draw)"), false, 'control: another page\'s key');
+  assert.deepEqual(NAV.filter((n) => !has(n.key, file(n.key))).map((n) => n.key), []);
+  // A tenant's name is only ever drawn by a helper that puts its logo beside it.
+  assert.deepEqual(['overview', 'tenants', 'domains', 'presence', 'traffic', 'meta'].filter((k) => !/tenantId\(/.test(file(k))), []);
+  for (const m of read(join(CONSOLE, 'js', 'logos.js')).match(/const PLATFORMS = \[([^\]]+)\]/)[1].matchAll(/'(\w+)'/g)) assert.ok(existsSync(join(CONSOLE, 'brand', 'platforms', `${m[1]}.png`)), m[1]);
 });

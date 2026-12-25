@@ -425,3 +425,19 @@ AI's part was left out, no post showed its words, and the follower count wasn't 
   so waiting for next month doesn't help. The page shows the operator the setting and that it is in cents.
 - **A post's words** come from the first of the export's word columns that has any, post by post. Before, one column was picked for the whole
   file, and a post whose words were in the other read as having none.
+
+**D42 (2026-12-25) — The console is easier to read: logos, two views, domains under their tenant.** Owner: "make a UI/UX pass throughout all
+the pages ... a bit more user-friendly and engaging", with list and panel views, tenants' logos, and domains grouped by tenant.
+- **Logos come from the tenant's own website.** Once a day SimplexCore opens each tenant's home page, as any visitor would, and keeps the icon
+  or logo it names as one small PNG (`lib/tenant-logos.js`). Reading them from the platforms' databases was the other way; it needed every
+  setup script changed and run again, and only some platforms keep a logo. This amends "a platform is read in exactly two ways": the page is
+  the tenant's public one, nothing is sent, and nothing else on it is kept. OwnHealth has no tenants here, so it is never visited.
+- An address is never guessed (`/favicon.ico` on a shared server can be the platform's own), a page that redirects to another site is not
+  the tenant's, and a picture under the platform's name is not the tenant's. No logo shows the name's initials. A failed look keeps the last one.
+- **List and Panels** on every page, remembered per page on the device. Panels first where the eye wants a picture; a list first for Domains,
+  Traffic and Meta, which are read down a column.
+- **Domains** sit under their tenant in both views. One the platform hasn't tied to a tenant is under "No tenant", never dropped.
+- **A tenant opens in a drawer** (`/tenants?open=<platform>/<id>`) from its name on most pages: its addresses, visits, score and Facebook in one place.
+  The drawer is one shared helper with a Back button on a phone, and Platforms uses it.
+- The Overview starts with four numbers; a total names the platforms it couldn't count. Each thing that needs attention links to its page. The
+  sidebar is grouped (Customers, Marketing, System), and the change log is in words.

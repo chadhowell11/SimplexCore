@@ -236,6 +236,16 @@ that makes it public is safe to repeat; a silent answer to that call is `unknown
 `metaTick` finishes Instagram media being prepared and confirms scheduled posts; hourly `pruneMeta` forgets unconfirmed connects,
 tenants gone 30 days and history 85 days after leaving, and checks each connection weekly.
 
+## 5g. Tenants' logos and the console's pages (D42)
+`logoTick()` (30 s after boot, then every 15 minutes) looks at up to 20 tenants that have a working address and whose logo was never looked for,
+is a day old, or whose address changed. `lib/logic/logo.js` (pure) picks the candidates from the home page; `lib/site-fetch.js` fetches with its
+usual guards; `lib/tenant-logos.js` makes a 192 px opaque PNG (white, or dark behind a light logo) and keeps it in `core.tenant_logos`
+(migration 0013) with a state: `ok`, `none` or `failed` (which keeps the last good picture). Operators read them at `GET /api/logos` (versions)
+and `GET /api/logos/:product/:tenant?v=`. `GET /api/tenants/:product/:tenant` is everything known about one tenant, for the drawer.
+
+Shared pieces in `console/js/`: `logos.js`, `initials.js`, `view-toggle.js`, `parts.js` (table, tenant cell, tiles), `drawer.js`, `domain-groups.js`,
+`audit-words.js`. The platforms' own marks are in `console/brand/platforms/`.
+
 ## 6. Environment
 | Variable | What |
 |---|---|
@@ -276,6 +286,7 @@ scripts/probe-presence-print.mjs` drives the printed reports in Chromium at 1280
 the kit's static rules; `npm run test:db` applies the kit's SQL twice and drives it (`test/db/core-kit.test.js`).
 Telemetry has `test/db/telemetry.test.js` (a stand-in platform end to end) and `node scripts/probe-traffic.mjs` (Chromium).
 Meta has `test/db/meta.test.js` against a stand-in (`test/helpers/fake-meta.js`) and `node scripts/probe-meta.mjs` (Chromium).
+The console's pages have `test/db/logos.test.js` and `node scripts/probe-console.mjs` (Chromium: every page as a list and as panels, both themes, 1280 and 390).
 
 ## 9. Known gaps
 - The four health URLs are the expected ones and are not yet confirmed against production.

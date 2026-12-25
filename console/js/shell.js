@@ -32,7 +32,8 @@ export async function initPage(key, ...actions) {
   const whoEl = h('span', { class: 'who' }, who);
   const side = h('nav', { class: 'side', 'aria-label': 'Console' },
     h('div', { class: 'side-head' }, brand, fold),
-    h('div', { class: 'nav' }, NAV.map((n) => h('a', { href: n.href, title: n.label, 'aria-current': n.key === key ? 'page' : null }, icon(n.icon), h('span', { class: 'label' }, n.label)))),
+    h('div', { class: 'nav' }, NAV.map((n, i) => [n.group && n.group !== (NAV[i - 1] || {}).group ? h('p', { class: 'nav-group' }, h('span', { class: 'label' }, n.group)) : null,
+      h('a', { href: n.href, title: n.label, 'aria-current': n.key === key ? 'page' : null }, icon(n.icon), h('span', { class: 'label' }, n.label))])),
     h('div', { class: 'side-foot' },
       whoEl,
       labelled('theme', 'Switch theme', { onclick: () => {
