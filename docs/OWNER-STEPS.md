@@ -227,9 +227,11 @@ To change the password later: step 4 with a new one, then step 8 with the new ad
 in the platform's SQL editor: `drop schema simplexcore cascade; drop role simplexcore_reader;` then delete its
 `SXC_READER_*` key on Render.
 
-- [ ] *Restful's scores and scans (D38), once Restful's own change is merged:* make a key with `openssl rand -hex 32`. On Render, set
-      it as `SXC_FEED_KEY_RESTFUL` on **SimplexCore** first, then as `TS_CORE_PRESENCE_KEY` on **Restful's web service and
-      its nightly job**. Until both are set, Restful goes on scanning for itself and nothing changes.
+- [x] *Restful's scores and scans (D38)* (25 Dec): one key, as `SXC_FEED_KEY_RESTFUL` on **SimplexCore** and `TS_CORE_PRESENCE_KEY` on
+      **Restful's web service**. Restful's own scanner is removed; SimplexCore does all the scanning.
+- [ ] *Check:* open **Presence** in Restful's console. Expect **Connected**. **Key refused** means the two values differ.
+- [ ] *Clean up, after that check:* on Render, delete `TS_PRESENCE_GOOGLE_KEY` and `TS_PRESENCE_ENABLED` from Restful, and `TS_CORE_PRESENCE_KEY`
+      from its nightly job. Keep the Google key itself if SimplexCore uses the same one.
 - [ ] *When another platform is ready to show scores to its tenants* (a separate change to that platform, after your go):
       the same with `SXC_FEED_KEY_TATAMIWAY` or `_MORPHSIGHT`. Until then its feed is off.
 
