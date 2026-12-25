@@ -19,12 +19,13 @@ test('the mark is the same path in the brand file, the icons and icons.js', () =
 /** Places that build the old letter tile: a span with class "mark" holding the text 'S'. */
 export function letterTiles(src) { return [...src.matchAll(/class: 'mark'[^)]*\}, 'S'\)/g)].length; }
 
-test('the header and sign-in use brandMark(), never the old letter tile', () => {
+test('the header and sign-in use the black tile (D36), never the plain mark or the old letter tile', () => {
   assert.equal(letterTiles("h('span', { class: 'mark', 'aria-hidden': 'true' }, 'S')"), 1, 'control');
   for (const f of ['console/js/shell.js', 'console/js/pages/login.js']) {
     const src = read(f);
     assert.equal(letterTiles(src), 0, f);
-    assert.match(src, /brandMark\(\)/, f);
+    assert.match(src, /brandTile\(\)/, f);
+    assert.doesNotMatch(src, /brandMark/, f);
   }
 });
 
@@ -71,4 +72,15 @@ test('the SimplexCore icon is black on black with an edge you can just see, at e
     const t = await tileGreys(f);
     assert.ok(blackOnBlack(t), `${f}: ${JSON.stringify(t)}`);
   }
+});
+
+test('the tile inside the console is the black one, drawn for its size, and icons.js shows it (D36)', async () => {
+  const f = 'console/brand/simplexcore-tile.png';
+  assert.match(read('console/js/icons.js'), /'\/brand\/simplexcore-tile\.png'/);
+  const small = await tileGreys(f); // a wider, brighter edge than the home-screen icon, so it survives at 36 px
+  assert.ok(small.mean < 45 && small.max <= 230 && small.colour <= 2, JSON.stringify(small));
+  const shown = async (src) => (await tileGreys(await sharp(src).resize(36, 36).png().toBuffer())).lit;
+  const [own, shrunk] = [await shown(f), await shown('console/apple-touch-icon.png')];
+  assert.ok(own > 0.06, `lit at 36 px: ${own}`);
+  assert.ok(shrunk < own / 2, `control: the home-screen icon shrunk to 36 px loses the mark (${shrunk})`);
 });

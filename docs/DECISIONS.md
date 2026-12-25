@@ -364,3 +364,9 @@ logo a little more of a glare so you can see the logo just enough." Amends D22 a
   manifest's launch background goes from white to the console's dark, so the black tile doesn't open on a white screen.
 - The browser tab keeps the plain mark (D26): at 16 px the black tile is a blank square and vanishes into a dark tab bar. The mark in the
   sidebar and sign-in still takes the text colour (D22). The rule for every platform to read is `docs/UI-UX-STANDARD.md` §3.3.
+
+**D36 (2026-12-24) — The black icon is inside the console too.** Owner, with a screenshot of the phone header: "Add the new logo in the
+core.simplexit.ai system as well." The phone top bar, the sidebar (open and folded) and the sign-in card show the black tile (D35)
+instead of the plain mark in the text colour, which amends D22 and D35's last point. It is the same tile in both themes.
+- `console/brand/simplexcore-tile.png` is drawn for that size (`SMALL` in `scripts/simplexcore-icon.mjs`); `brandTile()` shows it.
+- `brandMark()` stays for what SimplexIT itself signs, the printed reports. The browser tab keeps the plain mark (D26).

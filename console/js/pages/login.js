@@ -4,7 +4,7 @@ import { h } from '../dom.js';
 import { apiFetch } from '../api.js';
 import { withBtn } from '../btn.js';
 import { applyTheme } from '../shell.js';
-import { brandMark } from '../icons.js';
+import { brandTile } from '../icons.js';
 
 applyTheme();
 const next = (() => { const n = new URLSearchParams(location.search).get('next') || '/'; return n.startsWith('/') && !n.startsWith('//') ? n : '/'; })();
@@ -14,7 +14,7 @@ const card = h('div', { class: 'panel auth' });
 document.body.replaceChildren(h('div', { class: 'auth-wrap' }, card));
 
 function frame(title, lead, ...content) {
-  card.replaceChildren(h('div', { class: 'brand' }, brandMark(), 'SimplexCore'),
+  card.replaceChildren(h('div', { class: 'brand' }, brandTile(), 'SimplexCore'),
     h('h1', {}, title), h('p', { class: 'lead' }, lead), err, ...content);
   showErr('');
 }

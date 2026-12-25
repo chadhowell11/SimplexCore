@@ -8,7 +8,7 @@ import sharp from 'sharp';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { renderIcon } from './simplexcore-icon.mjs';
+import { renderIcon, SMALL } from './simplexcore-icon.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CONSOLE = join(ROOT, 'console');
@@ -20,6 +20,10 @@ for (const [file, size] of Object.entries(TILES)) {
   writeFileSync(join(ROOT, file), await renderIcon(path, size));
   console.log(file, size);
 }
+
+// The same tile for the console's own header, sidebar and sign-in (D36), at three times its largest size there.
+writeFileSync(join(CONSOLE, 'brand', 'simplexcore-tile.png'), await renderIcon(path, 168, SMALL));
+console.log('console/brand/simplexcore-tile.png', 168);
 
 const INK = { light: '#1d1d1b', dark: '#ffffff' };
 // The mark is 115 units tall around (62, 57.5); a 122-unit square leaves about 3% above and below it.
