@@ -102,6 +102,13 @@ test('the export: a Meta Business Suite CSV is read; anything else says why', ()
   assert.ok(readExport('', { today: '2026-12-19' }).problem);
 });
 
+test('a post\'s words are read from whichever column has them (D41)', () => {
+  const csv = ['Post ID,Title,Description,Publish time,Post type,Reactions', '1,Gumbo tonight,,12/18/2026 10:00,Photo,3', '2,Clip,A tour of the kitchen,12/17/2026 10:00,Video,3', '3,,,12/16/2026 10:00,Photo,3'].join('\n');
+  assert.deepEqual(readExport(csv, { today: '2026-12-19' }).posts.map((p) => p.text), ['Gumbo tonight', 'A tour of the kitchen', '']);
+  const taken = ['Title,Post type,Publish time,Type', 'Hello,Photo,12/18/2026 10:00,x'].join('\n');
+  assert.equal(readExport(taken, { today: '2026-12-19' }).posts[0].text, 'Hello');
+});
+
 test('a reading that stops at an earlier day: later posts are left out, and the days since are not a silence', () => {
   const csv = ['Post ID,Publish time,Description,Post type,Reactions,Comments,Shares',
     '1,12/18/2026 10:00,After the start,Photo,40,3,1', '2,12/12/2026 09:00,Before,Text,4,0,0', '3,12/06/2026 09:00,Before too,Photo,1,0,0', '4,09/15/2026 09:00,The first day read,Photo,1,0,0',

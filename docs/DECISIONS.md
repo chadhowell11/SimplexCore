@@ -416,3 +416,12 @@ The first reading is also the kickoff for good.
 - A file with no posts in those days is refused and nothing is saved, so the wrong export can't become the kickoff.
 - The reading, the printed kickoff report, the comparison and the feed (`through_day`, `kickoff_through`) say the period. The rules and points are
   unchanged, so parity with Restful holds. Followers stay today's count, since the posts export doesn't carry an earlier one.
+
+**D41 (2026-12-25) — A kickoff that couldn't be scored gives up its place.** The first real reading came back with 25 of 100 points checked: the
+AI's part was left out, no post showed its words, and the follower count wasn't given. It was still the kickoff for good (D14).
+- A kickoff with no score is withdrawn, with why, when the next reading is made, and that reading becomes the kickoff. A scored one keeps its
+  place until an operator withdraws it. Nothing is compared with a withdrawn kickoff. Migration 0012 changes only the index.
+- **"Set too low" is its own state** (`budget_small`), apart from "used up": a budget smaller than the most one call can cost never pays for one,
+  so waiting for next month doesn't help. The page shows the operator the setting and that it is in cents.
+- **A post's words** come from the first of the export's word columns that has any, post by post. Before, one column was picked for the whole
+  file, and a post whose words were in the other read as having none.
