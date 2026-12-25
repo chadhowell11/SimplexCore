@@ -16,6 +16,7 @@ import { scoreSocial as coreSocial } from '../lib/logic/presence/social.js';
 import { readSiteSignals as coreSignals } from '../lib/logic/presence/site.js';
 import { scorePresence as coreScore, termsFor, localSearches as coreSearches } from '../lib/logic/presence/score.js';
 import { PROFILES } from '../lib/logic/presence/profiles.js';
+import { fromRestful } from '../lib/logic/presence/import.js';
 import { SELLERS, pointsFor } from '../lib/logic/presence/sellers.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -57,6 +58,22 @@ for (const [i, { page, facts }] of cases.entries()) {
     if (diffs <= 5) console.log(`case ${i} differs:\n  Restful      ${JSON.stringify(rest)}\n  SimplexCore  ${JSON.stringify(core)}`);
   }
 }
+
+// A Restful scan brought in (D37) must read exactly as if it had been scored here: every result, whole.
+let importDiffs = 0;
+for (const [i, { page, facts }] of cases.entries()) {
+  const rFacts = { ...facts, website: facts.website.state === 'read' ? { ...facts.website, signals: S.readSiteSignals(page.html, page.url, page.headers) } : facts.website };
+  const rest = R.scorePresence(rFacts);
+  const got = fromRestful({ rubric_version: rest.version, score: rest.score, checked_points: rest.checkedPoints, checks: rest.checks, facts: rFacts });
+  const core = coreScore(toCoreFacts(facts, coreSignals(page.html, page.url, P, page.headers)), P);
+  const shape = (/** @type {any} */ res) => JSON.stringify([res.score, res.level, res.band, res.checkedPoints, res.pillars, res.fixes.map((/** @type {any} */ c) => c.key),
+    res.checks.map((/** @type {any} */ c) => [c.key, c.pillar, c.source, c.max, c.state, c.points, restDetail(c), (c.items || []).map((/** @type {any} */ x) => [x.key, x.rating, x.reason])])]);
+  if (got.problem !== null || shape(got.result) !== shape(core)) {
+    importDiffs++;
+    if (importDiffs <= 3) console.log(`import case ${i} differs: ${got.problem || `${shape(got.result)}\n  ${shape(core)}`}`);
+  }
+}
+console.log(`${cases.length} Restful scans brought in: ${cases.length - importDiffs} identical to a scan scored here, ${importDiffs} different.`);
 
 const searches = searchCases().map((x) => {
   const cuisine = R.cuisineOf(x.primaryType, x.types);
@@ -132,4 +149,4 @@ if (write) {
   writeFileSync(out2, `${JSON.stringify({ about: 'Restful\'s "How Restful can help" and "How Restful starts" on the seeded corpus (scripts/presence-parity.mjs). Do not edit by hand.', restful: hashOf([RP.PRESENCE_STRATEGY, RSS.SOCIAL_STRATEGY]), cases: strategy }, null, 0)}\n`);
   console.log(`Wrote ${out2}.`);
 }
-process.exit(diffs || searchDiffs || socialDiffs || strategyDiffs ? 1 : 0);
+process.exit(diffs || importDiffs || searchDiffs || socialDiffs || strategyDiffs ? 1 : 0);

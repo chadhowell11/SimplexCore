@@ -83,6 +83,9 @@ test('SimplexCore never writes to a platform: the reader is only used inside rea
   const uses = [...src.matchAll(/readOnly\(pool/g)].length;
   assert.ok(uses >= 2, 'both reads go through readOnly');
   assert.doesNotMatch(src, /pool\.query\(/, 'no direct query on a platform pool');
+  const imp = read(join(ROOT, 'lib', 'presence-import.js'));
+  assert.match(imp, /readOnly\(pool/, 'the baseline import reads through readOnly');
+  assert.doesNotMatch(imp, /pool\.query\(|IMPORT_PRODUCT\)\.query/, 'no direct query on a platform pool');
   for (const p of walk(join(ROOT, 'setup'), ['.sql'])) {
     const s = read(p).replace(/--[^\n]*/g, '');
     assert.doesNotMatch(s, /grant\s+(insert|update|delete|truncate|all)/i, `${rel(p)} grants only select`);

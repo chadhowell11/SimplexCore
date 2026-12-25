@@ -6,7 +6,8 @@ import { Router } from 'express';
 import { HttpError } from '../lib/errors.js';
 import { requireOperator } from '../lib/auth/session.js';
 import { collectPresence, findPlaces, presenceStatus, SourceError, isPlaceId, DESIGN_PURPOSE, SOCIAL_PURPOSE, readPosts } from '../lib/presence.js';
-import { saveScan, getScan, listScans, decideScan, linkTenant, unlinkTenant, setAutoApprove } from '../lib/presence-store.js';
+import { saveScan, getScan, listScans, decideScan, linkTenant, unlinkTenant, setAutoApprove, setSchedule } from '../lib/presence-store.js';
+import { listImports, importBaseline } from '../lib/presence-import.js';
 import { runSocial, getSocial, decideSocial } from '../lib/presence-social.js';
 import { profileList, profileFor } from '../lib/logic/presence/profiles.js';
 import { spentThisMonth } from '../lib/ai.js';
@@ -92,7 +93,18 @@ export function presenceRoutes(deps = {}) {
     }));
   }
 
-  // Monthly rescans (D15): approve this company's without reading them first, or not.
+  // Baselines a platform took before SimplexCore did (D37): what could be brought in, and bringing one in.
+  r.get('/imports', wrap(async (_req, res) => { res.json(await listImports()); }));
+  r.post('/imports/:tenant', wrap(async (req, res) => {
+    res.status(201).json(await importBaseline(String(req.params.tenant), { ...who(req), replace: (req.body || {}).replace === true }));
+  }));
+
+  // How often a business with a baseline is scanned again (D37).
+  r.put('/companies/:id/schedule', wrap(async (req, res) => {
+    res.json(await setSchedule(String(req.params.id), (req.body || {}).every, who(req)));
+  }));
+
+  // Scheduled rescans (D15): approve this company's without reading them first, or not.
   r.put('/companies/:id/auto-approve', wrap(async (req, res) => {
     res.json(await setAutoApprove(String(req.params.id), (req.body || {}).on, who(req)));
   }));

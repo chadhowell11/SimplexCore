@@ -458,3 +458,67 @@ test('the printed reports (D24): the one-pager and the kickoff in the seller\'s 
   const anon = await fetch(`${base}/api/presence/scans/${scan.id}/report`);
   assert.equal(anon.status, 401);
 });
+
+/* ---------------- baselines brought in from Restful, and the rescan schedule (D37) ---------------- */
+
+test('import: Restful\'s baseline arrives with its own date, score and checks, once, linked, and as the baseline', async () => {
+  assert.equal((await call('/api/presence/imports')).body.state, 'not_configured');
+  const { platformDb, pg } = await import('./_db.js');
+  const { restfulRow } = await import('../helpers/restful-row.js');
+  const { row } = restfulRow();
+  const { ownerUrl, readerUrl } = await platformDb('restful');
+  const o = new pg.Client({ connectionString: ownerUrl }); await o.connect();
+  const T1 = '00000000-0000-0000-0000-000000000001'; const T2 = '00000000-0000-0000-0000-000000000002';
+  const at = new Date(Date.now() - 12 * 86_400_000);
+  const add = (tenant, base, score, version = 3) => o.query(`insert into platform.presence_scans (tenant_id, is_baseline, created_at, place_id, name, website, rubric_version, score, checked_points, checks, facts)
+    values ($1,$2,$3,'ChIJ_import_1','Harbor Street Kitchen','https://www.harborstreetkitchen.example/',$4,$5,$6,$7,$8)`, [tenant, base, at, version, score, row.checked_points, JSON.stringify(row.checks), JSON.stringify(row.facts)]);
+  await add(T1, true, row.score); await add(T1, false, 12); await add(T2, true, row.score);
+  process.env.SXC_READER_RESTFUL = readerUrl;
+  try {
+    const l = (await call('/api/presence/imports')).body;
+    assert.deepEqual([l.state, l.baselines.map((b) => [b.tenant_id, b.score, b.scan_id, b.problem])], ['read', [[T1, row.score, null, null]]], 'baselines only, and never the showroom\'s invented one');
+    assert.equal((await fetch(`${base}/api/presence/imports`)).status, 401);
+    assert.equal((await call(`/api/presence/imports/${T2}`, { method: 'POST', body: {} })).body.code, 'NO_SUCH_BASELINE');
+
+    // This business was already scanned here, later, and that scan was made its baseline.
+    const later = await store.saveScan({ profile: (await import('../../lib/logic/presence/profiles.js')).PROFILES.restaurant, facts: { website: { state: 'none' } }, name: 'Harbor Street Kitchen (new)', website: 'https://harborstreetkitchen.example', placeId: 'ChIJ_import_1',
+      industry: { source: 'operator', why: null, confidence: null } }, { operatorId: opId });
+    await store.decideScan(String(later.scan.id), 'baseline', { operatorId: opId });
+    const no = await call(`/api/presence/imports/${T1}`, { method: 'POST', body: {} });
+    assert.deepEqual([no.status, no.body.code], [409, 'BASELINE_EXISTS']);
+    assert.equal((await q('select count(*)::int n from core.presence_scans where source = \'import\''))[0].n, 0, 'nothing half saved');
+
+    const yes = await call(`/api/presence/imports/${T1}`, { method: 'POST', body: { replace: true } });
+    assert.equal(yes.status, 201);
+    const s = yes.body.scan;
+    assert.deepEqual([s.score, s.source, s.status, s.is_baseline, new Date(s.created_at).getTime(), String(s.company_id), s.company_name],
+      [row.score, 'import', 'draft', true, at.getTime(), String(later.scan.company_id), 'Harbor Street Kitchen (new)']);
+    assert.deepEqual(s.result.checks.map((c) => [c.state, c.points, c.detail]), row.checks.map((c) => [c.state, c.points, c.detail]));
+    assert.deepEqual(yes.body.links.map((x) => [x.product_key, x.tenant_id]), [['restful', T1]]);
+    assert.equal((await q('select is_baseline from core.presence_scans where id = $1', [later.scan.id]))[0].is_baseline, false, 'the other scan is kept');
+    assert.equal((await call(`/api/presence/imports/${T1}`, { method: 'POST', body: { replace: true } })).body.code, 'ALREADY_IMPORTED');
+    assert.equal((await call('/api/presence/imports')).body.baselines[0].scan_id, String(s.id));
+    assert.equal((await q('select detail from core.audit_log where action = \'presence.import\''))[0].detail.to.score, row.score);
+    assert.equal((await o.query('select count(*)::int n from platform.presence_scans')).rows[0].n, 3, 'Restful keeps its rows');
+    assert.equal((await call(`/api/presence/scans/${s.id}/report`)).status, 200, 'it prints');
+
+    // The schedule: this company's, audited, and what decides whether it is due.
+    const cid = String(s.company_id);
+    const due = async (now) => (await store.rescansDue(now)).some((c) => c.id === cid);
+    const later40 = new Date(at.getTime() + 40 * 86_400_000);
+    assert.equal(yes.body.company.rescan_every, 'monthly', 'as before, unless someone picks');
+    assert.equal(await due(later40), true);
+    assert.equal((await call(`/api/presence/companies/${cid}/schedule`, { method: 'PUT', body: { every: 'hourly' } })).status, 400);
+    assert.equal((await call(`/api/presence/companies/${cid}/schedule`, { method: 'PUT', body: { every: 'off' } })).status, 200);
+    assert.equal(await due(later40), false);
+    assert.equal((await call(`/api/presence/scans/${s.id}`)).body.trend.next_rescan, null);
+    await call(`/api/presence/companies/${cid}/schedule`, { method: 'PUT', body: { every: 'weekly' } });
+    assert.equal(await due(new Date(at.getTime() + 7 * 86_400_000)), true, 'a week on');
+    assert.deepEqual((await q('select detail from core.audit_log where action = \'presence.schedule\' order by id desc limit 1'))[0].detail, { from: { rescan_every: 'off' }, to: { rescan_every: 'weekly' } });
+
+    // Before the owner runs the new setup script, the view isn't there: its own state, never "no baselines".
+    await o.query('drop view simplexcore.presence_baselines');
+    assert.equal((await call('/api/presence/imports')).body.state, 'needs_setup');
+    assert.equal((await call(`/api/presence/imports/${T1}`, { method: 'POST', body: {} })).body.code, 'IMPORT_NEEDS_SETUP');
+  } finally { delete process.env.SXC_READER_RESTFUL; await o.end(); }
+});
