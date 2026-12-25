@@ -1,6 +1,6 @@
 // Makes the console's icons. Run after changing the mark: `node scripts/make-icons.mjs`. The results are committed.
-// - Home screen (UI-UX-STANDARD §6.7), from console/icon.svg: square PNGs with no transparency, since iOS shows
-//   transparency as black.
+// - Home screen and app (D35; UI-UX-STANDARD §3.3, §6.7): the mark black on black with a lit edge, drawn by
+//   simplexcore-icon.mjs. Square PNGs with no transparency, since iOS shows transparency as black.
 // - Browser tab (D26), from docs/brand/simplexit-mark.svg: the mark alone on no background, dark for a light tab bar and
 //   white for a dark one. favicon.svg holds both and switches itself; the two PNGs are for browsers that don't show SVG
 //   favicons, and console/js/head.js picks between them.
@@ -8,19 +8,20 @@ import sharp from 'sharp';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { renderIcon } from './simplexcore-icon.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CONSOLE = join(ROOT, 'console');
-const svg = readFileSync(join(CONSOLE, 'icon.svg'));
-const OUT = { 'apple-touch-icon.png': 180, 'icon-192.png': 192, 'icon-512.png': 512 };
-for (const [file, size] of Object.entries(OUT)) {
-  await sharp(svg, { density: 300 }).resize(size, size).flatten({ background: '#ffffff' }).removeAlpha().png().toFile(join(CONSOLE, file));
+const path = readFileSync(join(ROOT, 'docs', 'brand', 'simplexit-mark.svg'), 'utf8').match(/ d="([^"]+)"/)?.[1];
+if (!path) throw new Error('docs/brand/simplexit-mark.svg has no path');
+
+const TILES = { 'console/apple-touch-icon.png': 180, 'console/icon-192.png': 192, 'console/icon-512.png': 512, 'docs/brand/simplexcore-icon-1024.png': 1024 };
+for (const [file, size] of Object.entries(TILES)) {
+  writeFileSync(join(ROOT, file), await renderIcon(path, size));
   console.log(file, size);
 }
 
 const INK = { light: '#1d1d1b', dark: '#ffffff' };
-const path = readFileSync(join(ROOT, 'docs', 'brand', 'simplexit-mark.svg'), 'utf8').match(/ d="([^"]+)"/)?.[1];
-if (!path) throw new Error('docs/brand/simplexit-mark.svg has no path');
 // The mark is 115 units tall around (62, 57.5); a 122-unit square leaves about 3% above and below it.
 const tab = (style) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="1 -3.5 122 122">
   <style>${style}</style>

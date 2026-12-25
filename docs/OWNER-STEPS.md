@@ -102,10 +102,12 @@ Nothing to set.
 
 ## 4b. The console on your iPhone (PR 8)
 Nothing to set.
-- [ ] *Test:* open the console in Safari on your iPhone, **Share > Add to Home Screen**. Expect the teal "S" icon and
+- [ ] *Test:* open the console in Safari on your iPhone, **Share > Add to Home Screen**. Expect the black-on-black S icon (D35) and
       the name SimplexCore. Open it from the home screen: it opens on its own, without Safari's bars, so sign in once
       there (a home-screen app keeps its own sign-in, separate from Safari). Tap a field: the page must not zoom. Open
       the menu: it sits under the top bar, and Sign out is reachable above the home bar.
+- [ ] *New icon (D35):* iOS keeps the picture it saved, so remove SimplexCore from your home screen, open the console in Safari and
+      add it again. Look at it in light and dark mode: the S should be just visible in both.
 
 ## 4c. Fewer codes, longer sign-ins (D19)
 Nothing to set; the migration runs on deploy.
