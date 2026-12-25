@@ -227,9 +227,11 @@ To change the password later: step 4 with a new one, then step 8 with the new ad
 in the platform's SQL editor: `drop schema simplexcore cascade; drop role simplexcore_reader;` then delete its
 `SXC_READER_*` key on Render.
 
-- [ ] *When a platform is ready to show scores to its tenants* (a separate change to that platform, after your go):
-      make a key with `openssl rand -hex 32` and set it as `SXC_FEED_KEY_RESTFUL` (or `_TATAMIWAY`, `_MORPHSIGHT`)
-      here and on that platform. Until then every platform's feed is off.
+- [ ] *Restful's scores and scans (D38), once Restful's own change is merged:* make a key with `openssl rand -hex 32`. On Render, set
+      it as `SXC_FEED_KEY_RESTFUL` on **SimplexCore** first, then as `TS_CORE_PRESENCE_KEY` on **Restful's web service and
+      its nightly job**. Until both are set, Restful goes on scanning for itself and nothing changes.
+- [ ] *When another platform is ready to show scores to its tenants* (a separate change to that platform, after your go):
+      the same with `SXC_FEED_KEY_TATAMIWAY` or `_MORPHSIGHT`. Until then its feed is off.
 
 ## 6. The Core Kit packages (D17)
 Nothing to set: no platform uses the packages yet, and nothing here changes a platform.

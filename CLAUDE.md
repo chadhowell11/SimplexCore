@@ -13,6 +13,8 @@ Every platform has live production users. Until the owner says otherwise for a n
 - **A platform may also send counts here [Added by D27, 2026-12-22].** The one door is `/collect/v1/*`, with that platform's own
   key: daily counts and a finished day's totals, never an event about one visit or person. SimplexCore still never writes to
   a platform. Only a `directory` platform can send; OwnHealth is refused even with a key set.
+- **A platform may also ask for a Presence scan [Added by D38, 2026-12-25]:** `POST /feed/v1/presence/<product>/requests`, with
+  its feed key: a business's name, town and website, never a person. The scan is a draft like any other.
 - A platform is read in exactly two ways: its public health URL, and the `simplexcore.*` views that the owner
   installs with `setup/<platform>.sql` (role `simplexcore_reader`, SELECT only, read-only transactions, 15 s timeout).
 - **OwnHealth is counts only** ~~health-only~~ **[Amended by D21, 2026-12-21]**. It is a HIPAA platform: its setup

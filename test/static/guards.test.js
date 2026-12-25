@@ -159,6 +159,18 @@ test('Results never changes the Presence Score: the scoring code knows nothing o
   assert.deepEqual(walk(join(ROOT, 'lib', 'logic', 'presence'), ['.js']).filter((p) => re.test(read(p))).map(rel), []);
 });
 
+// Scan requests (D38): the key comes before the body, and no column could hold a person.
+test('a platform asks for a scan with its key first, and a request holds a business, never a person (D38)', () => {
+  const feed = read(join(ROOT, 'routes', 'feed.js'));
+  const writes = [...feed.matchAll(/r\.(?:post|put|patch|delete)\('([^']+)', (\w+), (express\.json)?/g)];
+  assert.deepEqual(writes.map((m) => [m[1], m[2], Boolean(m[3])]), [['/v1/presence/:product/requests', 'requireFeedKey', true]]);
+  assert.match(read(join(ROOT, 'app.js')), /app\.use\('\/feed', feedRoutes\(\)\);/, 'no body parser in front of the feed');
+  const personal = (sql) => [...sql.replace(/--[^\n]*/g, '').matchAll(/^\s+(\w*(?:email|phone|contact|person|owner|ip|agent)\w*)\s+(?:text|inet|jsonb)/gm)].map((m) => m[1]);
+  const sql = read(join(ROOT, 'migrations', '0010_presence_requests.sql'));
+  assert.deepEqual(personal(sql.replace('  city         text', '  email        text,\n  city         text')), ['email'], 'control');
+  assert.deepEqual(personal(sql), []);
+});
+
 // Meta (D31): one file talks to Meta, a platform's key is checked before a body is read, a token is only stored
 // sealed, a post's words are never stored, and OwnHealth is never offered a key.
 test('only lib/meta.js calls Meta (D31)', () => {

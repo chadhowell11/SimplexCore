@@ -1,4 +1,4 @@
-// Drives bringing in a Restful baseline and the rescan schedule (D37) in Chromium at 1280 and 390 wide, with page errors
+// Drives bringing in a Restful baseline, the rescan schedule (D37) and the scans platforms ask for (D38) in Chromium at 1280 and 390 wide, with page errors
 // and console errors captured, against fresh databases on the dev Postgres (npm run db:dev) with invented restaurants.
 //   node scripts/probe-presence-import.mjs [--shots <dir>]
 import { createRequire } from 'node:module';
@@ -74,7 +74,7 @@ for (const [width, height, label, tenant] of [[1280, 900, 'desktop', 'Harbor Str
   delete process.env.SXC_READER_RESTFUL;
   await page.goto(`${base}/presence`);
   await page.waitForSelector('#scans-title');
-  check(await page.locator('#imports, #importSetup').count() === 0 && !errors.length, `${label} (control): with no Restful address the page is as before ${errors.join(' | ')}`);
+  check(await page.locator('#imports, #importSetup, #requests').count() === 0 && !errors.length, `${label} (control): with no Restful address the page is as before ${errors.join(' | ')}`);
 
   process.env.SXC_READER_RESTFUL = readerUrl;
   await page.reload();
@@ -100,6 +100,18 @@ for (const [width, height, label, tenant] of [[1280, 900, 'desktop', 'Harbor Str
   await page.click('text=Clear baseline');
   check(/Clear the baseline\?/.test(await page.textContent('dialog[open]')), `${label}: clearing a baseline asks first`);
   await page.keyboard.press('Escape');
+  // Scans a platform asked for (D38): none, no panel; one waiting and one failed, and trying the failed one again.
+  await q(`insert into core.presence_requests (product_key, ref, kind, name, state, attempts, last_error, finished_at) values
+    ('restful', $1, 'demo_request', 'Waiting Cafe', 'waiting', 0, null, null), ('restful', $2, 'demo_request', 'Failed Cafe', 'failed', 3, 'Google is down', now())`, [`w-${label}`, `f-${label}`]);
+  await page.goto(`${base}/presence`);
+  await page.waitForSelector('#requests');
+  check(/Waiting to be scanned/.test(await page.textContent('#requests')) && /Couldn't be scanned: Google is down/.test(await page.textContent('#requests')), `${label}: what is waiting and what failed, with why`);
+  check(await fits(), `${label}: the requests fit`);
+  await shot('requests');
+  await page.locator('#requests button').click();
+  await page.waitForFunction(() => { const r = document.querySelector('#requests'); return r && !r.querySelector('button') && document.readyState === 'complete'; });
+  check((await q("select state from core.presence_requests where ref = $1", [`f-${label}`]))[0].state === 'waiting', `${label}: Try again puts it back in line`);
+  await q('delete from core.presence_requests');
   await page.goto(`${base}/presence`);
   await page.waitForSelector('#scans-title');
   check(await page.locator('#imports li', { hasText: tenant }).count() === 0, `${label}: once here it is no longer offered`);

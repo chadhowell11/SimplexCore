@@ -384,3 +384,18 @@ onto Restful", and "the ability to schedule the presence scan to record a trend 
 - Google's details in it go 30 days after the scan was made, as in Restful. The score and each check's result stay.
 - **Schedule:** every week (Mondays), month (the 1st, still the default), quarter, or never, at 09:00 UTC. The stored source stays
   `monthly` for any scheduled rescan, and the auto-approve choice covers them all.
+
+**D38 (2026-12-25) — A platform can ask for a scan, and the feed carries what a tenant's page shows.** The owner chose to move Restful's
+Presence Score here and retire its scanner. Two scans happen only in Restful today (a demo request, a new sign-up), and its
+restaurants' page shows things the feed didn't carry.
+- **One new door**, `POST /feed/v1/presence/<product>/requests`, with the feed key the platform already needs, so the owner sets one
+  key, not two. It takes a business's name, town and website and refuses any other field, so a requester's name or email can't arrive.
+  This amends "the one door is `/collect/v1/*`" (D27). OwnHealth is refused even with a key.
+- **Kept, then scanned.** The platform is answered at once; the monitor scans each in turn and tries a failure again after 5 minutes and an
+  hour. The platform's own `ref` makes asking twice one request. At most 60 a day per platform, because each spends Google and AI budget.
+- **Still a draft.** Nothing a platform asks for is shown to anyone until an operator approves it. A sign-up's scan is its baseline, linked to
+  its tenant; an existing baseline is never replaced.
+- **The feed** adds the site read, the address, the local searches (names, never Google's ids), why each check matters, the design items,
+  and when the next scan is.
+- **Rescans follow the business onto its new site**, as Restful's did: the linked tenant's verified primary address once it is live. A rescan
+  also stays with its company when the address changed; before this, a business with no Google listing would have become a second company.
