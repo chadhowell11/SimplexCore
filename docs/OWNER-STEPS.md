@@ -229,8 +229,8 @@ in the platform's SQL editor: `drop schema simplexcore cascade; drop role simple
 
 - [x] *Restful's scores and scans (D38)* (25 Dec): one key, as `SXC_FEED_KEY_RESTFUL` on **SimplexCore** and `TS_CORE_PRESENCE_KEY` on
       **Restful's web service**. Restful's own scanner is removed; SimplexCore does all the scanning.
-- [ ] *Check:* open **Presence** in Restful's console. Expect **Connected**. **Key refused** means the two values differ.
-- [ ] *Clean up, after that check:* on Render, delete `TS_PRESENCE_GOOGLE_KEY` and `TS_PRESENCE_ENABLED` from Restful, and `TS_CORE_PRESENCE_KEY`
+- [x] *Check* (25 Dec, Connected): open **Presence** in Restful's console. Expect **Connected**. **Key refused** means the two values differ.
+- [x] *Clean up, after that check* (25 Dec): on Render, delete `TS_PRESENCE_GOOGLE_KEY` and `TS_PRESENCE_ENABLED` from Restful, and `TS_CORE_PRESENCE_KEY`
       from its nightly job. Keep the Google key itself if SimplexCore uses the same one.
 - [ ] *When another platform is ready to show scores to its tenants* (a separate change to that platform, after your go):
       the same with `SXC_FEED_KEY_TATAMIWAY` or `_MORPHSIGHT`. Until then its feed is off.
