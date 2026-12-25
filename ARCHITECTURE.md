@@ -171,7 +171,7 @@ Presence Score (its D330, D335, D343) and made to work for any industry.
   `presence_social`, its own monthly budget). Restful's Social score then scores four parts (consistency 20,
   engagement 25, content mix 35, quality 20) with the profile's words. A missing follower count, comments column or
   readable AI answer leaves its checks out, never a miss; under 40 checkable points there is no score. Kept beside the
-  Presence Score, never in it. The company's first reading is its kickoff and later ones are compared with it (like
+  Presence Score, never in it. The company's first reading with a score is its kickoff (D41: an unscored or withdrawn one gives up its place) and later ones are compared with it (like
   with like only). **Last day to read** (D40) scores the 90 days up to an earlier day as if it were that day, so a kickoff
   can stop before the marketing began; a file with no posts in those days is refused. Draft until approved; the feed carries the latest approved one.
 - **Baselines from Restful** (D37, `lib/presence-import.js`, `lib/logic/presence/import.js`, migration 0009). Read from

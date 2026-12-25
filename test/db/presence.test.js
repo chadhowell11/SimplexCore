@@ -222,9 +222,13 @@ test('the design budget holds: a used-up month is its own state and no call is m
   const before = calls.ai;
   try {
     const found = await presence.collectPresence({ placeId: PLACE_ID }, { site: SITE });
-    assert.equal(found.gathered.design.state, 'budget');
+    assert.equal(found.gathered.design.state, 'budget_small', 'a budget that could never pay for one is set too low, not used up');
     assert.equal(calls.ai, before);
   } finally { delete process.env.SXC_PRESENCE_AI_CENTS; }
+  const month = `${new Date().toISOString().slice(0, 7)}-01`;
+  const spent = (await q("insert into core.ai_usage (purpose, month, reserved_micros) values ('presence_design', $1, 25000000) returning id", [month]))[0].id;
+  try { assert.equal((await presence.collectPresence({ placeId: PLACE_ID }, { site: SITE })).gathered.design.state, 'budget'); assert.equal(calls.ai, before); }
+  finally { await q('update core.ai_usage set reserved_micros = 0 where id = $1', [spent]); }
 });
 
 test('baseline and comparison; Google\'s details are dropped after 30 days, the score stays', async () => {
@@ -329,6 +333,25 @@ test('social: a kickoff can stop before the marketing began: the days since are 
   assert.equal(again.body.compare.kickoff_through, through);
 });
 
+test('social: a kickoff with no score gives its place to the next reading; a scored one keeps it until withdrawn (D41)', async () => {
+  const companyId = String((await q('insert into core.companies (name, industry) values ($1, $2) returning id', ['Second Try', 'restaurant']))[0].id);
+  const post = (body) => call(`/api/presence/companies/${companyId}/social`, { method: 'POST', body: { csv: exportCsv(24), ...body } });
+  process.env.SXC_PRESENCE_AI_CENTS = '25';
+  let first;
+  try { first = (await post({ followers: '' })).body; } finally { delete process.env.SXC_PRESENCE_AI_CENTS; }
+  assert.deepEqual([first.kind, first.score, first.ai.state], ['kickoff', null, 'budget_small'], 'the control: too little to score');
+  const second = (await post({ followers: '900' })).body;
+  assert.equal(second.kind, 'kickoff');
+  assert.ok(second.score > 0);
+  const was = (await call(`/api/presence/social/${first.id}`)).body;
+  assert.deepEqual([was.status, was.withdraw_reason], ['withdrawn', 'Replaced by a newer reading: it had no score.']);
+  const third = (await post({ followers: '950' })).body;
+  assert.deepEqual([third.kind, third.compare.kickoff_id], ['recheck', second.id], 'a scored kickoff keeps its place');
+  assert.equal((await call(`/api/presence/social/${second.id}/withdraw`, { method: 'POST', body: { reason: 'Wrong days.' } })).status, 200);
+  assert.equal((await call(`/api/presence/social/${third.id}`)).body.compare, null, 'nothing is compared with a withdrawn kickoff');
+  assert.equal((await post({ followers: '900' })).body.kind, 'kickoff');
+});
+
 test('social: a file that isn\'t an export, a bad follower count, a missing company and an oversized body each say why', async () => {
   const companyId = (await store.getScan(scanId)).scan.company_id;
   const post = (id, body) => call(`/api/presence/companies/${id}/social`, { method: 'POST', body });
@@ -352,7 +375,7 @@ test('social: the AI\'s budget, switched off and not configured are their own st
   process.env.SXC_PRESENCE_AI_CENTS = '0';
   try {
     const r = await call(`/api/presence/companies/${companyId}/social`, { method: 'POST', body: { csv: exportCsv(24), followers: '900' } });
-    assert.equal(r.body.ai.state, 'budget');
+    assert.equal(r.body.ai.state, 'budget_small');
     assert.equal(r.body.checks.find((c) => c.key === 'quality').state, 'unknown');
     assert.ok(r.body.score !== null, 'consistency and engagement still score');
   } finally { delete process.env.SXC_PRESENCE_AI_CENTS; }

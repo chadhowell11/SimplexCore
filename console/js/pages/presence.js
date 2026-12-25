@@ -21,7 +21,7 @@ const CHECK = { pass: ['good', 'Yes'], partial: ['warn', 'Partly'], fail: ['bad'
 const checkChip = (s) => { const [c, t] = CHECK[s] || ['plain', s]; return h('span', { class: `chip ${c}` }, t); };
 const bandClass = (score) => (score == null ? 'plain' : score >= 80 ? 'good' : score >= 70 ? 'warn' : 'bad');
 const SOURCE_WORDS = { read: 'Read', none: 'Not given', not_configured: 'Not connected on this server', off: 'Switched off', unreachable: 'Couldn\'t be read',
-  absent: 'None of its own', not_found: 'Not found', budget: 'This month\'s budget is used up', refused: 'Declined', bad: 'Unreadable answer' };
+  absent: 'None of its own', not_found: 'Not found', budget: 'This month\'s budget is used up', budget_small: 'The monthly budget is set too low', refused: 'Declined', bad: 'Unreadable answer' };
 const sourceLine = (label, s) => h('li', {}, h('strong', {}, `${label}: `), SOURCE_WORDS[s && s.state] || (s && s.state) || 'Not checked', s && s.why ? ` (${s.why})` : '');
 const err = (box, e) => { box.textContent = e.message; box.hidden = false; };
 
@@ -318,7 +318,7 @@ function trendPanel(d) {
 
 /* ---------------- the social deep-dive (D14) ---------------- */
 
-const SOCIAL_STATE = { read: 'Read by the AI', off: 'AI switched off', not_configured: 'AI not connected', budget: 'AI budget used up', refused: 'AI declined', bad: 'Unreadable AI answer', unreachable: 'AI didn\'t answer', none: 'No posts to read' };
+const SOCIAL_STATE = { read: 'Read by the AI', off: 'AI switched off', not_configured: 'AI not connected', budget: 'AI budget used up', budget_small: 'AI budget set too low', refused: 'AI declined', bad: 'Unreadable AI answer', unreachable: 'AI didn\'t answer', none: 'No posts to read' };
 
 function socialPanel(d) {
   const c = d.company;
@@ -331,7 +331,7 @@ function socialPanel(d) {
   const saySpan = () => {
     const last = through.value || today;
     const first = new Date(Date.parse(`${last}T00:00:00Z`) - 89 * 86_400_000).toISOString().slice(0, 10);
-    span.textContent = `Reads ${dayOnly(first)} to ${dayOnly(last)}. Export those days.${d.social.length ? '' : ' The first reading is kept as the kickoff.'}`;
+    span.textContent = `Reads ${dayOnly(first)} to ${dayOnly(last)}. Export those days.${d.social.some((r) => r.kind === 'kickoff' && r.status !== 'withdrawn' && r.score != null) ? '' : ' The first reading with a score is kept as the kickoff.'}`;
   };
   through.addEventListener('input', saySpan);
   saySpan();
@@ -394,7 +394,8 @@ async function showSocial(id) {
         v.withdrawn_at ? ` Withdrawn ${when(v.withdrawn_at)}: ${v.withdraw_reason}` : ''),
       h('p', { class: 'small' }, `${v.posts} post${v.posts === 1 ? '' : 's'} in the ${v.through_day ? `${v.window_days} days to ${dayOnly(v.through_day)}` : `last ${v.window_days} days`}`, v.followers != null ? `, ${Number(v.followers).toLocaleString()} followers` : ', followers not given',
         `. Scored as a ${String(v.profile_label).toLowerCase()}. `, h('strong', {}, `${SOCIAL_STATE[v.ai.state] || v.ai.state}.`), v.ai.why ? ` ${v.ai.why}` : ''),
-      v.score == null ? h('div', { class: 'notice warn' }, `Only ${v.checked_points} of 100 points could be checked, too few to score.`) : null,
+      v.ai.state === 'budget_small' ? h('div', { class: 'notice warn', id: 'budgetSmall' }, `SXC_PRESENCE_AI_CENTS on the server is ${status.budgetCents}, which is $${(status.budgetCents / 100).toFixed(2)} a month. It is counted in cents: 2500 is $25. Raise or remove it, then read the export again.`) : null,
+      v.score == null ? h('div', { class: 'notice warn' }, `Only ${v.checked_points} of 100 points could be checked, too few to score.${v.kind === 'kickoff' && v.status !== 'withdrawn' ? ' The next reading takes its place as the kickoff.' : ''}`) : null,
       h('div', { class: 'toolbar' }, actions), errBox));
 
   const parts = h('div', { class: 'pillars' }, v.parts.map((p) => {
