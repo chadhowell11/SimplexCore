@@ -13,7 +13,8 @@ if (problems.length) throw new Error(problems.join('; '));
 const shell = createShell({
   nav: NAV, groups: GROUPS, themeKey: 'kit-demo-theme',
   brand: { name: 'Demo Bistro', mark: 'D' },
-  me: async () => ({ name: 'Sam Example' }),
+  me: async () => ({ name: 'Sam Example', role: 'Owner' }),
+  signOut: async () => {}, accountItems: [{ icon: 'settings', label: 'My account', onclick: () => alertDialog('My account', 'Your name, email and password.') }],
   helpHref: (e) => `#help-${e.key}`,
 });
 
