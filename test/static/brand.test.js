@@ -29,24 +29,24 @@ test('the header and sign-in use the black tile (D36), never the plain mark or t
   }
 });
 
-/** Luminance (0 to 255) of an image's opaque pixels, and whether its corner is see-through. */
-async function ink(input) {
-  const { data, info } = await sharp(input).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  let sum = 0; let n = 0;
-  for (let i = 0; i < data.length; i += info.channels) if (data[i + 3] === 255) { sum += (data[i] + data[i + 1] + data[i + 2]) / 3; n++; }
-  return { size: [info.width, info.height], lum: n ? sum / n : null, clear: data[3] === 0 };
+/** An image's share of pixels bright enough to show the mark, its average grey, its border's grey and its corner's alpha. */
+async function tabIcon(input, size = 64) {
+  const { data, info } = await sharp(await sharp(input).resize(size, size).png().toBuffer()).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const at = (x, y) => (y * info.width + x) * 4;
+  let sum = 0; let n = 0; let lit = 0;
+  const m = Math.ceil(size / 12); // inside the border
+  for (let y = m; y < size - m; y++) for (let x = m; x < size - m; x++) { const v = data[at(x, y)]; sum += v; n++; if (v > 110) lit++; }
+  return { size: (await sharp(input).metadata()).width, mean: sum / n, lit: lit / n, border: data[at(Math.floor(size / 2), size === 64 ? 1 : 0)], corner: data[3] };
 }
 
-test('the tab icon is dark for a light tab bar and white for a dark one, on no background (D26)', async () => {
-  const tile = await ink('console/icon-192.png');
-  assert.equal(tile.clear, false, 'control: the home-screen tile is not see-through');
-  const [light, dark] = [await ink('console/favicon-light.png'), await ink('console/favicon-dark.png')];
-  for (const i of [light, dark]) { assert.deepEqual(i.size, [64, 64]); assert.equal(i.clear, true); }
-  assert.ok(light.lum < 60, `light: ${light.lum}`);
-  assert.ok(dark.lum > 240, `dark: ${dark.lum}`);
-  const svg = read('console/favicon.svg');
-  assert.match(svg, /path\{fill:#1d1d1b\}@media \(prefers-color-scheme:dark\)\{path\{fill:#ffffff\}\}/);
-  assert.doesNotMatch(svg, /<rect/);
+test('the tab icon is the black tile, its mark readable at 16 px, with a border on a dark tab bar (D39)', async () => {
+  const [light, dark] = [await tabIcon('console/favicon-light.png'), await tabIcon('console/favicon-dark.png')];
+  for (const i of [light, dark]) { assert.equal(i.size, 64); assert.equal(i.corner, 0, 'round corners'); assert.ok(i.mean < 80, `black: ${i.mean}`); }
+  assert.ok(light.border < 40 && dark.border > 70, `borders: ${light.border}, ${dark.border}`);
+  const lit = async (f) => (await tabIcon(f, 16)).lit;
+  assert.ok(await lit('console/favicon-dark.png') > 0.15, `lit at 16 px: ${await lit('console/favicon-dark.png')}`);
+  assert.ok(await lit('console/apple-touch-icon.png') < 0.02, 'control: the home-screen icon shrunk to 16 px is a blank square');
+  assert.match(read('console/favicon.svg'), /rect\{stroke:#0e0e0e\}@media \(prefers-color-scheme:dark\)\{rect\{stroke:#5a5a5a\}\}/);
 });
 
 /** Greys of a tile: its average, its brightest pixel, and the share of pixels bright enough to show the mark's edge. */
@@ -66,7 +66,8 @@ test('the SimplexCore icon is black on black with an edge you can just see, at e
   assert.equal(blackOnBlack(await tileGreys('docs/brand/previous/simplexcore-icon-white-512.png')), false, 'control: white tile');
   const blank = await sharp({ create: { width: 180, height: 180, channels: 3, background: '#161616' } }).png().toBuffer();
   assert.equal(blackOnBlack(await tileGreys(blank)), false, 'control: no mark');
-  const company = await sharp(blank).composite([{ input: 'console/favicon-dark.png' }]).png().toBuffer();
+  const white = await sharp(Buffer.from(read('docs/brand/simplexit-mark.svg').replace('#1d1d1b', '#ffffff'))).png().toBuffer();
+  const company = await sharp(blank).composite([{ input: white }]).png().toBuffer();
   assert.equal(blackOnBlack(await tileGreys(company)), false, 'control: white on black');
   for (const f of ['console/apple-touch-icon.png', 'console/icon-192.png', 'console/icon-512.png', 'docs/brand/simplexcore-icon-1024.png']) {
     const t = await tileGreys(f);
