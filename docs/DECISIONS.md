@@ -370,3 +370,17 @@ core.simplexit.ai system as well." The phone top bar, the sidebar (open and fold
 instead of the plain mark in the text colour, which amends D22 and D35's last point. It is the same tile in both themes.
 - `console/brand/simplexcore-tile.png` is drawn for that size (`SMALL` in `scripts/simplexcore-icon.mjs`); `brandTile()` shows it.
 - `brandMark()` stays for what SimplexIT itself signs, the printed reports. The browser tab keeps the plain mark (D26).
+
+**D37 (2026-12-24) — Restful's baselines are brought into SimplexCore, and each business has a rescan schedule.** Owner: "import the
+existing baseline presence score... to make sure we preserve the baseline readout that we took before moving the restaurant website
+onto Restful", and "the ability to schedule the presence scan to record a trend over time."
+- **Read, never written.** A fourth view in `setup/restful.sql`, `simplexcore.presence_baselines`, for the reader that already exists. The
+  owner runs it. The showroom's baseline is invented and is left out of the view.
+- **A copy, not a new score.** The date, the score and every check are Restful's. Its rubric 3 and the restaurant profile give the same
+  answers (D12; `scripts/presence-parity.mjs` now checks 1,500 imports whole), so the trend can continue from it. A row scored by other
+  rules, or whose points don't add up, is refused with why.
+- It arrives as a draft (the approval gate is unchanged), as the baseline, linked to its tenant. An existing baseline is replaced only on a
+  yes, and that scan is kept. Clearing or replacing any baseline now asks first.
+- Google's details in it go 30 days after the scan was made, as in Restful. The score and each check's result stay.
+- **Schedule:** every week (Mondays), month (the 1st, still the default), quarter, or never, at 09:00 UTC. The stored source stays
+  `monthly` for any scheduled rescan, and the auto-approve choice covers them all.

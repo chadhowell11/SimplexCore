@@ -98,6 +98,8 @@ Node 22, Express 5, ESM, `pg`. No build step; the console is vanilla ES modules.
 | `POST /api/presence/scans/:id/approve`, `/withdraw` `{reason}`, `/baseline`, `/unbaseline` | Conditional on the current status (409), audited |
 | `GET /api/presence/scans/:id/report?brand=`, `/companies/:id/kickoff?brand=` | The printed one-pager and kickoff report (D24), in a seller's brand (§5c); read-only |
 | `PUT`, `DELETE /api/presence/links/:product/:tenant` `{companyId}` | Which company a platform tenant is (audited; 409 for a health-only platform). The console picks the tenant from `GET /api/tenants` (D20, `console/js/tenant-choices.js`), or takes a typed id when the list can't be read |
+| `GET /api/presence/imports`, `POST /api/presence/imports/:tenant` `{replace?}` | Restful's own baselines (D37): the list with its read state (`read`, `not_configured`, `needs_setup`, `failed`), and bringing one in (409 `BASELINE_EXISTS` until `replace`, `ALREADY_IMPORTED`, `IMPORT_REFUSED`) |
+| `PUT /api/presence/companies/:id/schedule` `{every}` | How often it is scanned again: `off`, `weekly`, `monthly`, `quarterly` (D37) |
 | `GET /feed/v1/presence/:product/:tenant` | For platforms, not operators: `Authorization: Bearer <SXC_FEED_KEY_<PRODUCT>>` (§5c) |
 | `GET /feed/v1/traffic/:product/:tenant?days=` | For platforms, with `SXC_TRAFFIC_KEY_<PRODUCT>`: one tenant's website report, never admin use (§5e) |
 | `POST /collect/v1/counts/:product`, `PUT /collect/v1/days/:product/:day` | For platforms, same key, checked before the body is read: a batch of counts (202, or 200 for a repeat); a finished day's totals (§5e) |
@@ -162,8 +164,11 @@ Presence Score (its D330, D335, D343) and made to work for any industry.
   readable AI answer leaves its checks out, never a miss; under 40 checkable points there is no score. Kept beside the
   Presence Score, never in it. The company's first reading is its kickoff and later ones are compared with it (like
   with like only). Draft until approved; the feed carries the latest approved one.
-- **Monthly rescans** (D15, `lib/presence-rescans.js`, `lib/logic/presence/trend.js`). A company with a baseline is
-  rescanned once a calendar month (UTC), the way its baseline was (its listing, its website, the baseline's industry),
+- **Baselines from Restful** (D37, `lib/presence-import.js`, `lib/logic/presence/import.js`, migration 0009). Read from
+  `simplexcore.presence_baselines` (`setup/restful.sql`) and copied on an operator's press with the scan's own date, score and
+  checks (`source 'import'`, `imported_product`, `imported_id`); refused when the rules differ or the points don't add up.
+- **Scheduled rescans** (D15, D37, `lib/presence-rescans.js`, `lib/logic/presence/trend.js`). A company with a baseline is
+  rescanned on its schedule (`companies.rescan_every`: weekly from Monday, monthly by default, quarterly or off; UTC), the way its baseline was (its listing, its website, the baseline's industry),
   by the monitor at 09:00 UTC under its own lock. A failed rescan stays due for the next day. Each rescan is a draft,
   unless the operator ticked auto-approve for that company and it has a score. The report's **Over time** panel draws
   every scan scored the same way from the baseline on; the feed's `trend` is approved scans only.

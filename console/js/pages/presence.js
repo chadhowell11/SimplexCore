@@ -1,5 +1,5 @@
 // The Presence Score (D11): scan any business, read its report, approve it for the platforms, and link it to a tenant.
-// A list of scans, one scan's report at ?scan=<id> (with its trend over the monthly rescans, D15), and one social
+// A list of scans, one scan's report at ?scan=<id> (with its trend over the scheduled rescans, D15, D37), and one social
 // deep-dive at ?social=<id> (D14). Their printed reports, in the selling platform's brand (D24): a scan's one-pager at
 // ?report=<id> and a business's kickoff report at ?kickoff=<company> (presence-print.js).
 import { initPage, showLoadError } from '../shell.js';
@@ -90,6 +90,33 @@ function scanForm(onDone) {
   return form;
 }
 
+/** Baselines Restful took before SimplexCore did (D37). Quiet once every one is here. */
+async function importsPanel() {
+  let d;
+  try { d = await apiFetch('/api/presence/imports'); } catch (e) { return h('div', { class: 'notice warn' }, `Restful's baselines couldn't be checked: ${e.message}`); }
+  if (d.state === 'not_configured') return null;
+  if (d.state === 'needs_setup') return h('div', { class: 'notice note', id: 'importSetup' }, h('strong', {}, 'Restful has baselines to bring in. '), 'Run setup/restful.sql again in Restful\'s Supabase first (OWNER-STEPS section 4d).');
+  if (d.state === 'failed') return h('div', { class: 'notice warn' }, 'Restful\'s baselines couldn\'t be read just now. Reload to try again.');
+  const todo = d.baselines.filter((b) => !b.scan_id);
+  if (!todo.length) return null;
+  const errBox = h('p', { class: 'err', role: 'alert', hidden: true });
+  const bring = async (b, replace) => {
+    try { const r = await apiFetch(`/api/presence/imports/${encodeURIComponent(b.tenant_id)}`, { method: 'POST', body: { replace } }); location.assign(`?scan=${r.scan.id}`); }
+    catch (e) {
+      if (e.code !== 'BASELINE_EXISTS' || replace) { err(errBox, e); return; }
+      if (await confirmDialog('Replace the baseline here?', `${e.message} Restful's takes its place. Both scans are kept.`, 'Replace')) await bring(b, true);
+    }
+  };
+  return h('section', { class: 'panel', id: 'imports', 'aria-labelledby': 'imports-title' }, h('h2', { id: 'imports-title' }, 'Baselines in Restful'),
+    h('p', { class: 'small muted' }, 'Taken in Restful before the restaurant\'s new website. Bringing one in copies it here with its own date, score and checks; Restful keeps its copy.'),
+    h('ul', { class: 'plain-list' }, todo.map((b) => {
+      const btn = h('button', { class: 'btn', type: 'button', disabled: Boolean(b.problem) }, 'Bring in');
+      btn.addEventListener('click', () => { errBox.hidden = true; withBtn(btn, 'Bringing in…', () => bring(b, false)); });
+      return h('li', { class: 'row' }, h('span', { class: 'grow' }, h('strong', {}, b.tenant_name), ` · ${b.score ?? 'Not scored'} · ${day(b.created_at)}`,
+        b.problem ? h('div', { class: 'small muted' }, `Can't be brought in: ${b.problem}.`) : null), btn);
+    })), errBox);
+}
+
 async function showList() {
   const list = h('div');
   const load = async (search = '') => {
@@ -107,7 +134,8 @@ async function showList() {
   const box = h('input', { type: 'search', placeholder: 'Search scans by name or website', 'aria-label': 'Search scans' });
   let t;
   box.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => load(box.value.trim()).catch((e) => showLoadError(list, e)), 250); });
-  body.replaceChildren(...setupNotices(), scanForm((id) => { location.assign(`?scan=${id}`); }),
+  const imports = await importsPanel();
+  body.replaceChildren(...[...setupNotices(), scanForm((id) => { location.assign(`?scan=${id}`); }), imports].filter(Boolean),
     h('section', { 'aria-labelledby': 'scans-title' }, h('h2', { id: 'scans-title', class: 'section-title' }, 'Scans'), h('div', { class: 'toolbar' }, h('div', { class: 'grow' }, box)), list));
   await load();
 }
@@ -158,7 +186,9 @@ async function showScan(id) {
   const actions = [];
   if (s.status === 'draft' && s.score != null) actions.push(act('Approve', 'Approving…', 'approve', null, ['Approve this scan?', 'Platforms whose tenant is linked to this business will be able to show it this score.']));
   if (s.status !== 'withdrawn') actions.push(act('Withdraw', 'Withdrawing…', 'withdraw', async () => { const reason = await withdrawDialog(); return reason ? { reason } : null; }));
-  if (s.status !== 'withdrawn') actions.push(s.is_baseline ? act('Clear baseline', 'Saving…', 'unbaseline') : act('Make baseline', 'Saving…', 'baseline'));
+  if (s.status !== 'withdrawn') actions.push(s.is_baseline
+    ? act('Clear baseline', 'Saving…', 'unbaseline', null, ['Clear the baseline?', 'Nothing will be compared with this scan, and scheduled rescans stop until another baseline is chosen. The scan itself is kept.'])
+    : act('Make baseline', 'Saving…', 'baseline', null, d.baseline ? ['Replace the baseline?', `The scan of ${day(d.baseline.created_at)} (${d.baseline.score ?? 'not scored'}) stops being the baseline, and later scans are compared with this one instead. Both scans are kept.`] : null));
 
   // Scan again, optionally as another industry.
   const again = industrySelect(s.profile_key, false);
@@ -176,7 +206,8 @@ async function showScan(id) {
     h('div', { class: 'grow' },
       h('h2', {}, s.company_name), s.company_website ? h('div', { class: 'mono small' }, s.company_website) : null,
       h('p', { class: 'small' }, statusChip(s.status), ' ', s.is_baseline ? h('span', { class: 'chip note' }, 'Baseline') : null,
-        ` Scanned ${when(s.created_at)}${s.created_by_email ? ` by ${s.created_by_email}` : ''}.`,
+        ` Scanned ${when(s.created_at)}${s.source === 'import' ? ' in Restful' : s.created_by_email ? ` by ${s.created_by_email}` : ''}.`,
+        s.imported_at ? ` Brought in ${when(s.imported_at)}.` : '',
         s.approved_at ? ` Approved ${when(s.approved_at)}${s.approved_by_email ? ` by ${s.approved_by_email}` : ''}.` : '',
         s.withdrawn_at ? ` Withdrawn ${when(s.withdrawn_at)}: ${s.withdraw_reason}` : ''),
       h('p', { class: 'small' }, h('strong', {}, `Industry: ${industryName(s.profile_key)}. `),
@@ -221,9 +252,10 @@ async function showScan(id) {
   body.querySelectorAll('.meter .fill').forEach((el) => { el.style.width = `${el.dataset.pct}%`; });
 }
 
-/* ---------------- over time: the monthly rescans (D15) ---------------- */
+/* ---------------- over time: the scheduled rescans (D15, D37) ---------------- */
 
-const SOURCE_LABEL = { console: 'Scan', monthly: 'Monthly rescan' };
+const SOURCE_LABEL = { console: 'Scan', monthly: 'Scheduled rescan', import: 'Brought in from Restful' };
+const EVERY = [['off', 'Never'], ['weekly', 'Every week (Mondays)'], ['monthly', 'Every month (the 1st)'], ['quarterly', 'Every 3 months']];
 
 function trendPanel(d) {
   const t = d.trend; const c = d.company;
@@ -237,11 +269,20 @@ function trendPanel(d) {
     catch (e) { auto.checked = !want; err(errBox, e); }
     finally { auto.disabled = false; }
   });
-  const next = t.next_rescan === null ? 'Make a scan the baseline to rescan this business once a month.'
-    : t.next_rescan === 'due' ? 'Its monthly rescan is due and runs in the next morning\'s rescans (09:00 UTC).'
-      : `Next monthly rescan: ${day(t.next_rescan)}.`;
+  const every = h('select', { id: 'rescanEvery', 'aria-label': 'Scan again' }, EVERY.map(([k, label]) => h('option', { value: k, selected: k === c.rescan_every }, label)));
+  every.addEventListener('change', async () => {
+    errBox.hidden = true;
+    every.disabled = true;
+    try { await apiFetch(`/api/presence/companies/${c.id}/schedule`, { method: 'PUT', body: { every: every.value } }); await showScan(d.scan.id); }
+    catch (e) { every.value = c.rescan_every; every.disabled = false; err(errBox, e); }
+  });
+  const next = c.rescan_every === 'off' ? 'Not scanned again on its own.'
+    : t.next_rescan === null ? 'Make a scan the baseline to start the scheduled rescans.'
+      : t.next_rescan === 'due' ? 'A rescan is due and runs in the next morning\'s rescans (09:00 UTC).'
+        : `Next rescan: ${new Date(t.next_rescan).toLocaleDateString(undefined, { timeZone: 'UTC', year: 'numeric', month: 'short', day: 'numeric' })}.`;
   const max = 100;
   return h('div', { class: 'panel', 'aria-labelledby': 'trend-title' }, h('h2', { id: 'trend-title' }, 'Over time'),
+    h('div', { class: 'row' }, h('label', { class: 'field' }, 'Scan again', every)),
     h('p', { class: 'small' }, next, t.change != null ? h('strong', {}, ` Since the baseline: ${t.change >= 0 ? '+' : ''}${t.change}.`) : ''),
     t.points.length ? h('ol', { class: 'trend' }, t.points.map((p) => h('li', { class: p.id === String(d.scan.id) ? 'here' : '' },
       h('a', { href: `?scan=${p.id}`, class: 'trend-day' }, day(p.created_at)),
@@ -251,7 +292,7 @@ function trendPanel(d) {
       h('span', { class: 'small muted' }, `${SOURCE_LABEL[p.source] || p.source}${p.baseline ? ' · baseline' : ''}`), statusChip(p.status))))
       : h('p', { class: 'muted' }, 'No scans scored this way yet.'),
     t.older ? h('p', { class: 'small muted' }, `${t.older} other scan${t.older === 1 ? ' was' : 's were'} scored under another industry or older rules and ${t.older === 1 ? 'isn\'t' : 'aren\'t'} drawn here.`) : null,
-    h('label', { class: 'check-row' }, auto, h('span', {}, h('strong', {}, 'Approve this business\'s monthly rescans automatically. '),
+    h('label', { class: 'check-row' }, auto, h('span', {}, h('strong', {}, 'Approve this business\'s scheduled rescans automatically. '),
       'Off: each rescan waits as a draft for you. On: a rescan with a score is approved as soon as it runs, and linked platforms show it.')),
     errBox);
 }

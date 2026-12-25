@@ -7,7 +7,7 @@ import { socialCorpus, hashOf } from '../helpers/presence-corpus.js';
 import { scoreSocial, socialAnswer, postsSchema, postsSystem, categoryKeys, SOCIAL_CHECKS, SOCIAL_PARTS, SOCIAL_RUBRIC_VERSION, aiSelection } from '../../lib/logic/presence/social.js';
 import { readExport, WINDOW_DAYS } from '../../lib/logic/presence/socialExport.js';
 import { PROFILES, PROFILE_KEYS } from '../../lib/logic/presence/profiles.js';
-import { rescanDue, trendPoints, monthStart, nextMonthStart } from '../../lib/logic/presence/trend.js';
+import { rescanDue, trendPoints, monthStart, nextMonthStart, periodStart, nextPeriodStart } from '../../lib/logic/presence/trend.js';
 import { followersOf, socialView } from '../../lib/presence-social.js';
 
 const FIX = JSON.parse(readFileSync(new URL('../fixtures/presence-parity.json', import.meta.url), 'utf8'));
@@ -155,4 +155,17 @@ test('trend: like with like from the baseline on; a null score is a gap; withdra
   const none = trendPoints({ scans: scans.slice(0, 1), version: 1, profile: 'restaurant', profileVersion: 1 });
   assert.equal(none.baseline, null);
   assert.equal(none.change, null);
+});
+
+test('rescan schedule (D37): weekly from Monday, monthly, quarterly, or never', () => {
+  const at = (every, d) => [periodStart(every, new Date(d)), nextPeriodStart(every, new Date(d))].map((x) => x && x.toISOString().slice(0, 10));
+  assert.deepEqual(at('weekly', '2026-12-24T09:00:00Z'), ['2026-12-21', '2026-12-28'], 'a Thursday');
+  assert.deepEqual(at('weekly', '2026-12-27T23:59:00Z'), ['2026-12-21', '2026-12-28'], 'Sunday ends the week');
+  assert.deepEqual(at('weekly', '2027-01-01T00:00:00Z'), ['2026-12-28', '2027-01-04'], 'across the year');
+  assert.deepEqual(at('monthly', '2026-12-24T09:00:00Z'), ['2026-12-01', '2027-01-01']);
+  assert.deepEqual(at('quarterly', '2026-12-24T09:00:00Z'), ['2026-10-01', '2027-01-01']);
+  assert.deepEqual(at('off', '2026-12-24T09:00:00Z'), [null, null]);
+  const scans = [{ created_at: '2026-12-13T23:30:00Z', source: 'import', is_baseline: true }];
+  const now = new Date('2026-12-24T09:00:00Z');
+  assert.deepEqual(['off', 'weekly', 'monthly', 'quarterly'].map((every) => rescanDue({ now, scans, every })), [false, true, false, false]);
 });

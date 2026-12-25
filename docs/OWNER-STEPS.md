@@ -117,6 +117,24 @@ Nothing to set; the migration runs on deploy.
       and press **Turn codes off**. Remembering your own devices is usually enough; with codes off your password alone
       opens the console from anywhere.
 
+## 4d. Baselines from Restful, and the rescan schedule (D37)
+The migration runs on deploy. One step in Restful's database: a fourth read-only view for the same `simplexcore_reader` login.
+It changes no table or row, and the reader's password stays as it is.
+- [ ] **Add the view.** Restful's Supabase project > **SQL Editor** > new query, paste this and **Run** (it is the last view in
+      `setup/restful.sql`; running that whole file again does the same):
+      ```sql
+      create or replace view simplexcore.presence_baselines as
+      select s.id::text as scan_id, s.tenant_id::text as tenant_id, t.name as tenant_name, s.created_at, s.place_id, s.name, s.website,
+             s.rubric_version, s.score, s.checked_points, s.checks, s.facts, s.google_dropped_at
+        from platform.presence_scans s join platform.tenants t on t.id = s.tenant_id
+       where s.is_baseline and t.status <> 'archived' and t.slug <> 'resteasy';
+      revoke all on simplexcore.presence_baselines from public;
+      grant select on simplexcore.presence_baselines to simplexcore_reader;
+      ```
+- [ ] **Bring it in.** Open **Presence**: **Baselines in Restful** lists each one. Press **Bring in**. Expect the same score and date
+      as in Restful, marked **Baseline**, as a draft, already linked to its restaurant. If a later scan here was the baseline, it asks first.
+- [ ] *Pick how often it is scanned again:* on the scan, **Over time > Scan again** (every month unless you change it).
+
 ## 5. Platform data: tenants, domains and sign-in counts
 Your call per platform: Restful first, then TatamiWay, then MorphSight; OwnHealth last, counts only (its own notes
 below step 11). Each one is an additive
