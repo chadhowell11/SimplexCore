@@ -25,7 +25,8 @@ a { color: var(--accent); }
 
 .kit-layout { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; min-height: 100dvh; }
 .kit-content { min-width: 0; }
-.kit-side { background: var(--panel-bg); border-right: 1px solid var(--panel-line); padding: 18px 12px; display: flex; flex-direction: column; gap: 4px; }
+.kit-side { background: var(--panel-bg); border-right: 1px solid var(--panel-line); padding: 18px 12px 12px; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; z-index: 30; height: 100vh; height: 100dvh; }
+.kit-nav { flex: 1; min-height: 0; overflow-y: auto; }
 .kit-brand, .kit-brand-mini { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 15px; }
 .kit-brand { padding: 4px 10px 16px; }
 .mark { width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-weight: 700; flex: none; }
@@ -35,8 +36,25 @@ a { color: var(--accent); }
 .nav-group + .nav-group { margin-top: 10px; }
 .nav-group-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); padding: 6px 10px 4px; }
 .icon, .kit-nav svg { width: 18px; height: 18px; flex: none; }
-.kit-side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 6px; padding: 10px; border-top: 1px solid var(--panel-line); color: var(--muted); font-size: 12.5px; }
-.kit-side-foot .who { overflow-wrap: anywhere; }
+.kit-side-foot { flex: none; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--panel-line); }
+/* The account area (§2.12): one button with who is signed in; the list opens above it, and in the rail beside it. */
+.acct { position: relative; }
+.acct-btn { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 8px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.acct-btn:hover, .acct-btn[aria-expanded="true"] { background: var(--panel-2); border-color: var(--panel-line); }
+.acct-avatar { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 650; }
+.acct-who { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+.acct-who b, .acct-who small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.acct-who b { font-size: 14px; font-weight: 600; }
+.acct-who small { color: var(--muted); font-size: 12px; }
+.acct-chevron { width: 18px; height: 18px; color: var(--muted); }
+.acct-pop { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); z-index: 5; max-height: calc(100vh - 160px); max-height: calc(100dvh - 160px); overflow-y: auto; padding: 6px; border: 1px solid var(--panel-line); border-radius: 12px; background: var(--panel-bg); box-shadow: 0 10px 32px rgba(0,0,0,.28); }
+.acct-item { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.acct-item:hover, .acct-item:focus-visible { background: var(--panel-2); }
+.acct-item .icon { color: var(--muted); }
+.acct-label { flex: 1; }
+.acct-value { padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600; }
+.acct-item.separate { position: relative; margin-top: 13px; }
+.acct-item.separate::before { content: ''; position: absolute; left: 0; right: 0; top: -7px; border-top: 1px solid var(--panel-line); }
 .kit-main { padding: 24px 32px 48px; min-width: 0; }
 .kit-page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
 .kit-page-head h1 { margin: 0; font-size: 22px; font-weight: 650; }
@@ -101,11 +119,12 @@ dialog.kit-dialog .actions { display: flex; justify-content: flex-end; flex-wrap
     background: var(--panel-bg); border-bottom: 1px solid var(--panel-line); position: sticky; top: 0; z-index: 31; }
   .kit-menu-btn { margin-left: auto; min-width: 44px; min-height: 44px; padding: 0; }
   .kit-menu-btn svg { width: 24px; height: 24px; }
-  .kit-side { position: fixed; top: calc(var(--topbar-h) + env(safe-area-inset-top, 0px)); bottom: 0; left: 0;
+  .kit-side { position: fixed; top: calc(var(--topbar-h) + env(safe-area-inset-top, 0px)); bottom: 0; height: auto; left: 0;
     max-height: calc(100dvh - var(--topbar-h) - env(safe-area-inset-top, 0px)); width: min(280px, 85vw);
     padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
-    overflow-y: auto; z-index: 30; transform: translateX(-105%); transition: transform .2s; }
+    z-index: 30; transform: translateX(-105%); transition: transform .2s; }
   .kit-side .kit-brand { display: none; }
+  .acct-item { min-height: 44px; }
   .kit-side.open { transform: none; box-shadow: 12px 0 40px rgba(0,0,0,.4); }
   .kit-scrim { position: fixed; inset: 0; z-index: 29; background: rgba(0,0,0,.45); }
   /* iOS zooms into any field under 16 px and stays zoomed. */

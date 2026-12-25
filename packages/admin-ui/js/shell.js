@@ -7,6 +7,7 @@
 import { h } from './dom.js';
 import { icon } from './icons.js';
 import { withBtn } from './busy.js';
+import { accountMenu } from './account-menu.js';
 
 export function applyTheme(themeKey) {
   let t = 'dark';
@@ -17,10 +18,11 @@ export function applyTheme(themeKey) {
 /**
  * @param {{ nav: { key: string, href: string, label: string, icon: string, desc: string, group?: string, guide?: string }[],
  *   groups?: { key: string, label: string }[], brand: { name: string, mark?: string }, themeKey: string,
- *   me?: () => Promise<{ name?: string, email?: string } | null>, signOut?: () => Promise<unknown>, loginPath?: string,
- *   helpHref?: (entry: any) => string | null, footer?: () => Node[] }} o
+ *   me?: () => Promise<{ name?: string, email?: string, role?: string } | null>, signOut?: () => Promise<unknown>, loginPath?: string,
+ *   helpHref?: (entry: any) => string | null, footer?: () => Node[],
+ *   accountItems?: { icon: string, label: string, onclick: (btn: HTMLElement) => unknown, value?: () => string, keepOpen?: boolean, separate?: boolean }[] }} o
  */
-export function createShell({ nav, groups = [], brand, themeKey, me = async () => null, signOut = null, loginPath = '/login', helpHref = null, footer = () => [] }) {
+export function createShell({ nav, groups = [], brand, themeKey, me = async () => null, signOut = null, loginPath = '/login', helpHref = null, footer = () => [], accountItems = [] }) {
   applyTheme(themeKey);
   const mark = () => h('span', { class: 'mark', 'aria-hidden': 'true' }, brand.mark || brand.name.slice(0, 1));
 
@@ -42,14 +44,17 @@ export function createShell({ nav, groups = [], brand, themeKey, me = async () =
       h('div', { class: 'kit-brand' }, mark(), brand.name),
       h('div', { class: 'kit-nav' }, links(key)),
       h('div', { class: 'kit-side-foot' },
-        user ? h('span', { class: 'who' }, user.name || user.email || '') : null,
         footer(),
-        h('button', { class: 'btn ghost', type: 'button', onclick: () => {
-          const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-          try { localStorage.setItem(themeKey, next); } catch { /* not remembered */ }
-          applyTheme(themeKey);
-        } }, icon('theme'), 'Switch theme'),
-        signOut ? h('button', { class: 'btn ghost', type: 'button', onclick: (e) => withBtn(e.currentTarget, 'Signing out…', async () => { await signOut(); location.assign(loginPath); }) }, icon('signout'), 'Sign out') : null));
+        accountMenu({ name: (user && (user.name || user.email)) || 'Account', sub: (user && (user.role || (user.name && user.email))) || '', items: [
+          ...accountItems,
+          { icon: 'theme', label: 'Theme', keepOpen: true, value: () => (document.documentElement.dataset.theme === 'dark' ? 'Dark' : 'Light'), onclick: () => {
+            const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+            try { localStorage.setItem(themeKey, next); } catch { /* not remembered */ }
+            applyTheme(themeKey);
+            document.documentElement.dataset.theme = next;
+          } },
+          ...(signOut ? [{ icon: 'signout', label: 'Sign out', separate: true, keepOpen: true, onclick: (btn) => withBtn(btn, 'Signing out…', async () => { await signOut(); location.assign(loginPath); }) }] : []),
+        ] })));
     const help = helpHref ? helpHref(entry) : null;
     const head = h('div', { class: 'kit-page-head' },
       h('div', {}, h('h1', {}, entry.label), h('p', {}, entry.desc)),

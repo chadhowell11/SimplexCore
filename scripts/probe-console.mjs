@@ -49,7 +49,7 @@ const D = [['restful', 'harborstreet.example', 'harbor', true, 'active'], ['rest
 for (const [p, host, t, prim, state] of D) await q(`insert into core.domains (product_key, host, tenant_id, is_primary, state, verified_at, last_check_at, last_check_error, first_seen_at) values ($1,$2,$3,$4,$5, case when $5 = 'active' then now() - interval '20 days' end, now() - interval '1 hour', case when $5 = 'failed' then 'the certificate has expired' end, now() - interval '20 days')`, [p, host, t, prim, state]);
 const logo = (color, word) => sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="${word.length > 3 ? 120 : 400}"><text x="200" y="${word.length > 3 ? 90 : 270}" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="${word.length > 3 ? 88 : 220}" fill="${color}">${word}</text></svg>`)).png().toBuffer();
 const art = Object.fromEntries(await Promise.all(T.filter((t) => t[4]).map(async ([, id, , , c, w]) => [D.find((d) => d[2] === id && d[3])[1], await logoTile(await logo(c, w))])));
-await refreshLogos({ find: async ({ host }) => (art[host] ? { state: 'ok', png: art[host], why: null } : { state: 'none', png: null, why: 'the home page names no logo or icon' }) });
+await refreshLogos({ find: async ({ host }) => (art[host] ? { state: 'ok', png: art[host], why: null } : { state: 'none', png: null, why: 'the home page names no logo or icon' }), marks: async () => new Set() });
 for (const p of ['restful', 'tatamiway', 'morphsight', 'ownhealth']) {
   await q(`insert into core.product_status (product_key, state, since, last_checked_at, last_latency_ms) values ($1, 'up', now() - interval '3 days', now(), 84) on conflict (product_key) do update set state = 'up'`, [p]);
   await q(`insert into core.health_checks (product_key, checked_at, ok, http_status, latency_ms) select $1, now() - make_interval(mins => g), g <> 17, 200, 90 from generate_series(1, 70) g`, [p]);
@@ -136,6 +136,34 @@ async function drive(width, height, label, theme) {
   check(page.url() === `${base}/tenants`, `${at}: Back closes the drawer, not the page`);
   await page.goto(`${base}/tenants?open=tatamiway/river`); await page.waitForSelector('.drawer-part');
   check(/Riverside Karate/.test(await page.textContent('.drawer')), `${at}: a tenant's address opens it`);
+
+  // The account area: one button, a list that opens from it, the same on a phone and beside the folded rail.
+  const openSide = async () => { if (label === 'phone') { await page.click('.menu-btn'); await page.waitForTimeout(250); } };
+  const inView = (sel) => page.evaluate((s) => { const r = document.querySelector(s).getBoundingClientRect(); const top = document.elementFromPoint(r.right - 12, r.top + 20); return r.width >= 200 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && !!top && !!top.closest(s); }, sel);
+  const focused = () => page.evaluate(() => document.activeElement.textContent.trim());
+  await page.goto(`${base}/tenants`); await page.waitForSelector('.card'); await openSide();
+  check(await page.locator('.side-foot button:visible').count() === 1 && /Probe/.test(await page.textContent('.acct-btn')), `${at}: the sidebar's foot is one account button with the name`);
+  await page.click('.acct-btn');
+  check((await page.locator('.acct-item .acct-label').allTextContents()).join() === 'Theme,Change password,Sign-in settings,Sign out', `${at}: the account list`);
+  check(await inView('.acct-pop'), `${at}: the account list is whole and on top`);
+  if (shots) await page.screenshot({ path: join(shots, `account-${label}-${theme}.png`) });
+  check((await focused()).startsWith('Theme'), `${at}: opening it puts the focus on the first entry`);
+  await page.keyboard.press('ArrowUp'); check(await focused() === 'Sign out', `${at}: the arrow keys go round`);
+  await page.click('.acct-item:has-text("Theme")');
+  check(await page.getAttribute('html', 'data-theme') !== theme && (await page.textContent('.acct-value')).toLowerCase() !== theme && await page.locator('.acct-pop').isVisible(), `${at}: Theme switches and says which`);
+  await page.click('.acct-item:has-text("Theme")');
+  await page.keyboard.press('Escape');
+  check(await page.locator('.acct-pop').isHidden() && await page.evaluate(() => document.activeElement.className) === 'acct-btn' && (label !== 'phone' || await page.locator('.side.open').count() === 1), `${at}: Esc closes only the list and focus goes back`);
+  await page.click('.acct-btn'); await page.click('.nav-group >> nth=0');
+  check(await page.locator('.acct-pop').isHidden(), `${at}: a press elsewhere closes it`);
+  await page.goto(`${base}/tenants`); await page.waitForSelector('.card'); await openSide(); await page.click('.acct-btn'); await page.click('.acct-item:has-text("Change password")');
+  check(await page.locator('dialog[open]').isVisible() && await page.locator('.acct-pop').isHidden(), `${at}: Change password opens its window and the list closes`);
+  await page.keyboard.press('Escape');
+  if (label === 'desktop') {
+    await page.click('.side-fold'); await page.click('.acct-btn'); check(await inView('.acct-pop'), `${at}: the list opens at full width beside the rail`);
+    if (shots) await page.screenshot({ path: join(shots, `account-rail-${theme}.png`) });
+    await page.keyboard.press('Escape'); await page.click('.side-fold');
+  }
 
   // Editing a platform asks before it throws away what was typed.
   await page.goto(`${base}/products`); await page.waitForSelector('.card'); await page.click('[aria-label="Edit Restful"]');

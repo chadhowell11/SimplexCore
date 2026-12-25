@@ -107,8 +107,8 @@ sidebar from about 256 px to a 64 px rail of icons and back. In the rail:
 - the brand row stacks: the mark alone (a wide logo falls back to its mark or initial), the fold button under it;
 - each link is its icon alone, centred, keeping its name as its `title` (the tooltip and its accessible name); the
   active link keeps its tinted background;
-- group headings and the account's name hide (the name moves to a tooltip); account actions such as sign-out are
-  never hidden, they keep their icons.
+- group headings and the account's name hide (the name moves to a tooltip); the account area (§2.12) stays as its
+  avatar, and its list opens at full width beside the rail.
 
 The choice is a layout preference in `localStorage` (or a cookie for server-rendered apps), per browser and per area,
 applied by a one-line head script before first paint so there is no wide-then-narrow flash (§7.6). Phones never fold:
@@ -153,6 +153,29 @@ names as accessible names.
 A signed-out visit to a signed-in page goes to sign-in with `?redirect=<path and query>` and returns there after. The
 redirect is checked to be an in-app path.
 - From: MorphSight `proxy.ts`; Restful and TatamiWay sign-in pages.
+
+### 2.12 The account area: one button, a list that opens from it (must)
+Everything about the signed-in person's own account lives in one place: the foot of the sidebar, pinned so it is always
+in view while the nav above it scrolls. It is **one button**: a round avatar with their initials, their name in bold, a
+small muted line under it (their role, or their email), and an up-and-down chevron. Pressing it opens a list just above.
+Account controls are never laid out in the sidebar as separate buttons or links.
+
+The list, top to bottom, leaving out what a platform doesn't have:
+1. the platform's own entries: *My account*, *Plan and billing*, *Visit your website*, the platform console;
+2. **Theme**, with its current value at the right (*Dark* / *Light*); it switches in place and the list stays open;
+3. *Change password*, *Sign-in settings*;
+4. a line, then **Sign out**, always last.
+
+Each entry is a line icon and a label. Things about the business (its settings, staff, domains) are nav pages, not
+account entries. The button has `aria-haspopup="menu"` and `aria-expanded`, and is named "<name>: account menu". Opening
+moves the focus to the first entry; the arrow keys, Home and End move through it; Esc closes only the list and gives the
+focus back; a press elsewhere or Tab closes it. On a phone it sits at the foot of the menu drawer, entries 44 px tall.
+The sidebar itself must not clip the list: the nav scrolls, not the sidebar.
+- From: MorphSight `Sidebar.tsx` and TatamiWay `app-shell.js`; owner, 25 Dec 2026 ("an account area that has a pop up
+  kind of list ... This should be a standard for systems moving forward").
+- Copy from: the Core Kit `packages/admin-ui` (`js/account-menu.js`, the `.acct-*` rules in `css/kit.css`); the
+  SimplexCore console uses the same file.
+- Test: SimplexCore `test/static/ui-standard.test.js`, `scripts/probe-console.mjs`, `scripts/probe-admin-ui.mjs`.
 
 ---
 
@@ -512,6 +535,7 @@ is shown.
 |---|---|---|---|---|
 | Nav registry + page icons (§2.1, §2.3) | yes | yes | yes | yes (icons on a 28 px grid at 1.6, not 24 / 1.7) |
 | Sidebar brand row + rail (§2.6) | yes (the source) | no | yes | no |
+| Account area: one button, a list (§2.12) | no (name and Sign out side by side) | yes (a source) | yes (a source) | not checked |
 | Header band: icon tile, bottom border, tabs on it (§2.4) | yes (the source) | icon yes, band not checked | icon tile yes, band not checked | not checked |
 | Phone drawer under the top bar + named Back (§2.7, §2.8) | yes | drawer yes, named Back not confirmed | topbar + drawer | page flyout + site nav |
 | No emoji, enforced (§3.1) | rule only, no test found | test on the platform site only | rule not written down (a lock pill uses one) | yes (app purge was scoped separately, §100.6) |
@@ -546,6 +570,7 @@ row, the rail and the header band since D23.
 - [ ] Viewport meta with `viewport-fit=cover`; no zoom lock (§6.1).
 - [ ] Tokens file with panel, on-accent and status tokens; dark default; pre-paint theme script (§9, §7.6).
 - [ ] `[hidden] { display: none !important; }` (§4.5).
+- [ ] The account area at the foot of the sidebar: one button, a list that opens from it (§2.12).
 - [ ] Nav registry, `initPage`, page header band (icon tile left of the title, bottom border, tabs on it), tabs
   helper with the tab in the URL (§2.1–§2.5).
 - [ ] Sidebar brand row (mark, name, area line, fold button) and the 64 px rail, applied before first paint (§2.6).

@@ -129,9 +129,22 @@ test('the sidebar opens with the brand row and its fold button, and the fold app
   // The rail is desktop only and keeps the icons: it hides the labels, never the links or buttons.
   const rail = sheet.match(/@media \(min-width: 901px\) \{([\s\S]*?)\n\}/);
   assert.ok(rail && rail[1].includes(`html.${cls} .layout { grid-template-columns: 64px`));
-  assert.match(rail[1], new RegExp(`html\\.${cls} \\.side \\.label`));
-  assert.doesNotMatch(rail[1], /\.nav a[^{,]*\{[^}]*display:\s*none|\.side-foot \.btn[^{,]*\{[^}]*display:\s*none/);
+  assert.match(rail[1], new RegExp(`html\\.${cls} \\.nav \\.label`));
+  assert.doesNotMatch(rail[1], /\.nav a[^{,]*\{[^}]*display:\s*none|\.acct-(btn|avatar)[^{,]*\{[^}]*display:\s*none/);
   assert.match(sheet, /\.side \.side-head, \.side-fold \{ display: none; \}/, 'phones never fold');
+});
+
+test('the account area is one button that opens a list; no account control sits in the sidebar by itself (§2.12)', () => {
+  /** The foot holds the account menu and nothing else. */
+  const only = (src) => /h\('div', \{ class: 'side-foot' \}, accountMenu\(\{/.test(src) && !/h\('button'[^\n]*(Sign out|Change password|Switch theme)/.test(src);
+  assert.equal(only("h('div', { class: 'side-foot' }, whoEl, h('button', {}, 'Sign out'))"), false, 'control: the old list of buttons');
+  assert.equal(only("h('div', { class: 'side-foot' }, accountMenu({ name })), h('button', {}, 'Sign out')"), false, 'control: one left outside');
+  assert.equal(only(shell), true);
+  for (const label of ['Theme', 'Change password', 'Sign-in settings', 'Sign out']) assert.match(shell, new RegExp(`\\{ icon: '\\w+', label: '${label}'`));
+  // New systems get the same one from the Core Kit.
+  const kit = join(ROOT, 'packages', 'admin-ui');
+  assert.equal(read(join(kit, 'js', 'account-menu.js')), read(join(CONSOLE, 'js', 'account-menu.js')), 'the two copies are equal');
+  assert.match(read(join(kit, 'js', 'shell.js')), /accountMenu\(\{/);
 });
 
 test('every page has the List / Panels switch under its own key, and tenants are drawn with their logo (§2.5, D42)', async () => {
