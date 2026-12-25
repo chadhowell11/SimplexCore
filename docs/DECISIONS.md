@@ -406,3 +406,13 @@ black on black logo." Ends the exception in D35 and D36 and amends D26: the tab 
   bright edge. In dark mode the tile gets a thin grey border, because a black tile vanishes into a dark tab bar.
 - D26's way of switching stays: `favicon.svg` switches itself, `head.js` picks between the two PNGs. The links carry `?v=2`, because
   browsers hold on to an old tab icon; raise it with the next change.
+
+**D40 (2026-12-25) — A kickoff can stop before the marketing began.** The owner, about to read a business two weeks after its marketing started:
+the kickoff is meant to score the time before it, so should the export end earlier? Ending only the export wasn't enough. The score always
+ran to the day of the upload, so the days since were scored as a silence and as fewer posts a week, and the "before" came out too low.
+The first reading is also the kickoff for good.
+- **Last day to read** on the upload. The 90 days up to it are scored as if it were that day. Empty means today, as before.
+- Posts after it are left out even when the file has them, and counted. The form says which days to export.
+- A file with no posts in those days is refused and nothing is saved, so the wrong export can't become the kickoff.
+- The reading, the printed kickoff report, the comparison and the feed (`through_day`, `kickoff_through`) say the period. The rules and points are
+  unchanged, so parity with Restful holds. Followers stay today's count, since the posts export doesn't carry an earlier one.

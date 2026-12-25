@@ -72,7 +72,7 @@ Node 22, Express 5, ESM, `pg`. No build step; the console is vanilla ES modules.
 - Migration 0004 (D14, D15): `presence_social` (one reading of a company's last 90 days of Facebook posts: `kickoff` or
   `recheck`, the same draft/approved/withdrawn gate as a scan, rubric and profile versions, followers, score, parts,
   checks, the mix, the three best posts, a slim list of posts without their words, the export's columns and the AI's
-  state; the export itself is never kept) and `companies.auto_approve_monthly` (the operator's choice, per company).
+  state; the export itself is never kept; `through_day`, the last day read, migration 0011, null for the day it was made) and `companies.auto_approve_monthly` (the operator's choice, per company).
 - Migration 0007 (D27): `telemetry_daily` (counts per tenant, day, event and dimensions; `surface` site or admin, `role`
   only on admin), `telemetry_batches` (ids already applied, kept 48 hours), `telemetry_days` (a finished day per tenant and
   the platform's own totals), `telemetry_items` (item names, and the last day one couldn't be ordered online).
@@ -172,7 +172,8 @@ Presence Score (its D330, D335, D343) and made to work for any industry.
   engagement 25, content mix 35, quality 20) with the profile's words. A missing follower count, comments column or
   readable AI answer leaves its checks out, never a miss; under 40 checkable points there is no score. Kept beside the
   Presence Score, never in it. The company's first reading is its kickoff and later ones are compared with it (like
-  with like only). Draft until approved; the feed carries the latest approved one.
+  with like only). **Last day to read** (D40) scores the 90 days up to an earlier day as if it were that day, so a kickoff
+  can stop before the marketing began; a file with no posts in those days is refused. Draft until approved; the feed carries the latest approved one.
 - **Baselines from Restful** (D37, `lib/presence-import.js`, `lib/logic/presence/import.js`, migration 0009). Read from
   `simplexcore.presence_baselines` (`setup/restful.sql`) and copied on an operator's press with the scan's own date, score and
   checks (`source 'import'`, `imported_product`, `imported_id`); refused when the rules differ or the points don't add up.

@@ -302,6 +302,33 @@ test('social: a second reading is a recheck compared with the kickoff; the feed 
   assert.deepEqual(a, { from: { status: 'approved' }, to: { status: 'withdrawn', reason: 'Wrong page.' } });
 });
 
+test('social: a kickoff can stop before the marketing began: the days since are neither read nor counted as silence (D40)', async () => {
+  const companyId = String((await q('insert into core.companies (name, industry) values ($1, $2) returning id', ['Stops Early', 'restaurant']))[0].id);
+  const post = (body) => call(`/api/presence/companies/${companyId}/social`, { method: 'POST', body });
+  const through = day(20).toISOString().slice(0, 10);
+  // Posts every three days up to 21 days ago, then five of the marketing's own.
+  const rows = [...Array.from({ length: 5 }, (_, k) => [2 + k * 3, 'After']), ...Array.from({ length: 20 }, (_, k) => [21 + k * 3, 'Before'])];
+  const csv = (list) => ['Post ID,Publish time,Description,Post type,Reactions,Comments,Shares', ...list.map(([n, w], k) => `${k + 1},${mdy(day(n))},${w} post ${k},Photo,10,1,1`)].join('\n');
+  const count = async () => (await q('select count(*)::int n from core.presence_social where company_id = $1', [companyId]))[0].n;
+
+  assert.equal((await post({ csv: csv(rows), through: '2999-01-01' })).status, 400, 'not in the future');
+  const missed = await post({ csv: csv(rows.slice(0, 5)), through });
+  assert.equal(missed.status, 400);
+  assert.match(missed.body.message, /None of the file's posts are in the 90 days up to .* Nothing was saved/);
+  assert.equal(await count(), 0, 'a file for the wrong days never becomes the kickoff');
+
+  const r = await post({ csv: csv(rows), followers: '500', through });
+  assert.equal(r.status, 201, JSON.stringify(r.body));
+  assert.deepEqual([r.body.kind, r.body.through_day, r.body.posts, r.body.columns.later], ['kickoff', through, 20, 5]);
+  assert.match(r.body.checks.find((c) => c.key === 'longest_gap').detail, /Never more than 3 days/);
+  assert.ok(r.body.best.every((b) => !/After/.test(b.text)), 'none of the marketing\'s own posts');
+
+  const again = await post({ csv: csv(rows.slice(5)), followers: '500' });
+  assert.equal(again.body.through_day, null);
+  assert.match(again.body.checks.find((c) => c.key === 'longest_gap').detail, /21 days/, 'control: read up to today, the same posts end in a silence');
+  assert.equal(again.body.compare.kickoff_through, through);
+});
+
 test('social: a file that isn\'t an export, a bad follower count, a missing company and an oversized body each say why', async () => {
   const companyId = (await store.getScan(scanId)).scan.company_id;
   const post = (id, body) => call(`/api/presence/companies/${id}/social`, { method: 'POST', body });

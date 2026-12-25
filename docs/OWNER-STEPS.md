@@ -78,8 +78,9 @@ after `/healthz` shows `"db":"ok"` with the certificate. Leave it alone on the p
 
 ## 4. Social posts and monthly rescans (this PR)
 Nothing new to set: both use the keys from step 3.
-- [ ] *Test the social deep-dive:* in Meta Business Suite for a Page you manage, **Insights > Content > Export**, the
-      last 90 days, as CSV. On a scan's report, under **Social posts**, choose the file, type the Page's follower count,
+- [ ] *Test the social deep-dive:* in Meta Business Suite for a Page you manage, **Insights > Content > Export data** (Facebook, **Lifetime**, **Post**).
+      On a scan's report, under **Social posts**, the form says which days to export. For a business whose marketing has already
+      begun, set **Last day to read** to the day before it began (D40). Choose the file, type the Page's follower count,
       **Read the posts**. Expect a score out of 100, what the posts are about, and the posts people reacted to most.
       Then **Approve** it.
 - [ ] *Test monthly rescans:* on a scan's report press **Make baseline**. The **Over time** panel then says when the

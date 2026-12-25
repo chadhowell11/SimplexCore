@@ -85,7 +85,7 @@ export function presenceRoutes(deps = {}) {
   r.post('/companies/:id/social', wrap(async (req, res) => {
     if (!status().enabled) throw new HttpError(409, 'PRESENCE_OFF', 'Presence scans are switched off on this server (SXC_PRESENCE).');
     const b = req.body || {};
-    res.status(201).json(await runSocial({ companyId: String(req.params.id), csv: b.csv, followers: b.followers, ...who(req), read }));
+    res.status(201).json(await runSocial({ companyId: String(req.params.id), csv: b.csv, followers: b.followers, through: b.through, ...who(req), read }));
   }));
   r.get('/social/:id', wrap(async (req, res) => { res.json(await getSocial(String(req.params.id))); }));
   for (const action of /** @type {const} */ (['approve', 'withdraw'])) {

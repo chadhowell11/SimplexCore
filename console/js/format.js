@@ -12,6 +12,8 @@ export function ago(iso) {
 }
 export const when = (iso) => (iso ? new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '');
 export const day = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { dateStyle: 'medium' }) : '');
+/** A calendar day (YYYY-MM-DD) that has no time of its own, so no time zone may move it. @param {string} d */
+export const dayOnly = (d) => (d ? new Date(`${d}T00:00:00Z`).toLocaleDateString(undefined, { dateStyle: 'medium', timeZone: 'UTC' }) : '');
 export const num = (n) => (n == null ? '' : Number(n).toLocaleString());
 const HEALTH = {
   up: ['good', 'Up'], slow: ['warn', 'Slow'], degraded: ['warn', 'Failing checks'], down: ['bad', 'Down'], unknown: ['plain', 'Not checked yet'],

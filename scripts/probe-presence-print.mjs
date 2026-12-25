@@ -139,6 +139,28 @@ for (const [width, height, label] of [[1280, 900, 'desktop'], [390, 844, 'phone'
   await page.waitForSelector('#rpSheet');
   check(await page.locator('#rpNoSocial').count() === 1 && /Not read yet/.test(await page.textContent('[data-score-kind="social"]')), `${label}: no social reading is said, never a zero`);
 
+  // A kickoff that stops before the marketing began (D40), read through the page. The first width takes the kickoff.
+  await page.goto(`${base}/presence?scan=${school.scan.id}`);
+  const last = page.getByLabel('Last day to read');
+  await last.waitFor({ timeout: 8000 });
+  check(/^Reads .+ to .+\. Export those days\./.test(await page.locator('p[role="status"]', { hasText: 'Reads' }).textContent()), `${label}: the upload says which days to export`);
+  await last.fill('2026-01-31');
+  const said = await page.locator('p[role="status"]', { hasText: 'Reads' }).textContent();
+  check(/Nov 3, 2025 to Jan 31, 2026/.test(said), `${label}: the days follow the last day (${said})`);
+  await page.setInputFiles('input[type="file"]', { name: 'posts.csv', mimeType: 'text/csv', buffer: Buffer.from(['Post ID,Publish time,Description,Post type,Reactions,Comments,Shares',
+    ...Array.from({ length: 30 }, (_, k) => { const d = new Date(Date.UTC(2026, 1, 10) - k * 3 * 86_400_000).toISOString().slice(0, 10); return `${k + 1},${d} 10:00,Class post ${k},Photo,9,1,1`; })].join('\n')) });
+  await page.getByLabel('Followers on the Page').fill('800');
+  await shot('social-upload');
+  await page.getByRole('button', { name: 'Read the posts' }).click();
+  await page.waitForURL(/social=/);
+  await page.waitForSelector('.score-head');
+  check(/in the 90 days to Jan 31, 2026/.test(await page.textContent('.score-head')), `${label}: the reading says the days it covers`);
+  await shot('social-reading');
+  await page.goto(`${base}/presence?kickoff=${school.scan.company_id}`);
+  await page.waitForSelector('#rpRead');
+  check(/posts from the 90 days to Jan 31, 2026/.test(await page.textContent('#rpRead')) && /the 90 days to Jan 31, 2026/.test(await page.textContent('#rpHow')), `${label}: the printed kickoff says them too`);
+  await q('delete from core.presence_social where company_id = $1', [school.scan.company_id]);   // the next width starts clean
+
   await page.goto(`${base}/presence?report=999999`);
   await page.waitForSelector('.notice.bad, [role="alert"]');
   check(/no such scan/i.test(await page.textContent('body')), `${label}: a scan that doesn't exist says so`);
