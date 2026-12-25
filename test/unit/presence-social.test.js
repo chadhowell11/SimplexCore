@@ -8,7 +8,7 @@ import { scoreSocial, socialAnswer, postsSchema, postsSystem, categoryKeys, SOCI
 import { readExport, WINDOW_DAYS } from '../../lib/logic/presence/socialExport.js';
 import { PROFILES, PROFILE_KEYS } from '../../lib/logic/presence/profiles.js';
 import { rescanDue, trendPoints, monthStart, nextMonthStart, periodStart, nextPeriodStart } from '../../lib/logic/presence/trend.js';
-import { followersOf, socialView } from '../../lib/presence-social.js';
+import { followersOf, throughOf, socialView } from '../../lib/presence-social.js';
 
 const FIX = JSON.parse(readFileSync(new URL('../fixtures/presence-parity.json', import.meta.url), 'utf8'));
 const R = PROFILES.restaurant;
@@ -100,6 +100,24 @@ test('the export: a Meta Business Suite CSV is read; anything else says why', ()
   assert.equal(WINDOW_DAYS, 90);
   assert.ok(readExport('name,city\nA,B', { today: '2026-12-19' }).problem);
   assert.ok(readExport('', { today: '2026-12-19' }).problem);
+});
+
+test('a reading that stops at an earlier day: later posts are left out, and the days since are not a silence', () => {
+  const csv = ['Post ID,Publish time,Description,Post type,Reactions,Comments,Shares',
+    '1,12/18/2026 10:00,After the start,Photo,40,3,1', '2,12/12/2026 09:00,Before,Text,4,0,0', '3,12/06/2026 09:00,Before too,Photo,1,0,0', '4,09/15/2026 09:00,The first day read,Photo,1,0,0',
+    '5,09/14/2026 09:00,A day too old,Photo,1,0,0'].join('\n');
+  const ex = readExport(csv, { today: '2026-12-13' });
+  assert.deepEqual(ex.posts.map((p) => p.day), ['2026-12-12', '2026-12-06', '2026-09-15']);
+  assert.deepEqual([ex.later, ex.older], [1, 1]);
+  assert.equal(readExport(csv, { today: '2026-12-25' }).later, 0, 'control: read up to today, nothing is later');
+});
+
+test('the last day to read: a real day no later than today, or empty for today', () => {
+  assert.equal(throughOf('', '2026-12-25'), null);
+  assert.equal(throughOf(undefined, '2026-12-25'), null);
+  assert.equal(throughOf('2026-12-13', '2026-12-25'), '2026-12-13');
+  assert.equal(throughOf('2026-12-25', '2026-12-25'), '2026-12-25');
+  for (const bad of ['2026-12-26', '2026-02-30', '12/13/2026', 'soon', 20261213]) assert.throws(() => throughOf(bad, '2026-12-25'), (e) => e.status === 400, String(bad));
 });
 
 test('followers: digits with commas, or empty for not given; anything else is the operator\'s 400', () => {

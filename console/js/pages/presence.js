@@ -6,7 +6,7 @@ import { initPage, showLoadError } from '../shell.js';
 import { h } from '../dom.js';
 import { apiFetch } from '../api.js';
 import { withBtn } from '../btn.js';
-import { day, when } from '../format.js';
+import { day, dayOnly, when } from '../format.js';
 import { confirmDialog } from '../dialog.js';
 import { tenantChoices } from '../tenant-choices.js';
 import { resultsPanel } from './traffic-parts.js';
@@ -325,10 +325,22 @@ function socialPanel(d) {
   const errBox = h('p', { class: 'err', role: 'alert', hidden: true });
   const file = h('input', { type: 'file', accept: '.csv,text/csv', 'aria-label': 'Meta Business Suite export (CSV)', required: true });
   const followers = h('input', { type: 'text', inputmode: 'numeric', placeholder: 'e.g. 1,240', 'aria-label': 'Followers on the Page' });
+  const today = new Date().toISOString().slice(0, 10);
+  const through = h('input', { type: 'date', max: today, 'aria-label': 'Last day to read' });
+  const span = h('p', { class: 'small muted', role: 'status' });
+  const saySpan = () => {
+    const last = through.value || today;
+    const first = new Date(Date.parse(`${last}T00:00:00Z`) - 89 * 86_400_000).toISOString().slice(0, 10);
+    span.textContent = `Reads ${dayOnly(first)} to ${dayOnly(last)}. Export those days.${d.social.length ? '' : ' The first reading is kept as the kickoff.'}`;
+  };
+  through.addEventListener('input', saySpan);
+  saySpan();
   const go = h('button', { class: 'btn primary', type: 'submit', disabled: !status.enabled }, 'Read the posts');
   const form = h('form', { class: 'form' },
-    h('div', { class: 'row' }, h('label', { class: 'field grow' }, 'Posts export (CSV)', file, h('span', { class: 'hint' }, 'Meta Business Suite > Insights > Content > Export, the last 90 days.')),
+    h('div', { class: 'row' }, h('label', { class: 'field grow' }, 'Posts export (CSV)', file, h('span', { class: 'hint' }, 'Meta Business Suite > Insights > Content > Export data.')),
+      h('label', { class: 'field' }, 'Last day to read', through, h('span', { class: 'hint' }, 'Empty for today. For a kickoff, the day before the marketing began.')),
       h('label', { class: 'field' }, 'Followers', followers, h('span', { class: 'hint' }, 'From the Page. Optional.'))),
+    span,
     h('div', { class: 'toolbar' }, go, h('span', { class: 'small muted' }, `Scored as a ${industryName(c.industry).toLowerCase()}. Saved as a draft; the file itself isn't kept.`)), errBox);
   form.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -338,7 +350,7 @@ function socialPanel(d) {
     withBtn(go, 'Reading…', async () => {
       try {
         const csv = await f.text();
-        const r = await apiFetch(`/api/presence/companies/${c.id}/social`, { method: 'POST', body: { csv, followers: followers.value.trim() } });
+        const r = await apiFetch(`/api/presence/companies/${c.id}/social`, { method: 'POST', body: { csv, followers: followers.value.trim(), through: through.value } });
         location.assign(`?social=${r.id}`);
       } catch (x) { err(errBox, x); }
     });
@@ -380,7 +392,7 @@ async function showSocial(id) {
         ` Read ${when(v.created_at)}${v.created_by_email ? ` by ${v.created_by_email}` : ''}.`,
         v.approved_at ? ` Approved ${when(v.approved_at)}${v.approved_by_email ? ` by ${v.approved_by_email}` : ''}.` : '',
         v.withdrawn_at ? ` Withdrawn ${when(v.withdrawn_at)}: ${v.withdraw_reason}` : ''),
-      h('p', { class: 'small' }, `${v.posts} post${v.posts === 1 ? '' : 's'} in the last ${v.window_days} days`, v.followers != null ? `, ${Number(v.followers).toLocaleString()} followers` : ', followers not given',
+      h('p', { class: 'small' }, `${v.posts} post${v.posts === 1 ? '' : 's'} in the ${v.through_day ? `${v.window_days} days to ${dayOnly(v.through_day)}` : `last ${v.window_days} days`}`, v.followers != null ? `, ${Number(v.followers).toLocaleString()} followers` : ', followers not given',
         `. Scored as a ${String(v.profile_label).toLowerCase()}. `, h('strong', {}, `${SOCIAL_STATE[v.ai.state] || v.ai.state}.`), v.ai.why ? ` ${v.ai.why}` : ''),
       v.score == null ? h('div', { class: 'notice warn' }, `Only ${v.checked_points} of 100 points could be checked, too few to score.`) : null,
       h('div', { class: 'toolbar' }, actions), errBox));
@@ -392,7 +404,7 @@ async function showSocial(id) {
   }));
 
   const cmp = v.compare ? h('div', { class: 'panel' }, h('h2', {}, 'Since the kickoff'),
-    h('p', {}, `Kickoff ${v.compare.kickoff_score} on ${day(v.compare.kickoff_at)}, now ${v.score} (${v.compare.delta >= 0 ? '+' : ''}${v.compare.delta}).`),
+    h('p', {}, `Kickoff ${v.compare.kickoff_score} ${v.compare.kickoff_through ? `for the days to ${dayOnly(v.compare.kickoff_through)}` : `on ${day(v.compare.kickoff_at)}`}, now ${v.score} (${v.compare.delta >= 0 ? '+' : ''}${v.compare.delta}).`),
     h('ul', { class: 'plain-list' }, v.compare.parts.map((p) => h('li', {}, h('strong', {}, `${p.label}: `), p.before == null || p.after == null ? 'not compared' : `${p.before}% to ${p.after}%`)))) : null;
 
   const fixes = h('div', { class: 'panel' }, h('h2', {}, 'What would help most'), v.fixes.length

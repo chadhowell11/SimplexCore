@@ -205,7 +205,7 @@ function kickoff(k) {
   const s = k.social ? { ...k.social, noun: k.industry.noun } : null; const b = k.baseline; const meta = k.meta;
   const words = (score) => { const g = levelOf(meta.scale, score); return g ? g.words : ''; };
   const read = s ? [
-    `${s.posts} posts from the last ${s.window_days} days${s.columns && s.columns.first_day ? `, the first on ${fmtDay(s.columns.first_day)}` : ''}`,
+    `${s.posts} posts from the ${s.through_day ? `${s.window_days} days to ${fmtDay(s.through_day)}` : `last ${s.window_days} days`}${s.columns && s.columns.first_day ? `, the first on ${fmtDay(s.columns.first_day)}` : ''}`,
     s.followers == null ? 'followers not given' : `${Number(s.followers).toLocaleString('en-US')} followers`,
     s.ai && s.ai.counted ? `${s.ai.sorted} sorted and ${s.ai.rated} read closely by the AI` : 'no AI reading counted',
   ].join(' · ') : '';
@@ -228,7 +228,7 @@ function kickoff(k) {
       h('ol', { class: 'rp-fixes' }, s.fixes.map((c) => h('li', { 'data-fix': c.key }, h('b', {}, c.label), `: ${c.detail || ''} `, h('span', { class: 'rp-muted' }, c.fix || ''))))) : null,
     strategyPanel(k.strategy, `How ${k.seller.name} starts`, 'rpStrategy'),
     h('section', { class: 'rp-panel', id: 'rpHow' }, h('h2', {}, 'How we score'),
-      h('p', { class: 'rp-muted' }, `The Social score is out of 100, from the last ${meta.window_days} days of the ${k.industry.noun}'s own Page: ${meta.parts.map((p) => `${p.label.toLowerCase()} (${p.max} points)`).join(', ')}. An AI sorts each post by what it's about and reads a sample for how well it's written. Anything we couldn't check is left out, never counted against the ${k.industry.noun}. Scores: ${scaleLine(meta.scale)}.`)),
+      h('p', { class: 'rp-muted' }, `The Social score is out of 100, from ${s && s.through_day ? `the ${s.window_days} days to ${fmtDay(s.through_day)}` : `the last ${meta.window_days} days`} of the ${k.industry.noun}'s own Page: ${meta.parts.map((p) => `${p.label.toLowerCase()} (${p.max} points)`).join(', ')}. An AI sorts each post by what it's about and reads a sample for how well it's written. Anything we couldn't check is left out, never counted against the ${k.industry.noun}. Scores: ${scaleLine(meta.scale)}.`)),
   ];
 }
 
