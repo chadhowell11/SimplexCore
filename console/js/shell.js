@@ -4,6 +4,7 @@ import { h } from './dom.js';
 import { icon, brandTile } from './icons.js';
 import { apiFetch } from './api.js';
 import { withBtn } from './btn.js';
+import { accountMenu } from './account-menu.js';
 import { alertDialog, confirmDialog } from './dialog.js';
 
 const THEME_KEY = 'sxc-theme';
@@ -17,6 +18,7 @@ const FOLDED = 'side-folded';
 // - the sidebar's head row: the mark, the name and what this is, with the fold button at its right;
 // - the nav: each link is its icon and its name, the name in its own span so the folded rail can hide it and keep the
 //   icon, with the name as the link's title (the tooltip and, in the rail, its accessible name);
+// - the account area at the foot: who is signed in, and a list that opens from it (§2.12, account-menu.js);
 // - the page header: a band on the panel surface with a border under it, the page's own nav icon in a tinted tile to
 //   the left of the title, the one-line description under it, the page's actions on the right, and a slot along its
 //   bottom edge for the page's tabs.
@@ -24,35 +26,30 @@ export async function initPage(key, ...actions) {
   const entry = NAV.find((n) => n.key === key);
   const { operator } = await apiFetch('/api/auth/me');
   document.title = `${entry.label} · SimplexCore`;
-  const labelled = (ico, text, attrs) => h('button', { class: 'btn ghost', type: 'button', title: text, ...attrs }, icon(ico), h('span', { class: 'label' }, text));
   const fold = h('button', { class: 'side-fold', type: 'button', 'aria-controls': 'console-nav' });
   const brand = h('a', { class: 'brand', href: '/', title: 'SimplexCore' }, brandTile(),
     h('span', { class: 'brand-text' }, h('b', {}, 'SimplexCore'), h('small', {}, 'Operator console')));
   const who = operator.name || operator.email;
-  const whoEl = h('span', { class: 'who' }, who);
   const side = h('nav', { class: 'side', 'aria-label': 'Console' },
     h('div', { class: 'side-head' }, brand, fold),
     h('div', { class: 'nav' }, NAV.map((n, i) => [n.group && n.group !== (NAV[i - 1] || {}).group ? h('p', { class: 'nav-group' }, h('span', { class: 'label' }, n.group)) : null,
       h('a', { href: n.href, title: n.label, 'aria-current': n.key === key ? 'page' : null }, icon(n.icon), h('span', { class: 'label' }, n.label))])),
-    h('div', { class: 'side-foot' },
-      whoEl,
-      labelled('theme', 'Switch theme', { onclick: () => {
+    h('div', { class: 'side-foot' }, accountMenu({ name: who, sub: operator.name ? operator.email : 'Operator', items: [
+      { icon: 'theme', label: 'Theme', keepOpen: true, value: () => (document.documentElement.dataset.theme === 'dark' ? 'Dark' : 'Light'), onclick: () => {
         const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
         localStorage.setItem(THEME_KEY, next); applyTheme();
-      } }),
-      labelled('key', 'Change password', { onclick: () => changePassword() }),
-      labelled('shield', 'Sign-in settings', { onclick: () => signInSettings() }),
-      labelled('signout', 'Sign out', { onclick: (e) => withBtn(e.currentTarget, 'Signing out…', async () => {
+      } },
+      { icon: 'key', label: 'Change password', onclick: () => changePassword() },
+      { icon: 'shield', label: 'Sign-in settings', onclick: () => signInSettings() },
+      { icon: 'signout', label: 'Sign out', separate: true, keepOpen: true, onclick: (btn) => withBtn(btn, 'Signing out…', async () => {
         await apiFetch('/api/auth/logout', { method: 'POST' }); location.assign('/login');
-      }) })));
+      }) }] })));
   // Fold to a rail of icons (§2.6): desktop only, remembered per browser; head.js applies it before the first paint.
   const showFold = (folded) => {
     const label = folded ? 'Expand the menu' : 'Collapse the menu';
     fold.replaceChildren(icon(folded ? 'sideUnfold' : 'sideFold'));
     fold.setAttribute('aria-label', label); fold.title = label;
     fold.setAttribute('aria-expanded', String(!folded));
-    // In the rail the operator's name is hidden; it moves to the tooltip.
-    if (folded) whoEl.title = who; else whoEl.removeAttribute('title');
   };
   showFold(document.documentElement.classList.contains(FOLDED));
   fold.addEventListener('click', () => {

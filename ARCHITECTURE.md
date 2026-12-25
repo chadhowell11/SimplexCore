@@ -237,14 +237,16 @@ that makes it public is safe to repeat; a silent answer to that call is `unknown
 tenants gone 30 days and history 85 days after leaving, and checks each connection weekly.
 
 ## 5g. Tenants' logos and the console's pages (D42)
-`logoTick()` (30 s after boot, then every 15 minutes) looks at up to 20 tenants that have a working address and whose logo was never looked for,
-is a day old, or whose address changed. `lib/logic/logo.js` (pure) picks the candidates from the home page; `lib/site-fetch.js` fetches with its
+`logoTick()` (30 s after boot, then every 15 minutes) looks at up to 20 tenants whose logo was never looked for,
+is a day old, or whose address changed: at the tenant's own working domain, then (D43) at the address its platform gives every tenant,
+`<slug>.<host of core.products.base_url>`, which needs no row in the platform's domain list. The platform's home page is read once a round for its
+own pictures (`platformMarks`); a tenant's picture with the same bytes is the platform's and is never kept. `lib/logic/logo.js` (pure) picks the candidates from the home page; `lib/site-fetch.js` fetches with its
 usual guards; `lib/tenant-logos.js` makes a 192 px opaque PNG (white, or dark behind a light logo) and keeps it in `core.tenant_logos`
 (migration 0013) with a state: `ok`, `none` or `failed` (which keeps the last good picture). Operators read them at `GET /api/logos` (versions)
 and `GET /api/logos/:product/:tenant?v=`. `GET /api/tenants/:product/:tenant` is everything known about one tenant, for the drawer.
 
 Shared pieces in `console/js/`: `logos.js`, `initials.js`, `view-toggle.js`, `parts.js` (table, tenant cell, tiles), `drawer.js`, `domain-groups.js`,
-`audit-words.js`. The platforms' own marks are in `console/brand/platforms/`.
+`audit-words.js`, `account-menu.js` (D43, the account area; the Core Kit has the same file). The platforms' own marks are in `console/brand/platforms/`.
 
 ## 6. Environment
 | Variable | What |

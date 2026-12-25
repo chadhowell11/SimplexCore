@@ -94,7 +94,10 @@ for (const [width, height, label] of [[1280, 800, 'desktop'], [390, 844, 'phone'
 
     const before = await page.evaluate(() => document.documentElement.dataset.theme);
     if (label === 'phone') { await page.click('.kit-menu-btn'); await page.waitForTimeout(250); }
-    await page.click('button:has-text("Switch theme")');
+    check(await page.locator('.acct-pop').isHidden() && await page.locator('.acct-btn').isVisible(), `${at}: the account list starts closed`);
+    await page.click('.acct-btn');
+    check((await page.locator('.acct-item').allTextContents()).map((t) => t.replace(/Dark|Light/, '')).join() === 'My account,Theme,Sign out', `${at}: the account list: its own entries, the theme, Sign out`);
+    await page.click('.acct-item:has-text("Theme")');
     const after = await page.evaluate(() => document.documentElement.dataset.theme);
     check(before === 'dark' && after === 'light', `${at}: theme switches (dark by default)`);
     await page.reload();

@@ -441,3 +441,16 @@ the pages ... a bit more user-friendly and engaging", with list and panel views,
   The drawer is one shared helper with a Back button on a phone, and Platforms uses it.
 - The Overview starts with four numbers; a total names the platforms it couldn't count. Each thing that needs attention links to its page. The
   sidebar is grouped (Customers, Marketing, System), and the change log is in words.
+
+**D43 (2026-12-25) — Logos at a tenant's platform address, and one account menu.** Owner: "several tenants that should have logos ... aren't
+showing up", and the account controls at the bottom left should be "an account area that has a pop up kind of list", as a standard.
+- **Why logos were missing.** D42 only looked at tenants with a working row in their platform's domain list. TatamiWay and MorphSight answer for
+  every tenant at `<slug>.<platform's domain>` without a row there, so a tenant living at that address was never looked at. Now it is, and it is
+  also the second try when a tenant's own domain gives no logo. The address comes from the slug and the platform's `base_url`: no setup script changes.
+- **The platform's icon is never a tenant's.** On its platform's address, a page without an icon of its own can answer with the platform's, under
+  any file name. The platform's own pictures are read first and compared byte for byte; if they can't be read, that address isn't looked at.
+  TatamiWay's starter icon is refused by its path.
+- A picture inside the header's link home counts as a logo even when nothing on it says "logo".
+- **The account area** is one button with who is signed in, opening a list: Theme, Change password, Sign-in settings, Sign out. It follows
+  TatamiWay and MorphSight, is a must in `docs/UI-UX-STANDARD.md` §2.12, and is in the Core Kit (`admin-ui` 0.2.0) for new systems. Restful's
+  sidebar doesn't do this yet; changing it waits for the owner's go.

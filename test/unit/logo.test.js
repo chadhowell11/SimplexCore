@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
 import { isOwnSite, logoCandidates } from '../../lib/logic/logo.js';
-import { findLogo, logoTile, LOGO_SIZE } from '../../lib/tenant-logos.js';
+import { findLogo, logoTile, platformMarks, LOGO_SIZE } from '../../lib/tenant-logos.js';
 import { SiteError } from '../../lib/site-fetch.js';
 import { initials, tintOf, TINTS } from '../../console/js/initials.js';
 
@@ -13,12 +13,18 @@ test('the home-screen icon wins, then a large icon, then a header logo, then a s
     <link rel="apple-touch-icon" href="/touch.png"><header><img class="logo" src="img/head.png?a=1&amp;b=2"></header><img class="logo" src="/footer.png">`;
   assert.deepEqual(logoCandidates(html, AT), ['touch.png', 'big.png', 'img/head.png?a=1&b=2', 'small.png'].map((p) => AT + p));
 });
+test('the picture in the header\'s link home is a logo even when nothing says so; one in another link is not', () => {
+  const header = (a) => `<link rel="icon" href="/small.png"><header><div>${a}</div></header>`;
+  assert.deepEqual(logoCandidates(header('<a class="x_1" href="/"><img src="/files/a1.png" alt=""><span>Harbor</span></a>'), AT), [`${AT}files/a1.png`, `${AT}small.png`]);
+  for (const a of ['<a href="/sale"><img src="/sale.png" alt=""></a>', '<a href="#"><img src="/menu.png" alt=""></a>', '<a href="https://maker.example/"><img src="/maker.png" alt=""></a>', '<img src="/hero.png" alt="">'])
+    assert.deepEqual(logoCandidates(header(a), AT), [`${AT}small.png`], a);
+});
 test('nothing is guessed, and only http(s) addresses count', () => {
   assert.deepEqual(logoCandidates('<h1>No icons</h1>', AT), []);
   assert.deepEqual(logoCandidates('<link rel="icon" href="data:image/png;base64,AAAA"><link rel="icon" href="javascript:x"><!-- <link rel="icon" href="/old.png"> -->', AT), []);
 });
 test('the platform\'s own picture is never taken for a tenant\'s', () => {
-  const html = '<link rel="apple-touch-icon" href="/brand/restful-180.png"><link rel="icon" href="/sites/platform/icon.png"><link rel="icon" href="/restfulness/i.png">';
+  const html = '<link rel="apple-touch-icon" href="/brand/restful-180.png"><link rel="icon" href="/sites/platform/icon.png"><link rel="icon" href="/sites/starter/brand/favicon.svg"><link rel="icon" href="/restfulness/i.png">';
   assert.deepEqual(logoCandidates(html, AT), ['brand/restful-180.png', 'restfulness/i.png'].map((p) => AT + p), 'control');
   assert.deepEqual(logoCandidates(html, AT, ['restful', 'Restful']), [`${AT}restfulness/i.png`]);
 });
@@ -50,6 +56,21 @@ test('finding a logo: ok, none and failed are three answers, and the next pictur
   assert.match((await findLogo(t, { page: page(two, 'https://parked.example/') })).why, /another website \(parked\.example\)/);
   assert.equal((await findLogo(t, { page: async () => { throw new SiteError(new URL(AT), 'it took too long'); } })).state, 'failed');
   assert.equal((await findLogo(t, { page: page(two), picture: async () => Buffer.from('x') })).state, 'failed');
+});
+test('the platform\'s own icon, under any file name, is not a tenant\'s logo', async () => {
+  const theirs = await art('#4f46e5'); const mine = await art('#203040');
+  const pictures = { 'https://platform.example/logo.png': theirs, [`${AT}logo.png`]: theirs, [`${AT}mine.png`]: mine };
+  const picture = async (u) => { if (!pictures[u]) throw new Error('404'); return pictures[u]; };
+  const icon = (href, url) => async () => ({ url, html: `<link rel="icon" href="${href}">` });
+  const avoid = await platformMarks('https://platform.example', { page: icon('/logo.png', 'https://platform.example/'), picture });
+  assert.equal(avoid.size, 1);
+  const t = { host: 'harbor.example', hosts: ['harbor.example'], platform: ['platform'], avoid };
+  const r = await findLogo(t, { page: icon('/logo.png', AT), picture });
+  assert.deepEqual([r.state, r.png], ['none', null]); assert.match(r.why, /only the platform's own icon/);
+  assert.equal((await findLogo({ ...t, avoid: undefined }, { page: icon('/logo.png', AT), picture })).state, 'ok', 'control');
+  assert.equal((await findLogo(t, { page: icon('/mine.png', AT), picture })).state, 'ok');
+  assert.equal(await platformMarks('https://platform.example', { page: async () => { throw new Error('down'); }, picture }), null, 'unread is not "has none"');
+  assert.equal(await platformMarks('https://platform.example', { page: icon('/gone.png', 'https://platform.example/'), picture }), null);
 });
 test('without a logo: a name\'s initials, always on the same tint', () => {
   assert.deepEqual(['The Harbor Kitchen', "Riley's", 'the and', '', null, '\u00c9cole de Judo'].map(initials), ['HK', 'R', 'TA', '?', '?', '\u00c9D']);

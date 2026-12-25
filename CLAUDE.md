@@ -18,7 +18,8 @@ Every platform has live production users. Until the owner says otherwise for a n
 - A platform is read in exactly two ways: its public health URL, and the `simplexcore.*` views that the owner
   installs with `setup/<platform>.sql` (role `simplexcore_reader`, SELECT only, read-only transactions, 15 s timeout).
 - **[Amended by D42, 2026-12-25]** A tenant's own public home page is opened once a day for its logo (`lib/tenant-logos.js`), as any visitor
-  would, on working addresses only. Only the picture is kept. Never OwnHealth.
+  would, on working addresses only **[Amended by D43, 2026-12-25:** or the address its platform gives it, `<slug>.<platform's domain>`; the
+  platform's own home page is read too, so its icon is never taken for a tenant's**]**. Only the picture is kept. Never OwnHealth.
 - **OwnHealth is counts only** ~~health-only~~ **[Amended by D21, 2026-12-21]**. It is a HIPAA platform: its setup
   script exposes one view of five counts (accounts, active in 1/7/30 days, new in 30 days) and nothing else. Never its
   tenants or teams, never a name, email or any other person's field, never the store (protocols, journals, check-ins),
@@ -72,7 +73,7 @@ Every platform has live production users. Until the owner says otherwise for a n
 
 ## The console's pages (D42)
 - Every page has the List / Panels switch (`viewToggle('<key>', ...)`). A tenant's name is drawn with `tenantId()` (`console/js/parts.js`), which
-  puts its logo beside it; a side panel is `openDrawer()`. After a console change run `node scripts/probe-console.mjs`.
+  puts its logo beside it; a side panel is `openDrawer()`. Account controls go in the account menu (D43, `account-menu.js`), never beside it. After a console change run `node scripts/probe-console.mjs`.
 
 ## Failure is not absence
 - A collector that could not read is `failed`, not "no tenants"; the last good copy stays, marked stale.

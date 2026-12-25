@@ -17,8 +17,10 @@ const shell = createShell({ nav: NAV, groups: GROUPS, brand: window.__BRAND__, t
 const { body } = await shell.initPage('orders', newButton);   // header from the nav entry; never a hand-built h1
 ```
 
-- **Shell**: sidebar from the nav registry, page header with actions and Help, theme switch (dark by default,
+- **Shell**: sidebar from the nav registry, page header with actions and Help, theme (dark by default,
   remembered, set before first paint), and below 900 px a top bar with the menu as a drawer (Escape closes it).
+- **Account area** (`docs/UI-UX-STANDARD.md` §2.12): the avatar, name and role at the foot of the sidebar open a list with the theme and
+  Sign out; a platform's own entries (My account, Plan and billing) go first, through `accountItems`.
 - **Parts**: `h()` (no innerHTML; tables label their cells so they stack into cards on a phone), `withBtn` (busy
   before the work, released in finally, double click ignored, icon kept), branded `alertDialog` / `confirmDialog` /
   `promptDialog`, `tabs()` (ARIA tabs kept in the URL, two levels at most), line `icon()`s, `createApi` (refresh once

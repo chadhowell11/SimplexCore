@@ -114,7 +114,7 @@ Nothing to set.
 Nothing to set; the migration runs on deploy.
 - [x] *Test:* sign in with "Remember this device" ticked (it is by default) and enter the code once. Sign out and back
       in: only the password is asked. Your home-screen app counts as its own device, so do it once there too.
-- [ ] *Optional:* to stop codes everywhere, open **Sign-in settings** (sidebar), type your password and a current code,
+- [ ] *Optional:* to stop codes everywhere, open **Sign-in settings** (your name, bottom left), type your password and a current code,
       and press **Turn codes off**. Remembering your own devices is usually enough; with codes off your password alone
       opens the console from anywhere.
 
@@ -237,8 +237,9 @@ in the platform's SQL editor: `drop schema simplexcore cascade; drop role simple
       the same with `SXC_FEED_KEY_TATAMIWAY` or `_MORPHSIGHT`. Until then its feed is off.
 
 ### 5b. Tenants' logos (D42)
-Nothing to set up. SimplexCore finds each tenant's logo on its own website, once a day.
-- [ ] *Test, after this deploys:* wait 20 minutes, then open **Tenants**. Tenants with a working address and an icon on their site show their
+Nothing to set up. SimplexCore finds each tenant's logo on its own website, once a day, at its own domain or the address its platform
+gave it (`<name>.<platform's domain>`, D43).
+- [ ] *Test, after this deploys:* wait 20 minutes, then open **Tenants**. Tenants with an icon or logo on their site show their
   logo; the rest show their initials. Open a tenant to read why at the bottom of its panel.
 
 ## 6. The Core Kit packages (D17)
