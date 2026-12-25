@@ -1,13 +1,19 @@
 // The product tabs shared by the Tenants and Domains pages. The open tab is in the URL (?product=).
 import { h } from '../dom.js';
 import { readState } from '../format.js';
+import { platformLogo } from '../logos.js';
 
 export function productTabs(products, current, onPick) {
   const tabs = h('div', { class: 'tabs', role: 'tablist' });
   const all = [{ key: '', name: 'All platforms' }, ...products];
   for (const p of all) {
-    const a = h('a', { href: p.key ? `?product=${p.key}` : '?', role: 'tab', 'aria-selected': String((current || '') === p.key) }, p.name);
-    a.addEventListener('click', (e) => { e.preventDefault(); history.replaceState(null, '', p.key ? `?product=${p.key}` : location.pathname); onPick(p.key || null); });
+    const a = h('a', { href: p.key ? `?product=${p.key}` : '?', role: 'tab', 'aria-selected': String((current || '') === p.key) }, p.key ? platformLogo(p.key, p.name, 'sm') : null, p.name);
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      history.replaceState(null, '', p.key ? `?product=${p.key}` : location.pathname);
+      tabs.querySelectorAll('a').forEach((x) => x.setAttribute('aria-selected', String(x === a)));
+      onPick(p.key || null);
+    });
     tabs.append(a);
   }
   return tabs;

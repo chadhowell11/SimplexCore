@@ -4,8 +4,12 @@ import { h } from '../dom.js';
 import { apiFetch } from '../api.js';
 import { withBtn } from '../btn.js';
 import { confirmDialog } from '../dialog.js';
-import { icon } from '../icons.js';
+import { openDrawer } from '../drawer.js';
 import { ago, when, healthChip, readState } from '../format.js';
+import { actionWords, detailWords } from '../audit-words.js';
+import { loadLogos, platformLogo } from '../logos.js';
+import { table } from '../parts.js';
+import { viewToggle } from '../view-toggle.js';
 
 let body;
 try { ({ body } = await initPage('products')); } catch { /* signing in */ }
@@ -23,8 +27,9 @@ function openEditor(p, onSaved) {
   const enabled = h('input', { type: 'checkbox' }); enabled.checked = p.enabled;
   const err = h('p', { class: 'err', role: 'alert', hidden: true });
   const save = h('button', { class: 'btn primary', type: 'submit' }, 'Save changes');
-  const drawer = h('aside', { class: 'drawer', role: 'dialog', 'aria-modal': 'true', 'aria-label': `Edit ${p.name}` });
-  const close = () => drawer.remove();
+  const dirty = () => health.value !== p.health_url || base.value !== p.base_url || enabled.checked !== p.enabled;
+  const drawer = openDrawer({ title: `Edit ${p.name}`, from: 'Platforms', dirty });
+  const close = () => drawer.close();
   const form = h('form', { class: 'form' },
     h('label', { class: 'field' }, 'Health address', h('span', { class: 'hint' }, 'The URL Render checks. It must answer 200 with { "ok": true }.'), health),
     h('label', { class: 'field' }, 'Main address', base),
@@ -40,9 +45,7 @@ function openEditor(p, onSaved) {
       } catch (x) { err.textContent = x.message; err.hidden = false; }
     });
   });
-  drawer.append(h('div', { class: 'drawer-head' }, h('h2', {}, `Edit ${p.name}`), h('button', { class: 'btn ghost', type: 'button', 'aria-label': 'Close', onclick: close }, icon('close'))), form);
-  drawer.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
-  document.body.append(drawer);
+  drawer.body.append(form);
   health.focus();
 }
 
@@ -75,29 +78,40 @@ function alertsPanel(a) {
       : h('p', { class: 'muted' }, 'No alerts yet.'));
 }
 
+const reads = (p) => {
+  const dir = readState(p.runs.find((r) => r.collector === (p.data_scope === 'activity_only' ? 'activity' : 'directory')));
+  return p.data_scope === 'health_only' ? h('span', { class: 'muted' }, 'Health only (no data read)')
+    : h('div', {}, p.data_scope === 'activity_only' ? h('div', { class: 'small muted' }, 'Activity counts only') : null, dir.text, h('div', { class: 'small muted' }, 'Read-only address: ', h('code', {}, p.reader_env), ' · setup: ', h('code', {}, `setup/${p.key}.sql`)));
+};
+const ident = (p, size, tag) => h('div', { class: 'ident' }, platformLogo(p.key, p.name, size), h('div', { class: 'ident-text' }, h(tag, { class: 'ident-name' }, p.name), h('div', { class: 'small muted' }, p.enabled ? 'Watched' : 'Not watched')));
+const editBtn = (p) => h('button', { class: 'btn', type: 'button', 'aria-label': `Edit ${p.name}`, onclick: () => openEditor(p, () => render().catch((e) => showLoadError(body, e))) }, 'Edit');
+const panel = ({ p, bars }) => h('article', { class: 'card' }, h('div', { class: 'card-top' }, ident(p, 'lg', 'h3'), h('div', { class: 'chips' }, healthChip(p.status?.state || 'unknown'))),
+  h('div', {}, bars(), h('p', { class: 'small muted' }, 'The last hour of health checks. ', h('span', { class: 'mono' }, p.health_url))), reads(p), h('div', { class: 'card-foot' }, editBtn(p)));
+const row = ({ p, bars }) => h('tr', {}, h('td', {}, ident(p, '', 'strong')), h('td', {}, healthChip(p.status?.state || 'unknown'), h('div', { class: 'small mono' }, p.health_url)),
+  h('td', { class: 'bars-cell' }, bars()), h('td', {}, reads(p)), h('td', {}, editBtn(p)));
+
+const LOG_FIRST = 15;
+function changeLog(entries) {
+  const line = (e) => h('tr', {}, h('td', {}, h('span', { title: when(e.at) }, ago(e.at))), h('td', {}, e.operator || 'SimplexCore'), h('td', {}, h('strong', {}, actionWords(e.action)), e.target ? h('div', { class: 'small muted' }, e.target) : null),
+    h('td', { class: 'small' }, detailWords(e.detail).map((t) => h('div', {}, t))));
+  const cols = ['When', 'Who', 'What', 'Detail'];
+  if (!entries.length) return h('section', { class: 'panel' }, h('h2', {}, 'Change log'), h('p', { class: 'muted' }, 'No changes yet.'));
+  const box = h('div', {}, table(cols, entries.slice(0, LOG_FIRST).map(line)));
+  const more = entries.length > LOG_FIRST ? h('button', { class: 'btn', type: 'button', onclick: () => { box.replaceChildren(table(cols, entries.map(line))); more.remove(); } }, `Show all ${entries.length}`) : null;
+  return h('section', { class: 'panel' }, h('h2', {}, 'Change log'), box, more ? h('div', { class: 'toolbar after' }, more) : null);
+}
+
 async function render() {
-  const [{ products }, { entries }, alerts] = await Promise.all([apiFetch('/api/overview'), apiFetch('/api/audit'), apiFetch('/api/alerts')]);
-  const rows = await Promise.all(products.map(async (p) => {
-    const dir = readState(p.runs.find((r) => r.collector === (p.data_scope === 'activity_only' ? 'activity' : 'directory')));
-    return h('tr', {},
-      h('td', {}, h('strong', {}, p.name), h('div', { class: 'small muted' }, p.enabled ? 'Watched' : 'Not watched')),
-      h('td', {}, healthChip(p.status?.state || 'unknown'), h('div', { class: 'small mono' }, p.health_url)),
-      h('td', { class: 'bars-cell' }, await checkBars(p.key).catch(() => h('span', { class: 'muted small' }, "Couldn't load checks"))),
-      h('td', {}, p.data_scope === 'health_only' ? h('span', { class: 'muted' }, 'Health only (no data read)')
-        : h('div', {}, p.data_scope === 'activity_only' ? h('div', { class: 'small muted' }, 'Activity counts only') : null, dir.text, h('div', { class: 'small muted' }, 'Read-only address: ', h('code', {}, p.reader_env), ' · setup: ', h('code', {}, `setup/${p.key}.sql`)))),
-      h('td', {}, h('button', { class: 'btn', type: 'button', onclick: () => openEditor(p, () => render().catch((e) => showLoadError(body, e))) }, 'Edit')));
+  const [{ products }, { entries }, alerts] = await Promise.all([apiFetch('/api/overview'), apiFetch('/api/audit'), apiFetch('/api/alerts'), loadLogos()]);
+  const all = await Promise.all(products.map(async (p) => {
+    const checks = await checkBars(p.key).catch(() => h('span', { class: 'muted small' }, "Couldn't load checks"));
+    return { p, bars: () => checks };
   }));
-  body.replaceChildren(
-    h('div', { class: 'table-wrap' }, h('table', {},
-      h('thead', {}, h('tr', {}, ['Platform', 'Health', 'Last checks', 'Tenants, domains, activity', ''].map((t) => h('th', { scope: 'col' }, t)))),
-      h('tbody', {}, rows))),
-    alertsPanel(alerts),
-    h('section', { class: 'panel' }, h('h2', {}, 'Change log'),
-      entries.length ? h('div', { class: 'table-wrap' }, h('table', {},
-        h('thead', {}, h('tr', {}, ['When', 'Who', 'What', 'Detail'].map((t) => h('th', { scope: 'col' }, t)))),
-        h('tbody', {}, entries.map((e) => h('tr', {}, h('td', {}, ago(e.at)), h('td', {}, e.operator || ''), h('td', {}, `${e.action}${e.target ? ` · ${e.target}` : ''}`),
-          h('td', { class: 'mono small' }, Object.keys(e.detail || {}).length ? JSON.stringify(e.detail) : ''))))))
-        : h('p', { class: 'muted' }, 'No changes yet.')));
+  const out = h('div');
+  const draw = (view) => out.replaceChildren(view === 'panels' ? h('div', { class: 'grid wide' }, all.map(panel)) : table(['Platform', 'Health', 'Last checks', 'Tenants, domains, activity', ''], all.map(row)));
+  const toggle = viewToggle('products', 'panels', draw);
+  draw(toggle.value);
+  body.replaceChildren(h('div', { class: 'toolbar end-only' }, toggle.el), out, alertsPanel(alerts), changeLog(entries));
 }
 
 if (body) render().catch((e) => showLoadError(body, e));

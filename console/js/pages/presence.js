@@ -9,6 +9,9 @@ import { withBtn } from '../btn.js';
 import { day, dayOnly, when } from '../format.js';
 import { confirmDialog } from '../dialog.js';
 import { tenantChoices } from '../tenant-choices.js';
+import { loadLogos, tenantLogo } from '../logos.js';
+import { facts, table, tenantId } from '../parts.js';
+import { viewToggle } from '../view-toggle.js';
 import { resultsPanel } from './traffic-parts.js';
 import { showReport, showKickoff } from './presence-print.js';
 
@@ -112,7 +115,7 @@ async function importsPanel() {
     h('ul', { class: 'plain-list' }, todo.map((b) => {
       const btn = h('button', { class: 'btn', type: 'button', disabled: Boolean(b.problem) }, 'Bring in');
       btn.addEventListener('click', () => { errBox.hidden = true; withBtn(btn, 'Bringing in…', () => bring(b, false)); });
-      return h('li', { class: 'row' }, h('span', { class: 'grow' }, h('strong', {}, b.tenant_name), ` · ${b.score ?? 'Not scored'} · ${day(b.created_at)}`,
+      return h('li', { class: 'row' }, tenantLogo({ product_key: 'restful', tenant_id: b.tenant_id, name: b.tenant_name }), h('span', { class: 'grow' }, h('strong', {}, b.tenant_name), ` · ${b.score ?? 'Not scored'} · ${day(b.created_at)}`,
         b.problem ? h('div', { class: 'small muted' }, `Can't be brought in: ${b.problem}.`) : null), btn);
     })), errBox);
 }
@@ -136,26 +139,48 @@ async function requestsPanel() {
     })), errBox);
 }
 
+// A scanned business: its linked tenant's logo when it has one, else its own initials.
+const business = (s, o = {}) => tenantId({ product_key: s.tenant ? s.tenant.product_key : '', tenant_id: s.tenant ? s.tenant.tenant_id : null, name: s.company_name }, { href: `?scan=${s.id}`, sub: s.company_website ? h('span', { class: 'mono' }, s.company_website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')) : null, ...o });
+const linkWords = (s) => (s.links ? `Linked to ${s.links} tenant${s.links === 1 ? '' : 's'}` : null);
+const scoreChip = (s) => (s.score == null ? h('span', { class: 'muted' }, 'Too little to score') : h('span', { class: `chip ${bandClass(s.score)}` }, `${s.score}`));
+
+const scanRow = (s) => h('tr', {}, h('td', {}, business(s)),
+  h('td', {}, industryName(s.profile_key), s.industry_source === 'operator' ? h('div', { class: 'small muted' }, 'chosen') : null),
+  h('td', { class: 'num' }, scoreChip(s)),
+  h('td', {}, statusChip(s.status), s.is_baseline ? h('div', { class: 'small muted' }, 'Baseline') : null, s.links ? h('div', { class: 'small muted' }, linkWords(s)) : null),
+  h('td', {}, day(s.created_at)));
+
+/** One panel per business: its newest scan, with the earlier ones folded under it. */
+function businessPanels(scans) {
+  const by = new Map();
+  for (const s of scans) by.set(s.company_id, [...(by.get(s.company_id) || []), s]);
+  return h('div', { class: 'grid' }, [...by.values()].map(([s, ...earlier]) => h('article', { class: 'card' },
+    h('div', { class: 'card-top' }, business(s, { tag: 'h3' }), h('span', { class: `score-dot ${bandClass(s.score)}`, title: 'Presence Score' }, s.score == null ? '–' : String(s.score))),
+    h('div', { class: 'chips' }, statusChip(s.status), s.is_baseline ? h('span', { class: 'chip note' }, 'Baseline') : null, s.score == null ? h('span', { class: 'chip plain' }, 'Too little to score') : null),
+    facts([['Industry', industryName(s.profile_key)], ['Scanned', day(s.created_at)]]),
+    s.links ? h('p', { class: 'small muted' }, linkWords(s)) : null,
+    earlier.length ? h('details', { class: 'earlier' }, h('summary', {}, `${earlier.length} earlier scan${earlier.length === 1 ? '' : 's'}`),
+      h('ul', { class: 'rows' }, earlier.map((x) => h('li', {}, h('a', { class: 'grow-text', href: `?scan=${x.id}` }, day(x.created_at)), x.is_baseline ? h('span', { class: 'small muted' }, 'Baseline') : null, scoreChip(x), statusChip(x.status))))) : null)));
+}
+
 async function showList() {
   const list = h('div');
+  let last = null; let q = '';
+  const draw = () => list.replaceChildren(!last.length ? h('div', { class: 'panel empty' }, q ? `No scan matches "${q}".` : 'No business has been scanned yet. Scan one above.')
+    : toggle.value === 'panels' ? businessPanels(last) : table(['Business', 'Industry', 'Score', 'Status', 'Scanned'], last.map(scanRow)));
+  const toggle = viewToggle('presence', 'panels', () => { if (last) draw(); });
+  let seq = 0;
   const load = async (search = '') => {
+    const my = ++seq;
     const { scans } = await apiFetch(`/api/presence/scans${search ? `?q=${encodeURIComponent(search)}` : ''}`);
-    list.replaceChildren(scans.length ? h('div', { class: 'table-wrap' }, h('table', {},
-      h('thead', {}, h('tr', {}, ['Business', 'Industry', 'Score', 'Status', 'Scanned'].map((t) => h('th', { scope: 'col' }, t)))),
-      h('tbody', {}, scans.map((s) => h('tr', {},
-        h('td', {}, h('a', { href: `?scan=${s.id}` }, s.company_name), s.company_website ? h('div', { class: 'small muted mono' }, s.company_website) : null),
-        h('td', {}, industryName(s.profile_key), s.industry_source === 'operator' ? h('div', { class: 'small muted' }, 'chosen') : null),
-        h('td', { class: 'num' }, s.score == null ? h('span', { class: 'muted' }, 'Too little to score') : h('span', { class: `chip ${bandClass(s.score)}` }, `${s.score}`)),
-        h('td', {}, statusChip(s.status), s.is_baseline ? h('div', { class: 'small muted' }, 'Baseline') : null, s.links ? h('div', { class: 'small muted' }, `Linked to ${s.links} tenant${s.links === 1 ? '' : 's'}`) : null),
-        h('td', {}, day(s.created_at)))))))
-      : h('div', { class: 'panel empty' }, search ? `No scan matches "${search}".` : 'No business has been scanned yet. Scan one above.'));
+    if (my === seq) { last = scans; q = search; draw(); }
   };
   const box = h('input', { type: 'search', placeholder: 'Search scans by name or website', 'aria-label': 'Search scans' });
   let t;
   box.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => load(box.value.trim()).catch((e) => showLoadError(list, e)), 250); });
   const [imports, asked] = await Promise.all([importsPanel(), requestsPanel()]);
   body.replaceChildren(...[...setupNotices(), scanForm((id) => { location.assign(`?scan=${id}`); }), asked, imports].filter(Boolean),
-    h('section', { 'aria-labelledby': 'scans-title' }, h('h2', { id: 'scans-title', class: 'section-title' }, 'Scans'), h('div', { class: 'toolbar' }, h('div', { class: 'grow' }, box)), list));
+    h('section', { 'aria-labelledby': 'scans-title' }, h('h2', { id: 'scans-title', class: 'section-title' }, 'Scans'), h('div', { class: 'toolbar' }, h('div', { class: 'grow' }, box), toggle.el), list));
   await load();
 }
 
@@ -223,7 +248,7 @@ async function showScan(id) {
   const head = h('div', { class: 'panel score-head' },
     h('div', { class: `score-ring ${bandClass(s.score)}` }, h('span', { class: 'score-num' }, s.score == null ? '–' : String(s.score)), h('span', { class: 'small' }, s.level || 'Not scored')),
     h('div', { class: 'grow' },
-      h('h2', {}, s.company_name), s.company_website ? h('div', { class: 'mono small' }, s.company_website) : null,
+      h('div', { class: 'ident' }, d.links.length ? tenantLogo({ product_key: d.links[0].product_key, tenant_id: d.links[0].tenant_id, name: s.company_name }) : null, h('h2', {}, s.company_name)), s.company_website ? h('div', { class: 'mono small' }, s.company_website) : null,
       h('p', { class: 'small' }, statusChip(s.status), ' ', s.is_baseline ? h('span', { class: 'chip note' }, 'Baseline') : null,
         ` Scanned ${when(s.created_at)}${s.source === 'import' ? ' in Restful' : s.source === 'request' ? `. ${s.industry_why || 'A platform asked for it.'}`.replace(/\.$/, '') : s.created_by_email ? ` by ${s.created_by_email}` : ''}.`,
         s.imported_at ? ` Brought in ${when(s.imported_at)}.` : '',
@@ -498,14 +523,14 @@ async function linksPanel(d) {
           try { await apiFetch(`/api/presence/links/${encodeURIComponent(l.product_key)}/${encodeURIComponent(l.tenant_id)}`, { method: 'DELETE', body: {} }); await showScan(s.id); } catch (e) { err(errBox, e); }
         });
       });
-      return h('li', { class: 'row' }, h('span', { class: 'grow' }, h('strong', {}, l.product_name), ` · ${l.tenant_name || ''} `, h('span', { class: 'mono small' }, l.tenant_id)), un);
+      return h('li', { class: 'row' }, h('div', { class: 'grow' }, tenantId({ product_key: l.product_key, tenant_id: l.tenant_id, name: l.tenant_name }, { sub: [l.product_name, l.tenant_name ? h('span', { class: 'mono' }, ` ${l.tenant_id}`) : null] })), un);
     })) : h('p', { class: 'muted' }, 'Not linked to any tenant.'),
     plats.length ? h('div', { class: 'row' }, prod, h('div', { class: 'grow' }, pick, typed), link) : null, note, errBox);
 }
 
 if (body) {
   try {
-    status = await apiFetch('/api/presence/status');
+    [status] = await Promise.all([apiFetch('/api/presence/status'), loadLogos()]);
     const qs = new URLSearchParams(location.search);
     if (qs.get('report')) await showReport(body, qs.get('report'), qs.get('brand'));
     else if (qs.get('kickoff')) await showKickoff(body, qs.get('kickoff'), qs.get('brand'));

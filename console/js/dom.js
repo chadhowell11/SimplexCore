@@ -19,7 +19,7 @@ export const clear = (el) => { el.replaceChildren(); return el; };
 // On a phone a table stacks into one card per row; each cell carries its column's name to show beside it.
 function labelCells(table) {
   const names = [...table.querySelectorAll('thead th')].map((th) => th.textContent);
-  for (const row of table.querySelectorAll('tbody tr')) {
+  for (const row of table.querySelectorAll('tbody tr:not(.group-row)')) { // a group's heading row belongs to no column
     [...row.children].forEach((td, i) => {
       if (!names[i]) return;
       td.setAttribute('data-label', names[i]);

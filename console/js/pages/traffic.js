@@ -4,6 +4,9 @@ import { initPage, showLoadError } from '../shell.js';
 import { h } from '../dom.js';
 import { apiFetch } from '../api.js';
 import { num } from '../format.js';
+import { loadLogos } from '../logos.js';
+import { facts, table, tenantId } from '../parts.js';
+import { viewToggle } from '../view-toggle.js';
 import { change, dayBars, followWords, plainDay, stateChip, stateNote } from './traffic-parts.js';
 
 let body, setTabs;
@@ -15,8 +18,8 @@ let days = ['7', '28', '90'].includes(qs.get('days')) ? qs.get('days') : '28';
 const tenant = qs.get('tenant');
 const results = h('div', { class: 'stack' });
 
-const table = (cols, rows) => h('div', { class: 'table-wrap' }, h('table', {},
-  h('thead', {}, h('tr', {}, cols.map((c) => h('th', { scope: 'col' }, c)))), h('tbody', {}, rows)));
+let shown = null; // the websites last read, to redraw them as panels or a list
+const toggle = viewToggle('traffic', 'list', () => { if (shown && view === 'websites') results.replaceChildren(...drawWebsites(shown)); });
 const daysSelect = (onPick) => {
   const el = h('select', { 'aria-label': 'Period' }, [['7', 'Last 7 days'], ['28', 'Last 28 days'], ['90', 'Last 90 days']].map(([v, t]) => h('option', { value: v, selected: v === days }, t)));
   el.addEventListener('change', () => { days = el.value; onPick(); });
@@ -49,21 +52,33 @@ function setupNotices(d) {
     missing.length ? h('div', { class: 'notice note' }, h('strong', {}, 'Not connected yet: '), `${missing.map((p) => p.name).join(', ')}. Each one starts when its platform adds the counting and its key is set here (Owner steps, section 7).`) : null];
 }
 
-const tenantHref = (w) => `?product=${encodeURIComponent(w.product_key)}&tenant=${encodeURIComponent(w.tenant_id)}`;
+const siteHref = (w) => `?product=${encodeURIComponent(w.product_key)}&tenant=${encodeURIComponent(w.tenant_id)}`;
+const site = (w) => ({ ...w, name: w.tenant_name });
+const outside = (w) => (w.in_directory ? null : h('div', { class: 'small muted' }, 'Not in the tenant list'));
+const visits = (w) => [num(w.visits.n), w.visits.change_pct != null ? h('div', { class: 'small muted' }, `${w.visits.change_pct > 0 ? '+' : ''}${num(w.visits.change_pct)}%`) : null];
+const counting = (w) => [w.since ? h('div', { class: 'small muted' }, w.state === 'stale' ? `Nothing since ${plainDay(w.closed_through)}` : `Since ${plainDay(w.since)}`) : null,
+  w.missing ? h('div', { class: 'small warn-text' }, `${w.missing} day${w.missing === 1 ? '' : 's'} missing`) : null];
+const siteRow = (w) => {
+  const f = followWords(w.follow_through), has = !!w.closed_through;
+  return h('tr', {}, h('td', {}, tenantId(site(w), { href: siteHref(w), sub: outside(w) })), h('td', {}, w.product_name),
+    h('td', { class: 'num' }, has ? visits(w) : '–'), h('td', { class: 'num' }, has ? num(w.search_visits) : '–'),
+    h('td', {}, f.value, h('div', { class: 'small muted' }, f.note)), h('td', {}, stateChip(w.state), counting(w)));
+};
+const sitePanel = (w) => {
+  const f = followWords(w.follow_through), has = !!w.closed_through;
+  return h('article', { class: 'card' }, h('div', { class: 'card-top' }, tenantId(site(w), { href: siteHref(w), sub: [w.product_name, outside(w)], tag: 'h3' }), h('div', { class: 'chips' }, stateChip(w.state))),
+    has && w.daily && w.daily.length ? dayBars(w.daily) : null,
+    has ? facts([['Visits', visits(w)], ['From search', num(w.search_visits)], ['Follow-through', [f.value, h('div', { class: 'small muted' }, f.note)]]]) : h('p', { class: 'small muted' }, 'The first numbers appear once a full day is finished.'),
+    h('div', {}, counting(w)));
+};
+function drawWebsites(d) {
+  if (!d.websites.length) return [setupNotices(d), h('div', { class: 'panel empty' }, 'No website is being counted yet.')].flat().filter(Boolean);
+  return [setupNotices(d), toggle.value === 'panels' ? h('div', { class: 'grid' }, d.websites.map(sitePanel)) : table(['Website', 'Platform', 'Visits', 'From search', 'Follow-through', 'Counting'], d.websites.map(siteRow)),
+    h('p', { class: 'muted small' }, 'Finished days only. A visit is someone arriving, not a person: the same person coming back counts again. Follow-through is orders, requests and the like per 100 visits.')].flat().filter(Boolean);
+}
 async function websites() {
-  const d = await apiFetch(`/api/traffic?days=${days}${product ? `&product=${encodeURIComponent(product)}` : ''}`);
-  if (!d.websites.length) return [setupNotices(d), h('div', { class: 'panel empty' }, 'No website is being counted yet.')];
-  return [setupNotices(d), table(['Website', 'Platform', 'Visits', 'From search', 'Follow-through', 'Counting'], d.websites.map((w) => {
-    const f = followWords(w.follow_through); const has = !!w.closed_through;
-    return h('tr', {},
-      h('td', {}, h('a', { href: tenantHref(w) }, w.tenant_name), w.in_directory ? null : h('div', { class: 'small muted' }, 'Not in the tenant list')),
-      h('td', {}, w.product_name),
-      h('td', { class: 'num' }, has ? num(w.visits.n) : '–', has && w.visits.change_pct != null ? h('div', { class: 'small muted' }, `${w.visits.change_pct > 0 ? '+' : ''}${num(w.visits.change_pct)}%`) : null),
-      h('td', { class: 'num' }, has ? num(w.search_visits) : '–'),
-      h('td', {}, f.value, h('div', { class: 'small muted' }, f.note)),
-      h('td', {}, stateChip(w.state), w.since ? h('div', { class: 'small muted' }, w.state === 'stale' ? `Nothing since ${plainDay(w.closed_through)}` : `Since ${plainDay(w.since)}`) : null,
-        w.missing ? h('div', { class: 'small warn-text' }, `${w.missing} day${w.missing === 1 ? '' : 's'} missing`) : null));
-  })), h('p', { class: 'muted small' }, 'Finished days only. A visit is someone arriving, not a person: the same person coming back counts again. Follow-through is orders, requests and the like per 100 visits.')];
+  shown = await apiFetch(`/api/traffic?days=${days}${product ? `&product=${encodeURIComponent(product)}` : ''}`);
+  return drawWebsites(shown);
 }
 
 /* ---------------- one website ---------------- */
@@ -76,7 +91,7 @@ const listPanel = (title, rows, total, empty) => h('div', { class: 'panel' }, h(
 async function oneWebsite() {
   const d = await apiFetch(`/api/traffic/tenant/${encodeURIComponent(product)}/${encodeURIComponent(tenant)}?days=${days}`);
   const r = d.report, note = stateNote(r), f = followWords(r.follow_through);
-  const head = h('div', { class: 'panel' }, h('h2', {}, d.tenant_name), h('p', { class: 'small' }, `${d.product_name} `, stateChip(r.state)),
+  const head = h('div', { class: 'panel' }, h('div', { class: 'card-top' }, tenantId({ product_key: product, tenant_id: tenant, name: d.tenant_name }, { href: null, sub: d.product_name, size: 'lg', tag: 'h2' }), h('div', { class: 'chips' }, stateChip(r.state))),
     note ? h('p', { class: r.state === 'stale' ? 'small warn-text' : 'small muted' }, note) : null,
     r.from ? h('div', { class: 'stack-s' }, h('dl', { class: 'kv kv-4' },
       h('div', {}, h('dt', {}, 'Visits'), h('dd', {}, num(r.visits.n)), h('div', { class: 'small muted' }, change(r.visits))),
@@ -123,6 +138,7 @@ async function adminUse(products) {
 
 if (body) {
   try {
+    await loadLogos();
     if (tenant && product) {
       const go = () => draw(oneWebsite).then(fills);
       body.replaceChildren(h('div', { class: 'toolbar' }, daysSelect(go)), results);
@@ -132,7 +148,7 @@ if (body) {
       if (!products.some((p) => p.key === product)) product = '';
       const plat = h('select', { 'aria-label': 'Platform' });
       const fill = () => { plat.replaceChildren(...(view === 'websites' ? [h('option', { value: '' }, 'All platforms')] : []), ...products.map((p) => h('option', { value: p.key, selected: p.key === product }, p.name))); plat.value = product; };
-      const load = () => draw(() => (view === 'admin' ? adminUse(products) : websites()));
+      const load = () => { toggle.el.hidden = view === 'admin'; return draw(() => (view === 'admin' ? adminUse(products) : websites())); };
       plat.addEventListener('change', () => { product = plat.value; load(); });
       const tabs = h('div', { class: 'tabs', role: 'tablist' }, [['websites', 'Websites'], ['admin', 'Admin use']].map(([k, t]) => {
         const a = h('a', { href: k === 'admin' ? '?view=admin' : '?', role: 'tab', 'data-view': k, 'aria-selected': String(view === k) }, t);
@@ -141,7 +157,7 @@ if (body) {
       }));
       if (view === 'admin' && !product) product = products[0].key;
       fill(); setTabs(tabs);
-      body.replaceChildren(h('div', { class: 'toolbar' }, plat, daysSelect(load)), results);
+      body.replaceChildren(h('div', { class: 'toolbar' }, plat, daysSelect(load), h('span', { class: 'spacer' }), toggle.el), results);
       await load();
     }
   } catch (e) { showLoadError(body, e); }
