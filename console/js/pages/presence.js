@@ -117,6 +117,25 @@ async function importsPanel() {
     })), errBox);
 }
 
+/** Scans the platforms asked for (D38) that aren't done yet. Nothing waiting or failed: no panel. */
+async function requestsPanel() {
+  let list;
+  try { ({ requests: list } = await apiFetch('/api/presence/requests')); } catch (e) { return h('div', { class: 'notice warn' }, `The scans the platforms asked for couldn't be checked: ${e.message}`); }
+  if (!list.length) return null;
+  const errBox = h('p', { class: 'err', role: 'alert', hidden: true });
+  return h('section', { class: 'panel', id: 'requests', 'aria-labelledby': 'requests-title' }, h('h2', { id: 'requests-title' }, 'Asked for by the platforms'),
+    h('p', { class: 'small muted' }, 'Each is scanned within a few minutes and then shows under Scans as a draft.'),
+    h('ul', { class: 'plain-list' }, list.map((x) => {
+      const btn = h('button', { class: 'btn', type: 'button' }, 'Try again');
+      btn.addEventListener('click', () => { errBox.hidden = true; withBtn(btn, 'Trying again…', async () => {
+        try { await apiFetch(`/api/presence/requests/${x.id}/retry`, { method: 'POST', body: {} }); location.reload(); } catch (e) { err(errBox, e); }
+      }); });
+      return h('li', { class: 'row' }, h('span', { class: 'grow' }, h('strong', {}, x.name), ` · ${x.product_name} ${x.kind === 'sign_up' ? 'sign-up' : 'demo request'} · ${when(x.created_at)}`,
+        h('div', { class: 'small muted' }, x.state === 'failed' ? `Couldn't be scanned: ${x.last_error}` : x.last_error ? `Didn't work, trying again ${when(x.next_try_at)}: ${x.last_error}` : 'Waiting to be scanned.')),
+        x.state === 'failed' ? btn : null);
+    })), errBox);
+}
+
 async function showList() {
   const list = h('div');
   const load = async (search = '') => {
@@ -134,8 +153,8 @@ async function showList() {
   const box = h('input', { type: 'search', placeholder: 'Search scans by name or website', 'aria-label': 'Search scans' });
   let t;
   box.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => load(box.value.trim()).catch((e) => showLoadError(list, e)), 250); });
-  const imports = await importsPanel();
-  body.replaceChildren(...[...setupNotices(), scanForm((id) => { location.assign(`?scan=${id}`); }), imports].filter(Boolean),
+  const [imports, asked] = await Promise.all([importsPanel(), requestsPanel()]);
+  body.replaceChildren(...[...setupNotices(), scanForm((id) => { location.assign(`?scan=${id}`); }), asked, imports].filter(Boolean),
     h('section', { 'aria-labelledby': 'scans-title' }, h('h2', { id: 'scans-title', class: 'section-title' }, 'Scans'), h('div', { class: 'toolbar' }, h('div', { class: 'grow' }, box)), list));
   await load();
 }
@@ -206,7 +225,7 @@ async function showScan(id) {
     h('div', { class: 'grow' },
       h('h2', {}, s.company_name), s.company_website ? h('div', { class: 'mono small' }, s.company_website) : null,
       h('p', { class: 'small' }, statusChip(s.status), ' ', s.is_baseline ? h('span', { class: 'chip note' }, 'Baseline') : null,
-        ` Scanned ${when(s.created_at)}${s.source === 'import' ? ' in Restful' : s.created_by_email ? ` by ${s.created_by_email}` : ''}.`,
+        ` Scanned ${when(s.created_at)}${s.source === 'import' ? ' in Restful' : s.source === 'request' ? `. ${s.industry_why || 'A platform asked for it.'}`.replace(/\.$/, '') : s.created_by_email ? ` by ${s.created_by_email}` : ''}.`,
         s.imported_at ? ` Brought in ${when(s.imported_at)}.` : '',
         s.approved_at ? ` Approved ${when(s.approved_at)}${s.approved_by_email ? ` by ${s.approved_by_email}` : ''}.` : '',
         s.withdrawn_at ? ` Withdrawn ${when(s.withdrawn_at)}: ${s.withdraw_reason}` : ''),
@@ -254,7 +273,7 @@ async function showScan(id) {
 
 /* ---------------- over time: the scheduled rescans (D15, D37) ---------------- */
 
-const SOURCE_LABEL = { console: 'Scan', monthly: 'Scheduled rescan', import: 'Brought in from Restful' };
+const SOURCE_LABEL = { console: 'Scan', request: 'Asked for by a platform', monthly: 'Scheduled rescan', import: 'Brought in from Restful' };
 const EVERY = [['off', 'Never'], ['weekly', 'Every week (Mondays)'], ['monthly', 'Every month (the 1st)'], ['quarterly', 'Every 3 months']];
 
 function trendPanel(d) {

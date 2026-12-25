@@ -19,8 +19,8 @@ one platform at a time, behind that platform's own switch, only with the owner's
 exact parity with Restful's restaurant scores (D12); the social deep-dive per industry (D14) and monthly rescans with
 an optional auto-approve (D15); the printed one-pager and the kickoff report with its social strategy, in the brand of
 the platform selling (Restful, TatamiWay or SimplexIT, D24); baselines brought in from Restful and a rescan schedule per
-business (D37). **Next, with the owner's go-ahead:** switch Restful to read
-the feed and retire its copy, and add profiles (and brands) as TatamiWay and MorphSight need them.
+business (D37); platforms can ask for a scan (D38). **In progress, approved 24 Dec:** Restful reads the feed, asks here for its demo
+and sign-up scans, and then its own scanner is removed. **Next:** add profiles (and brands) as TatamiWay and MorphSight need them.
 
 **Today:** Restful has it (`lib/presence.js`, `lib/logic/presenceScore.js`, `presenceSite.js`, `presenceStrategy.js`,
 `presence-social.js`; console pages Presence scan and kickoff; D330, D335, D341). It scores a restaurant out of 100 on

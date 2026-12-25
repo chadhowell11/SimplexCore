@@ -101,6 +101,8 @@ Node 22, Express 5, ESM, `pg`. No build step; the console is vanilla ES modules.
 | `GET /api/presence/imports`, `POST /api/presence/imports/:tenant` `{replace?}` | Restful's own baselines (D37): the list with its read state (`read`, `not_configured`, `needs_setup`, `failed`), and bringing one in (409 `BASELINE_EXISTS` until `replace`, `ALREADY_IMPORTED`, `IMPORT_REFUSED`) |
 | `PUT /api/presence/companies/:id/schedule` `{every}` | How often it is scanned again: `off`, `weekly`, `monthly`, `quarterly` (D37) |
 | `GET /feed/v1/presence/:product/:tenant` | For platforms, not operators: `Authorization: Bearer <SXC_FEED_KEY_<PRODUCT>>` (§5c) |
+| `POST /feed/v1/presence/:product/requests` `{ref, kind, name, city?, website?, tenant_id?}` | A platform asks for a scan (D38), same key, checked before the body is read: 202 kept, 200 already had that `ref`, 429 past 60 a day |
+| `GET /api/presence/requests`, `POST /api/presence/requests/:id/retry` | Requests still waiting or failed, and putting a failed one back in line (audited) |
 | `GET /feed/v1/traffic/:product/:tenant?days=` | For platforms, with `SXC_TRAFFIC_KEY_<PRODUCT>`: one tenant's website report, never admin use (§5e) |
 | `POST /collect/v1/counts/:product`, `PUT /collect/v1/days/:product/:day` | For platforms, same key, checked before the body is read: a batch of counts (202, or 200 for a repeat); a finished day's totals (§5e) |
 | `GET /api/traffic?days=&product=`, `/api/traffic/tenant/:product/:tenant`, `/api/traffic/admin/:product`, `/api/traffic/results/:company` | Every counted website; one in full; admin use; Results beside a company's Presence Score |
@@ -152,7 +154,14 @@ Presence Score (its D330, D335, D343) and made to work for any industry.
   reason) takes it back out. Every step is audited.
 - **The feed.** A platform reads `GET /feed/v1/presence/<product>/<tenant>` with its own key. No key set: 404, the
   feed is off. It returns the linked company's latest approved scan (score, pillars, checks, top five fixes) and its
-  approved baseline with the comparison; never facts, drafts or withdrawn scans. SimplexCore never calls a platform.
+  approved baseline with the comparison; never drafts or withdrawn scans, and of the facts only the site read, the
+  address and the local searches (who is ahead by name, never an id). It also says when the next scan is (D38).
+  SimplexCore never calls a platform.
+- **Scans a platform asks for** (D38, `lib/presence-requests.js`, `lib/logic/presence/request.js`, migration 0010). A demo
+  request or a sign-up is kept in `core.presence_requests` and answered at once; the monitor scans what is waiting every
+  minute, one at a time under its own lock. The result is a draft (`source 'request'`). A sign-up is scanned by its website alone,
+  linked to its tenant, and made the baseline unless the business has one. A failure is tried again after 5 minutes and an
+  hour, then shows under **Asked for by the platforms** with why and **Try again**.
 - **Google's terms.** After 30 days a scan keeps only Google's ids; its Google checks keep their result with the words
   replaced (`pruneGoogleDetails`, hourly with the monitor's pruning).
 - **Social posts** (D14, `lib/presence-social.js`, `lib/logic/presence/social.js`). An operator uploads a company's
@@ -168,7 +177,7 @@ Presence Score (its D330, D335, D343) and made to work for any industry.
   `simplexcore.presence_baselines` (`setup/restful.sql`) and copied on an operator's press with the scan's own date, score and
   checks (`source 'import'`, `imported_product`, `imported_id`); refused when the rules differ or the points don't add up.
 - **Scheduled rescans** (D15, D37, `lib/presence-rescans.js`, `lib/logic/presence/trend.js`). A company with a baseline is
-  rescanned on its schedule (`companies.rescan_every`: weekly from Monday, monthly by default, quarterly or off; UTC), the way its baseline was (its listing, its website, the baseline's industry),
+  rescanned on its schedule (`companies.rescan_every`: weekly from Monday, monthly by default, quarterly or off; UTC), the way its baseline was (its listing, the baseline's industry, and its website: the linked tenant's verified primary address once it is live, D38),
   by the monitor at 09:00 UTC under its own lock. A failed rescan stays due for the next day. Each rescan is a draft,
   unless the operator ticked auto-approve for that company and it has a score. The report's **Over time** panel draws
   every scan scored the same way from the baseline on; the feed's `trend` is approved scans only.
@@ -240,7 +249,7 @@ tenants gone 30 days and history 85 days after leaving, and checks each connecti
 | `SXC_AI_KEY` | Anthropic API key for the design grade and reading social posts. Without it both are "not connected" and their checks aren't counted |
 | `SXC_PRESENCE_AI_CENTS` | Monthly AI budget in cents (default 2500, $25), separately for the design grade and for social posts |
 | `SXC_PRESENCE`, `SXC_AI` | `off` switches scans, social readings and rescans, or the model, off |
-| `SXC_FEED_KEY_<PRODUCT>` | A platform's key to read its feed (32+ characters). Unset: that platform's feed is off |
+| `SXC_FEED_KEY_<PRODUCT>` | A platform's key to read its feed and ask for scans (32+ characters). Unset: that platform's feed is off |
 | `SXC_TRAFFIC_KEY_<PRODUCT>` | A platform's key to send counts and read its traffic (32+ characters). Unset: telemetry is off for it. Refused for OwnHealth |
 | `SXC_TELEMETRY` | `off` makes the collector answer 503 and store nothing |
 | `SXC_META_APP_ID_<PRODUCT>`, `SXC_META_APP_SECRET_<PRODUCT>`, `SXC_META_CONFIG_ID_<PRODUCT>` | A platform's own Meta app and its login configuration. Without `_<PRODUCT>`: the app shared by platforms with none of their own |

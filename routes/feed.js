@@ -1,13 +1,16 @@
 // @ts-check
-// The read-only feed a platform calls to show a tenant its approved Presence Score (D11). SimplexCore never writes to a
-// platform; a platform reads from here when it chooses. Each platform has its own key (SXC_FEED_KEY_<PRODUCT>, at least
+// The feed a platform calls to show a tenant its approved Presence Score (D11), and the door it asks for a scan at (D38:
+// POST /v1/presence/:product/requests, a business and never a person). SimplexCore never writes to a
+// platform; a platform calls here when it chooses. Each platform has its own key (SXC_FEED_KEY_<PRODUCT>, at least
 // 32 characters), sent as `Authorization: Bearer <key>`. No key set: the feed is off for that platform (404). Only scans
 // an operator approved are served, never a draft or a withdrawn one.
-import { Router } from 'express';
+import express, { Router } from 'express';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { HttpError } from '../lib/errors.js';
 import { feedKey, metaKey, metaOn, trafficKey } from '../lib/env.js';
 import { feedFor } from '../lib/presence-store.js';
+import { askForScan } from '../lib/presence-requests.js';
+import { parseRequest } from '../lib/logic/presence/request.js';
 import { siteTraffic, sendsTelemetry } from '../lib/telemetry-store.js';
 import { DAY_CHOICES } from '../lib/logic/telemetry/report.js';
 
@@ -52,13 +55,28 @@ export const requireMetaKey = wrap(async (req, res, next) => {
   next();
 });
 
+/** The Presence feed's key, before anything else about the request is read. @type {import('express').RequestHandler} */
+export const requireFeedKey = wrap(async (req, res, next) => {
+  const auth = feedAuthorized(String(req.params.product), bearer(req));
+  if (auth === 'off') throw new HttpError(404, 'FEED_OFF', 'There is no Presence feed for this platform.');
+  if (auth === 'denied') throw new HttpError(401, 'FEED_KEY', 'That isn\'t this platform\'s feed key.');
+  next();
+});
+
 export function feedRoutes() {
   const r = Router();
-  r.get('/v1/presence/:product/:tenant', wrap(async (req, res) => {
+  // Ask for a scan (D38). Kept and answered at once; the monitor makes it, and an operator approves it.
+  r.post('/v1/presence/:product/requests', requireFeedKey, express.json({ limit: '8kb' }), wrap(async (req, res) => {
     const product = String(req.params.product);
-    const auth = feedAuthorized(product, bearer(req));
-    if (auth === 'off') throw new HttpError(404, 'FEED_OFF', 'There is no Presence feed for this platform.');
-    if (auth === 'denied') throw new HttpError(401, 'FEED_KEY', 'That isn\'t this platform\'s feed key.');
+    // OwnHealth and any other platform read for counts or health alone can never use this, even with a key set.
+    if (!(await sendsTelemetry(product))) throw new HttpError(404, 'FEED_OFF', 'There is no Presence feed for this platform.');
+    const b = parseRequest(req.body);
+    if ('error' in b) throw new HttpError(400, 'VALIDATION', b.error);
+    const out = await askForScan(product, b.request);
+    res.status(out.repeat ? 200 : 202).json({ state: out.state, repeat: out.repeat });
+  }));
+  r.get('/v1/presence/:product/:tenant', requireFeedKey, wrap(async (req, res) => {
+    const product = String(req.params.product);
     const tenant = String(req.params.tenant);
     if (!tenant || tenant.length > 200) throw new HttpError(404, 'NOT_LINKED', 'This tenant isn\'t linked to a company.');
     const out = await feedFor(product, tenant);

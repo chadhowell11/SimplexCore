@@ -8,6 +8,7 @@ import { requireOperator } from '../lib/auth/session.js';
 import { collectPresence, findPlaces, presenceStatus, SourceError, isPlaceId, DESIGN_PURPOSE, SOCIAL_PURPOSE, readPosts } from '../lib/presence.js';
 import { saveScan, getScan, listScans, decideScan, linkTenant, unlinkTenant, setAutoApprove, setSchedule } from '../lib/presence-store.js';
 import { listImports, importBaseline } from '../lib/presence-import.js';
+import { openRequests, retryRequest } from '../lib/presence-requests.js';
 import { runSocial, getSocial, decideSocial } from '../lib/presence-social.js';
 import { profileList, profileFor } from '../lib/logic/presence/profiles.js';
 import { spentThisMonth } from '../lib/ai.js';
@@ -98,6 +99,10 @@ export function presenceRoutes(deps = {}) {
   r.post('/imports/:tenant', wrap(async (req, res) => {
     res.status(201).json(await importBaseline(String(req.params.tenant), { ...who(req), replace: (req.body || {}).replace === true }));
   }));
+
+  // Scans a platform asked for (D38): the ones still waiting or failed, and putting a failed one back in line.
+  r.get('/requests', wrap(async (_req, res) => { res.json({ requests: await openRequests() }); }));
+  r.post('/requests/:id/retry', wrap(async (req, res) => { res.json(await retryRequest(String(req.params.id), who(req))); }));
 
   // How often a business with a baseline is scanned again (D37).
   r.put('/companies/:id/schedule', wrap(async (req, res) => {
