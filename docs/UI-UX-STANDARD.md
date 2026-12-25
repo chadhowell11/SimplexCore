@@ -193,12 +193,14 @@ One mark, two uses, so the company and the console are never mistaken for each o
 | | Looks like | Used for |
 |---|---|---|
 | **SimplexIT**, the company | The mark plain: white on black, or black on white | simplexit.ai, documents, reports, the company's Meta app |
-| **SimplexCore**, the console | **Black on black**: the mark in near-black on a black tile, seen by the light on its edges | SimplexCore's home-screen and app icons |
+| **SimplexCore**, the console | **Black on black**: the mark in near-black on a black tile, seen by the light on its edges | SimplexCore's home-screen and app icons, and beside its name in the header, sidebar and sign-in |
 
 - The edge light comes from the upper left: brightest there, faint on the far side. It is just enough to see the mark
   at home-screen size (60 pt), never a white outline and never a coloured one.
 - Only the tile is black on black. At 16 px in a browser tab it is a blank black square, so the tab icon stays the
-  plain mark, dark or white with the browser's mode. Inside the console the mark takes the text colour.
+  plain mark, dark or white with the browser's mode.
+- Inside the console the tile is 34 to 56 px with a hairline border (`--line`), so it stands off a dark header. It uses
+  its own drawing, with a larger mark and a wider, brighter edge, because the big one shrunk down loses the mark.
 - Never ask the phone to make this look: iOS darkens a white icon in its own way, and only in dark mode. The black
   tile is the committed picture, the same in both modes.
 - Files: `docs/brand/simplexcore-icon-1024.png` (the master); `scripts/simplexcore-icon.mjs` holds the look, and

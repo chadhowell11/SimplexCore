@@ -33,3 +33,11 @@ export function brandMark(cls = 'mark') {
   t.innerHTML = `<svg class="${cls}" viewBox="15 -1 94 117" fill="currentColor" aria-hidden="true"><path d="${MARK_PATH}"/></svg>`;
   return t.content.firstElementChild;
 }
+
+// SimplexCore's own icon (D36): the black-on-black tile, beside the product's name. The name is always next to it, so it
+// is decorative. brandMark() above is the company's mark, for what SimplexIT itself signs (the printed reports).
+export function brandTile() {
+  const img = document.createElement('img');
+  img.className = 'mark'; img.src = '/brand/simplexcore-tile.png'; img.alt = ''; img.width = 42; img.height = 42;
+  return img;
+}

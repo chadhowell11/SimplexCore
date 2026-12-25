@@ -1,7 +1,7 @@
 // initPage(key): checks the sign-in, builds the sidebar and the page header from nav.js, and returns the main area.
 import { NAV } from './nav.js';
 import { h } from './dom.js';
-import { icon, brandMark } from './icons.js';
+import { icon, brandTile } from './icons.js';
 import { apiFetch } from './api.js';
 import { withBtn } from './btn.js';
 import { alertDialog, confirmDialog } from './dialog.js';
@@ -26,7 +26,7 @@ export async function initPage(key, ...actions) {
   document.title = `${entry.label} · SimplexCore`;
   const labelled = (ico, text, attrs) => h('button', { class: 'btn ghost', type: 'button', title: text, ...attrs }, icon(ico), h('span', { class: 'label' }, text));
   const fold = h('button', { class: 'side-fold', type: 'button', 'aria-controls': 'console-nav' });
-  const brand = h('a', { class: 'brand', href: '/', title: 'SimplexCore' }, brandMark(),
+  const brand = h('a', { class: 'brand', href: '/', title: 'SimplexCore' }, brandTile(),
     h('span', { class: 'brand-text' }, h('b', {}, 'SimplexCore'), h('small', {}, 'Operator console')));
   const who = operator.name || operator.email;
   const whoEl = h('span', { class: 'who' }, who);
@@ -85,7 +85,7 @@ export async function initPage(key, ...actions) {
   scrim.addEventListener('click', () => setOpen(false));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && side.classList.contains('open')) { setOpen(false); menuBtn.focus(); } });
   const top = h('div', { class: 'topbar' },
-    h('span', { class: 'brand-mini' }, brandMark(), 'SimplexCore'), menuBtn);
+    h('span', { class: 'brand-mini' }, brandTile(), 'SimplexCore'), menuBtn);
   document.body.replaceChildren(h('div', { class: 'layout' }, side, scrim, h('div', { class: 'app-col' }, top, head, main)));
   // setTabs(node): the page's tabs go along the bottom of the header band, on its border (§2.5).
   const setTabs = (node) => { tabs.replaceChildren(node); tabs.hidden = !node; head.classList.toggle('has-tabs', !!node); };
