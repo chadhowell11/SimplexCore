@@ -353,3 +353,14 @@ Facebook login" legacy and gives new Instagram features only to Unified login. W
 one connection, which is what the Facebook login setup is for; Unified login's token belongs to a business portfolio, which a small
 business may not have (`docs/META-DESIGN.md` §4). Meta's migration page gives no retirement date, and its permissions page says Advanced Access already granted
 for the same permissions carries over. Look again if Meta sets a date, or if a platform needs Instagram without a Facebook Page.
+
+**D35 (2026-12-25) — The SimplexCore icon is black on black.** Owner: "my SimplexIT company logo is the white or black logo on the
+opposite background. I actually like the black on black as the SimplexCore icon. Let's make that a standard and give the outline of the
+logo a little more of a glare so you can see the logo just enough." Amends D22 and D26, whose home-screen icon was the black mark on white.
+- What the owner saw was iOS's own dark-mode version of that white tile, so in light mode the same icon was white. The black tile is now
+  the committed picture. `scripts/simplexcore-icon.mjs` lights the mark's edges from the upper left, brighter than iOS did; its `LOOK`
+  numbers are the whole look. The master is `docs/brand/simplexcore-icon-1024.png`; the white tile is kept in `docs/brand/previous/`.
+- It replaces `apple-touch-icon.png`, `icon-192.png` and `icon-512.png`. `console/icon.svg`, only ever their source, is gone. The
+  manifest's launch background goes from white to the console's dark, so the black tile doesn't open on a white screen.
+- The browser tab keeps the plain mark (D26): at 16 px the black tile is a blank square and vanishes into a dark tab bar. The mark in the
+  sidebar and sign-in still takes the text colour (D22). The rule for every platform to read is `docs/UI-UX-STANDARD.md` §3.3.
