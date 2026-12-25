@@ -399,3 +399,10 @@ restaurants' page shows things the feed didn't carry.
   and when the next scan is.
 - **Rescans follow the business onto its new site**, as Restful's did: the linked tenant's verified primary address once it is live. A rescan
   also stays with its company when the address changed; before this, a business with no Google listing would have become a second company.
+
+**D39 (2026-12-25) — The browser tab wears the black icon too.** Owner, with a screenshot of the tab: "update the favicon with the new
+black on black logo." Ends the exception in D35 and D36 and amends D26: the tab icon is now the black tile in both modes, not the plain mark.
+- D35 kept the plain mark because the tile shrunk to 16 px is a blank square. So the tab has its own drawing: a larger mark with a wide,
+  bright edge. In dark mode the tile gets a thin grey border, because a black tile vanishes into a dark tab bar.
+- D26's way of switching stays: `favicon.svg` switches itself, `head.js` picks between the two PNGs. The links carry `?v=2`, because
+  browsers hold on to an old tab icon; raise it with the next change.

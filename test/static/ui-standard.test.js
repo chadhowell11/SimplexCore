@@ -41,7 +41,7 @@ test('phones: fields are 16 px so iOS does not zoom the page (§6.4)', () => {
 
 const HEAD = [
   // The PNG comes before head.js, which picks its light or dark file (D26).
-  ['light and dark favicon', /<link rel="icon" href="\/favicon\.svg" type="image\/svg\+xml" sizes="any">\n<link rel="alternate icon" href="\/favicon-light\.png" type="image\/png" sizes="64x64" id="fav-png">[\s\S]*<script src="\/js\/head\.js">/],
+  ['light and dark favicon', /<link rel="icon" href="\/favicon\.svg\?v=2" type="image\/svg\+xml" sizes="any">\n<link rel="alternate icon" href="\/favicon-light\.png\?v=2" type="image\/png" sizes="64x64" id="fav-png">[\s\S]*<script src="\/js\/head\.js">/],
   ['viewport-fit=cover', /<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">/],
   ['touch icon', /<link rel="apple-touch-icon" href="\/apple-touch-icon\.png">/],
   ['manifest', /<link rel="manifest" href="\/manifest\.webmanifest">/],
