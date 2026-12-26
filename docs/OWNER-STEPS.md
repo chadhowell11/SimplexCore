@@ -363,17 +363,19 @@ and paste the same value in both places, **SimplexCore first**. Never send a key
 
 **C. TatamiWay's own Meta app** (about 30 minutes, on a computer, signed in to the Facebook account that manages the SimplexIT portfolio)
 - [ ] First check developers.facebook.com > **My Apps**. If a TatamiWay app is already there, stop and say so.
-- [ ] developers.facebook.com/apps/creation. Name: `TatamiWay`. Contact email: one you read daily.
+- [ ] developers.facebook.com/apps/creation. Name: `Tatami Way`, as customers see it on
+      tatamiway.com. Contact email: one you read daily.
 - [ ] Use cases: **Manage everything on your Page** and **Manage messaging & content on Instagram**, nothing else. Business: the SimplexIT portfolio.
       Finish, and leave the app unpublished.
 - [ ] In the Instagram use case use **API setup with Facebook login** (D34). Don't press **Add required messaging permissions**.
-- [ ] App settings > **Basic**: icon `docs/brand/meta/tatamiway-1024.png`; privacy `https://simplexit.ai/privacy.html`; terms
+- [ ] App settings > **Basic**: icon `docs/brand/meta/tatamiway-1024.png` (transparent); category Business and Pages; privacy `https://simplexit.ai/privacy.html`; terms
       `https://simplexit.ai/terms.html`; data deletion: the **callback** `https://core.simplexit.ai/meta/data-deletion`; app domain
       `core.simplexit.ai`. Save.
 - [ ] **Facebook Login for Business** > Settings: valid OAuth redirect URI `https://core.simplexit.ai/meta/callback`; deauthorize callback
       `https://core.simplexit.ai/meta/deauthorize`. Leave client and web OAuth login on. Save.
 - [ ] **Facebook Login for Business** > Configurations > create one. Token type: **User access token**. Permissions, exactly these:
       `business_management`, `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `instagram_basic`, `instagram_content_publish`.
+      Copy the **configuration ID**. Leave **Conversions API with Meta** unticked.
 - [ ] On SimplexCore: `SXC_META_APP_ID_TATAMIWAY` (the App ID), `SXC_META_APP_SECRET_TATAMIWAY` (the App secret, which goes nowhere else but
       your password manager) and `SXC_META_CONFIG_ID_TATAMIWAY` (the configuration ID). `SXC_META_SEAL_KEY` is already set; don't change it.
 
