@@ -454,3 +454,16 @@ showing up", and the account controls at the bottom left should be "an account a
 - **The account area** is one button with who is signed in, opening a list: Theme, Change password, Sign-in settings, Sign out. It follows
   TatamiWay and MorphSight, is a must in `docs/UI-UX-STANDARD.md` §2.12, and is in the Core Kit (`admin-ui` 0.2.0) for new systems. Restful's
   sidebar doesn't do this yet; changing it waits for the owner's go.
+
+**D44 (2026-12-25) — TatamiWay uses all of SimplexCore.** Owner: "bring TatamiWay fully online and work on getting all areas of SimplexCore connected
+included all web traffic/activity and presence and social connections", with its own Meta app (D32). That is the go for changing TatamiWay in all three.
+- **TatamiWay's side** is three changes there: a dojo sees its approved Presence Score; tatamiway.com, dojo websites and admin use are counted, with a
+  Visits page for the dojo and the privacy page updated in the same release; and an admin connects the dojo's own Facebook Page and Instagram. Each has a
+  switch that is off for every dojo and in no paid package, and does nothing until its key is set.
+- **A return address may be `<slug>.<platform's domain>`.** Connecting Facebook accepted only addresses in the platform's domain list, and TatamiWay
+  serves many dojos at their platform address without a row there (D43), so those dojos couldn't have connected. The address is built from that tenant's own
+  slug and the platform's `base_url`, https only, never the platform's bare domain or another tenant's.
+- **Its names** (pages, taps, requests, admin pages) are in `names.js`, taken from TatamiWay's code. Demo sign-in requests are reported but aren't an
+  outcome. TatamiWay sends no list of items: a program is a page of its own.
+- The demo dojo can't connect Facebook, because its sign-in is public. The pilot and Meta's reviewer use a separate dojo of the owner's.
+- **Next:** the owner's steps, `docs/OWNER-STEPS.md` section 9.

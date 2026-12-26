@@ -53,6 +53,7 @@ const down = { how: 'hang' };
 before(async () => {
   await migrate({ log: () => {} });
   await q(`insert into core.tenants (product_key, tenant_id, name) values ('restful','t1','Harbor Kitchen'), ('restful','t2','Noodle Bar'), ('tatamiway','d1','Quiet Dojo')`);
+  await q(`update core.tenants set slug = 'quiet-dojo' where product_key = 'tatamiway' and tenant_id = 'd1'`);
   await q(`insert into core.domains (product_key, host, tenant_id, state) values ('restful','harbor.example','t1','active'), ('restful','soon.example','t1','pending_dns'), ('restful','noodle.example','t2','active'), ('tatamiway','dojo.example','d1','active')`);
   server = createApp({ meta: { waitMs: 60, pollMs: 20 } }).listen(0);
   await new Promise((r) => server.once('listening', r));
@@ -109,6 +110,17 @@ test('a return address must be one of the tenant\'s own live domains', async () 
   for (const u of ['https://evil.example/', 'https://noodle.example/', 'https://soon.example/', 'http://harbor.example/', 'https://harbor.example:444/', 'https://harbor.example@evil.example/', 'nonsense', null]) {
     assert.equal((await call('POST', `${T}/connect`, { return_url: u })).body.code, 'RETURN_URL', String(u));
   }
+});
+
+test('a return address can be the tenant\'s own address on its platform, and nobody else\'s', async () => {
+  const [{ host }] = await q(`select substring(base_url from '^https?://(?:www\\.)?([^/:]+)') as host from core.products where key = 'tatamiway'`);
+  const key = process.env.SXC_META_KEY_TATAMIWAY;
+  const at = (u) => call('POST', '/meta/v1/tatamiway/d1/connect', { return_url: u }, key);
+  assert.equal((await at(`https://quiet-dojo.${host}/admin-social`)).status, 200);
+  for (const u of [`https://${host}/`, `https://other.${host}/`, `https://a.quiet-dojo.${host}/`, `https://quiet-dojo.${host}.evil.example/`, `http://quiet-dojo.${host}/`]) assert.equal((await at(u)).body.code, 'RETURN_URL', u);
+  await q(`update core.tenants set gone_at = now() where product_key = 'tatamiway' and tenant_id = 'd1'`);
+  try { assert.notEqual((await at(`https://quiet-dojo.${host}/admin-social`)).status, 200, 'a tenant that is gone'); }
+  finally { await q(`update core.tenants set gone_at = null where product_key = 'tatamiway' and tenant_id = 'd1'`); }
 });
 
 test('cancelled, refused by Meta, expired: the browser goes back with fixed words, and nothing is kept', async () => {

@@ -30,7 +30,11 @@ remembered-device sign-in (D19).
 | `SXC_READER_TATAMIWAY` | Set | TatamiWay's read-only address | Same steps, in TatamiWay's Supabase. |
 | `SXC_READER_MORPHSIGHT` | Set | MorphSight's read-only address | Same steps, in MorphSight's Supabase. |
 | `SXC_READER_OWNHEALTH` | Set | OwnHealth's read-only address: activity counts only (D21) | Same steps with `setup/ownhealth.sql`, in OwnHealth's Supabase. |
-| `SXC_FEED_KEY_RESTFUL` (and `_TATAMIWAY`, `_MORPHSIGHT`) | Not yet | Lets a platform read its approved scans | Later, only when that platform is changed to show scores (section 5, last item). |
+| `SXC_FEED_KEY_RESTFUL` | Set | Lets Restful read its approved scans and ask for one | Section 5, last items. |
+| `SXC_FEED_KEY_TATAMIWAY` | **To set** | Lets TatamiWay show a dojo its approved Presence Score | Section 9, step A. The same value as `TATAMI_CORE_PRESENCE_KEY` on TatamiWay. |
+| `SXC_TRAFFIC_KEY_TATAMIWAY` | **To set** | Lets TatamiWay send its daily counts | Section 9, step B. The same value as `TATAMI_CORE_TRAFFIC_KEY` on TatamiWay. |
+| `SXC_META_APP_ID_TATAMIWAY`, `SXC_META_APP_SECRET_TATAMIWAY`, `SXC_META_CONFIG_ID_TATAMIWAY` | **To set** | TatamiWay's own Meta app | Section 9, step C. |
+| `SXC_META_KEY_TATAMIWAY` | **To set** | Lets TatamiWay connect a dojo's Facebook Page | Section 9, step D. The same value as `TATAMI_CORE_META_KEY` on TatamiWay. |
 | `SXC_MONITOR`, `SXC_PRESENCE`, `SXC_AI` | Leave unset | Emergency switches: `off` stops that part | See "Switches" at the bottom. |
 | `SXC_TEST_PLACES_BASE`, `SXC_TEST_SPEED_BASE`, `SXC_TEST_AI_BASE` | Never set | Test fakes | Refused in production; the service won't scan with them. |
 
@@ -233,8 +237,9 @@ in the platform's SQL editor: `drop schema simplexcore cascade; drop role simple
 - [x] *Check* (25 Dec, Connected): open **Presence** in Restful's console. Expect **Connected**. **Key refused** means the two values differ.
 - [x] *Clean up, after that check* (25 Dec): on Render, delete `TS_PRESENCE_GOOGLE_KEY` and `TS_PRESENCE_ENABLED` from Restful, and `TS_CORE_PRESENCE_KEY`
       from its nightly job. Keep the Google key itself if SimplexCore uses the same one.
-- [ ] *When another platform is ready to show scores to its tenants* (a separate change to that platform, after your go):
-      the same with `SXC_FEED_KEY_TATAMIWAY` or `_MORPHSIGHT`. Until then its feed is off.
+- [ ] *TatamiWay's scores:* built; section 9, step A.
+- [ ] *When MorphSight is ready to show scores to its tenants* (a separate change to that platform, after your go):
+      the same with `SXC_FEED_KEY_MORPHSIGHT`. Until then its feed is off.
 
 ### 5b. Tenants' logos (D42)
 Nothing to set up. SimplexCore finds each tenant's logo on its own website, once a day, at its own domain or the address its platform
@@ -274,14 +279,14 @@ The **Traffic** page says "Not connected yet" until one does.
       paragraph. In Restful's console open the restaurant, then **Features**, and turn on **Website visits**. No new key. Open its site
       on a phone that isn't signed in to its admin; within a minute **Traffic** should list it as started. After a full week,
       its orders and requests should match. Then turn it on for the others.
-- Later platforms: the same, with `SXC_TRAFFIC_KEY_TATAMIWAY` or `_MORPHSIGHT`. Never set one for OwnHealth; it is refused.
+- TatamiWay is built: section 9, step B. MorphSight later, with `SXC_TRAFFIC_KEY_MORPHSIGHT`. Never set one for OwnHealth; it is refused.
 - [ ] *Optional, any time:* add each public domain to Google Search Console (search.google.com/search-console). It is
       free, needs one DNS record per domain, and shows which searches bring people in.
 
 ## 8. The Restful Meta app (D30 to D32): Facebook and Instagram without Zapier
 The design, and what each later option needs from Meta, is in `docs/META-DESIGN.md`. SimplexCore's side is
 built (D31). **Decided 24 Dec: a separate app for each platform, Restful first (D32).** Start with B, for an app named Restful; A follows it.
-TatamiWay repeats B to D later with its own app; the business is verified only once.
+TatamiWay's own app is section 9, step C; the business is verified only once.
 
 **A. Business verification** (checked 24 Dec: not verified, and not offered yet. Do B first, then come back here)
 - [x] business.facebook.com > the SimplexIT portfolio > **Settings** > **Security Center** says "Your organization does not need to be
@@ -337,6 +342,57 @@ TatamiWay repeats B to D later with its own app; the business is verified only o
       reviewer's sign-in; try it in a private window. Type the password only into Meta's form.
 - [ ] Record the screen, following `docs/META-APP-REVIEW.md`, and paste its answers into Meta's form. Submit.
 - [ ] When Meta approves, publish the app. Moving a real restaurant onto it is a separate decision, one at a time.
+
+## 9. TatamiWay on SimplexCore (D44): scores, visits, Facebook and Instagram
+TatamiWay's side is built and off. A, B and C to E don't depend on each other, so do them in any order. "TatamiWay" below is its web service on
+Render; "TatamiWay's console" is `tatamiway.com/platform`. Make each key once with `openssl rand -hex 32` in a terminal, a different one each time,
+and paste the same value in both places, **SimplexCore first**. Never send a key in a chat or an email.
+
+**A. Presence Score** (about 10 minutes, plus the scan)
+- [ ] One key: `SXC_FEED_KEY_TATAMIWAY` on SimplexCore, then `TATAMI_CORE_PRESENCE_KEY` on TatamiWay.
+- [ ] In SimplexCore, **Presence**: scan the dojo with the martial arts profile, read it, approve it, and link it to its TatamiWay tenant.
+- [ ] TatamiWay's console > the dojo > **Switches**: turn on **Presence Score**.
+- [ ] *Check:* the dojo's admin has a **Presence Score** page showing the approved score. The page itself says when it can't read SimplexCore.
+
+**B. Visits and admin activity** (about 5 minutes)
+- [ ] One key: `SXC_TRAFFIC_KEY_TATAMIWAY` on SimplexCore, then `TATAMI_CORE_TRAFFIC_KEY` on TatamiWay. tatamiway.com itself is counted from then on.
+- [ ] *Check:* open tatamiway.com on your phone, wait a minute, then open **Traffic** here: TatamiWay's own site says it has started. The first
+      day shows the next morning, and is a part day.
+- [ ] *Per dojo, one first:* tell its owner. Then TatamiWay's console > the dojo > **Switches**: **Website visits** counts its public website and
+      gives its admins a **Visits** page. **Admin activity counts** counts which admin pages are used, by role, seen only here.
+
+**C. TatamiWay's own Meta app** (about 30 minutes, on a computer, signed in to the Facebook account that manages the SimplexIT portfolio)
+- [ ] First check developers.facebook.com > **My Apps**. If a TatamiWay app is already there, stop and say so.
+- [ ] developers.facebook.com/apps/creation. Name: `TatamiWay`. Contact email: one you read daily.
+- [ ] Use cases: **Manage everything on your Page** and **Manage messaging & content on Instagram**, nothing else. Business: the SimplexIT portfolio.
+      Finish, and leave the app unpublished.
+- [ ] In the Instagram use case use **API setup with Facebook login** (D34). Don't press **Add required messaging permissions**.
+- [ ] App settings > **Basic**: icon `docs/brand/meta/tatamiway-1024.png`; privacy `https://simplexit.ai/privacy.html`; terms
+      `https://simplexit.ai/terms.html`; data deletion: the **callback** `https://core.simplexit.ai/meta/data-deletion`; app domain
+      `core.simplexit.ai`. Save.
+- [ ] **Facebook Login for Business** > Settings: valid OAuth redirect URI `https://core.simplexit.ai/meta/callback`; deauthorize callback
+      `https://core.simplexit.ai/meta/deauthorize`. Leave client and web OAuth login on. Save.
+- [ ] **Facebook Login for Business** > Configurations > create one. Token type: **User access token**. Permissions, exactly these:
+      `business_management`, `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `instagram_basic`, `instagram_content_publish`.
+- [ ] On SimplexCore: `SXC_META_APP_ID_TATAMIWAY` (the App ID), `SXC_META_APP_SECRET_TATAMIWAY` (the App secret, which goes nowhere else but
+      your password manager) and `SXC_META_CONFIG_ID_TATAMIWAY` (the configuration ID). `SXC_META_SEAL_KEY` is already set; don't change it.
+
+**D. Connect a dojo of your own** (the demo dojo is refused on purpose: its sign-in is public)
+- [ ] One more key: `SXC_META_KEY_TATAMIWAY` on SimplexCore, then `TATAMI_CORE_META_KEY` on TatamiWay. *Check:* **Meta** here has nothing left to
+      set for TatamiWay.
+- [ ] TatamiWay's console > create a dojo for testing, with an invented name and yourself as its first admin. Set its status to **live**, and
+      fill in one program page. SimplexCore must read it once before it can connect (every 15 minutes): wait until **Tenants** here lists it.
+- [ ] That dojo's **Switches**: **Social posts**, **Instagram and Google posts** and **Connect Facebook directly**.
+- [ ] A test Facebook Page in the SimplexIT portfolio with a linked Instagram **business** account. Not a client's. The one used for Restful's
+      review will do. While the app is unpublished, only Facebook accounts with a role on it can connect.
+- [ ] The dojo's admin > **Social posts** > **Setup** > **Facebook, connected directly** > **Connect Facebook**. Then **Choose your page**, **Check it
+      works**, and tick **Also post to** its Instagram. Untick **Save each post as a draft on Facebook**, and save.
+- [ ] On **Posts**: **Draft now**, add a photo to one draft, approve it, then **Send now**. *Check:* it is on the Page and on Instagram.
+
+**E. App Review** (after the business is verified, section 8 A, and D has posted once to each place)
+- [ ] In the test dojo, make a second email address of yours an admin, and try its sign-in in a private window. Its password goes only into Meta's form.
+- [ ] Record and submit with TatamiWay's part of `docs/META-APP-REVIEW.md`.
+- [ ] When Meta approves, publish the app. Then turn **Connect Facebook directly** on for real dojos, one at a time.
 
 ## Switches, if something goes wrong
 - `SXC_MONITOR=off` stops all polling and the monthly rescans at once.

@@ -20,7 +20,7 @@ exact parity with Restful's restaurant scores (D12); the social deep-dive per in
 an optional auto-approve (D15); the printed one-pager and the kickoff report with its social strategy, in the brand of
 the platform selling (Restful, TatamiWay or SimplexIT, D24); baselines brought in from Restful and a rescan schedule per
 business (D37); platforms can ask for a scan (D38). **In progress, approved 24 Dec:** Restful reads the feed, asks here for its demo
-and sign-up scans, and then its own scanner is removed. **Next:** add profiles (and brands) as TatamiWay and MorphSight need them.
+and sign-up scans, and then its own scanner is removed. TatamiWay's page for dojos is built (D44), off until its key is set. **Next:** MorphSight's profile and page.
 
 **Today:** Restful has it (`lib/presence.js`, `lib/logic/presenceScore.js`, `presenceSite.js`, `presenceStrategy.js`,
 `presence-social.js`; console pages Presence scan and kickoff; D330, D335, D341). It scores a restaurant out of 100 on
@@ -56,13 +56,13 @@ console to call it and retire Restful's copy. TatamiWay (dojos) and MorphSight (
 
 ### 2c. Telemetry: website visits, item interest and admin use (SimplexCore's side built, D27)
 `docs/TELEMETRY-DESIGN.md`: the collector, daily counts, reports, the Traffic page, Results beside the Presence Score and
-the `@simplexit/telemetry` package. No platform sends anything yet. **Next:** the owner's go for the pilot on Restful's own
-site (step 2), then its showroom, then one restaurant.
+the `@simplexit/telemetry` package. Restful and TatamiWay (D44) are built to send; each starts when its key is set. **Next:** the owner's keys
+(`docs/OWNER-STEPS.md` §7 and §9), one restaurant and one dojo first, then MorphSight.
 
-### 2d. Facebook and Instagram through SimplexCore (built, D31; Restful's showroom can use it)
+### 2d. Facebook and Instagram through SimplexCore (built, D31; Restful's showroom and TatamiWay's dojos can use it)
 `docs/META-DESIGN.md`: one connection service for every platform, through a shared Meta app or one each, in place of each tenant's Zapier account,
 with what it adds and what each option needs from Meta. **Next:** the owner's Meta steps (`docs/OWNER-STEPS.md` §8), then the
-pilot on Restful's showroom (its D404, off until the key is set) and App Review (`docs/META-APP-REVIEW.md`).
+pilot on Restful's showroom (its D404) and App Review (`docs/META-APP-REVIEW.md`). TatamiWay repeats it with its own app (§9, D44).
 
 ### 2b. Others in the plan
 Domains and TLS status, transactional email, billing events, AI budget and keys — in the order the plan

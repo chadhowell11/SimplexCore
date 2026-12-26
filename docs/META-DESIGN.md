@@ -72,7 +72,7 @@ for a permission the app does not visibly use is a common reason to be refused, 
 - **Product keys.** `SXC_META_KEY_<PRODUCT>`, the pattern of the feed and traffic keys. Unset means off (404). Only a
   `directory` platform may have one.
 - **Connect.** The platform's server asks SimplexCore for a connect link for one tenant and one return address on that
-  tenant's live domains. The link works once and lasts ten minutes. Meta returns to
+  tenant's live domains, or its `<slug>.<platform's domain>` address (D44). The link works once and lasts ten minutes. Meta returns to
   `https://core.simplexit.ai/meta/callback`; SimplexCore sends the browser back with a one-time `meta_code`, and nothing counts
   until the platform's server confirms that code for the tenant the person is signed in to. That stops anyone being tricked
   into connecting their Page to somebody else's account.
