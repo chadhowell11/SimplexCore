@@ -106,7 +106,7 @@ Node 22, Express 5, ESM, `pg`. No build step; the console is vanilla ES modules.
 | `GET /feed/v1/traffic/:product/:tenant?days=` | For platforms, with `SXC_TRAFFIC_KEY_<PRODUCT>`: one tenant's website report, never admin use (§5e) |
 | `POST /collect/v1/counts/:product`, `PUT /collect/v1/days/:product/:day` | For platforms, same key, checked before the body is read: a batch of counts (202, or 200 for a repeat); a finished day's totals (§5e) |
 | `GET /api/traffic?days=&product=`, `/api/traffic/tenant/:product/:tenant`, `/api/traffic/admin/:product`, `/api/traffic/results/:company` | Every counted website; one in full; admin use; Results beside a company's Presence Score |
-| `/meta/v1/:product/:tenant/*` | For platforms, with `SXC_META_KEY_<PRODUCT>`: connect, choose a Page, post, change, disconnect (§5f; the calls are listed in `docs/META-DESIGN.md` §4) |
+| `/meta/v1/:product/:tenant/*` | For platforms, with `SXC_META_KEY_<PRODUCT>`: connect (back to one of the tenant's live domains, or `<slug>.<platform's domain>`, D44), choose a Page, post, change, disconnect (§5f; the calls are listed in `docs/META-DESIGN.md` §4) |
 | `GET /meta/callback`, `POST /meta/deauthorize`, `POST /meta/data-deletion`, `GET /meta/deletion/:code` | Browsers back from Meta (a one-time state), and Meta's own signed calls |
 | `GET /api/meta`, `POST /api/meta/disconnect` `{product, tenant}` | Setup by name, connections, posts of 30 days that need a look; Disconnect is audited |
 | `GET /healthz` | 200 only when the database reads and writes |

@@ -1,7 +1,7 @@
 # App Review: what to type and what to record
 
-For the Restful app, matched to Restful's own screens (its D404); the showroom is the demo restaurant. TatamiWay's app reuses this with
-its own name and screens. This is the first review: posting to Facebook and Instagram. **Don't submit until the pilot has really posted with this app**: every sentence below must be
+For the Restful app, matched to Restful's own screens (its D404); the showroom is the demo restaurant. TatamiWay's app has its
+own answers and recording at the end; everything about the business and the settings is the same. This is the first review: posting to Facebook and Instagram. **Don't submit until the pilot has really posted with this app**: every sentence below must be
 something the recording shows. Meta's form changes, so match by meaning, not by position.
 
 ## Before submitting
@@ -63,3 +63,45 @@ Instagram can take a minute to prepare the picture. Reload the Posts tab until i
 ## If Meta refuses
 Read the reason for each permission; one can be refused while the others pass. The usual causes: the recording doesn't show the
 permission in use, the consent screen is cut off, or the sign-in didn't work. Fix that one thing and submit that permission again.
+
+# TatamiWay's app
+A separate app with its own review. "Before submitting" and "If Meta refuses" above apply as they are, except the last item: here the
+setting is **Save each post as a draft on Facebook** (untick it, then save). Use the test dojo from `docs/OWNER-STEPS.md` section 9 D, never the
+public demo dojo and never a client's. Press **Disconnect** before recording, so it starts unconnected.
+
+## What the app does (the general description)
+> TatamiWay is software martial arts schools use to run their websites and daily work. In Social posts, TatamiWay drafts a post about something
+> the school already published on its website, such as a program or its class schedule. An admin of the school reviews it, can edit it, and
+> approves it. Our app then publishes that approved post to the school's own Facebook Page and Instagram account. A school connects its own Page,
+> chooses which one, and can disconnect at any time, which deletes our access immediately. Nothing is published without a person's approval. We
+> don't use Meta data for advertising, and we don't sell or share it.
+
+## Each permission
+| Permission | How we use it (paste) | What the recording must show |
+|---|---|---|
+| `pages_show_list` | After an admin of the school connects Facebook, we list the Pages they manage so they can choose the one TatamiWay will post to. | **Choose your page**, the list, and one being chosen |
+| `business_management` | Many small schools hold their Page in a business portfolio. We use this only to include those Pages in the list the admin chooses from. We don't read or change any other portfolio setting. | The chosen Page is one owned by a portfolio |
+| `pages_read_engagement` | We read the chosen Page's name and whether our connection still works, so the admin sees which Page is connected and can check it. | "Connected to" with the Page's name, and **Check it works** |
+| `pages_manage_posts` | We publish the post an admin approved to the Page they chose, either at once or on its planned day. | Approve, send, then the same post on the Page |
+| `instagram_basic` | We read the ID and username of the Instagram business account linked to the chosen Page, so the admin sees which account will be posted to. | The Instagram name in Setup |
+| `instagram_content_publish` | We publish the photo post an admin approved to that Instagram account. | Approve, send, then the same post on Instagram |
+
+## The recording
+The same rules as above: 1080p or better, English, one take, a caption for each step. Have one draft with a photo ready under **Waiting for you**.
+
+1. Open the test dojo's `/admin-social` and sign in as the reviewer account.
+2. Open **Setup** and choose **Facebook, connected directly**. Caption: *This school has not connected Facebook.*
+3. Press **Connect Facebook**. On Meta's screen, stop on the list of permissions for three seconds. Choose the test Page and the Instagram
+   account, and allow everything.
+4. Back in Setup, press **Choose your page**, pick the test Page and press **Post here**. Caption: *pages_show_list, business_management.*
+5. Show the connected Page's name, press **Check it works**, and tick **Also post to** the Instagram account. Caption: *pages_read_engagement,
+   instagram_basic.*
+6. Open **Posts**. Read the draft, approve it, then press **Send now**. Caption: *An admin approves every post.*
+7. Open the Facebook Page in a new tab and show the post. Caption: *pages_manage_posts.*
+8. Open the Instagram account and show the same post. Caption: *instagram_content_publish.* Instagram can take a minute.
+9. Back in Setup, press **Disconnect**, confirm, and show **Connect Facebook** again. Caption: *Our access is deleted immediately.*
+
+## Notes for the reviewer (paste, with the address and sign-in filled in on Meta's form only)
+> Sign in at the address below with the account below. Open Social posts, then Setup, choose Facebook, connected directly, and press Connect
+> Facebook. After choosing a Page, open Posts, approve a draft and press Send now to publish it. A post with a photo is also published to
+> Instagram when Also post to is ticked in Setup. This school is ours and its data is invented.
