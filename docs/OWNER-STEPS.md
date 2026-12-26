@@ -361,35 +361,35 @@ and paste the same value in both places, **SimplexCore first**. Never send a key
 - [ ] *Per dojo, one first:* tell its owner. Then TatamiWay's console > the dojo > **Switches**: **Website visits** counts its public website and
       gives its admins a **Visits** page. **Admin activity counts** counts which admin pages are used, by role, seen only here.
 
-**C. TatamiWay's own Meta app** (about 30 minutes, on a computer, signed in to the Facebook account that manages the SimplexIT portfolio)
-- [ ] First check developers.facebook.com > **My Apps**. If a TatamiWay app is already there, stop and say so.
-- [ ] developers.facebook.com/apps/creation. Name: `Tatami Way`, as customers see it on
+**C. TatamiWay's own Meta app** (about 30 minutes, done 26 Dec; App ID 1925598008621585)
+- [x] First check developers.facebook.com > **My Apps**. If a TatamiWay app is already there, stop and say so.
+- [x] developers.facebook.com/apps/creation. Name: `Tatami Way`, as customers see it on
       tatamiway.com. Contact email: one you read daily.
-- [ ] Use cases: **Manage everything on your Page** and **Manage messaging & content on Instagram**, nothing else. Business: the SimplexIT portfolio.
+- [x] Use cases: **Manage everything on your Page** and **Manage messaging & content on Instagram**, nothing else. Business: the SimplexIT portfolio.
       Finish, and leave the app unpublished.
-- [ ] In the Instagram use case use **API setup with Facebook login** (D34). Don't press **Add required messaging permissions**.
-- [ ] App settings > **Basic**: icon `docs/brand/meta/tatamiway-1024.png` (transparent); category Business and Pages; privacy `https://simplexit.ai/privacy.html`; terms
+- [x] In the Instagram use case use **API setup with Facebook login** (D34). Don't press **Add required messaging permissions**.
+- [x] App settings > **Basic**: icon `docs/brand/meta/tatamiway-1024.png` (transparent); category Business and Pages; privacy `https://simplexit.ai/privacy.html`; terms
       `https://simplexit.ai/terms.html`; data deletion: the **callback** `https://core.simplexit.ai/meta/data-deletion`; app domain
       `core.simplexit.ai`. Save.
-- [ ] **Facebook Login for Business** > Settings: valid OAuth redirect URI `https://core.simplexit.ai/meta/callback`; deauthorize callback
+- [x] **Facebook Login for Business** > Settings: valid OAuth redirect URI `https://core.simplexit.ai/meta/callback`; deauthorize callback
       `https://core.simplexit.ai/meta/deauthorize`. Leave client and web OAuth login on. Save.
-- [ ] **Facebook Login for Business** > Configurations > create one. Token type: **User access token**. Permissions, exactly these:
+- [x] **Facebook Login for Business** > Configurations > create one. Token type: **User access token**. Permissions, exactly these:
       `business_management`, `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `instagram_basic`, `instagram_content_publish`.
       Copy the **configuration ID**. Leave **Conversions API with Meta** unticked.
-- [ ] On SimplexCore: `SXC_META_APP_ID_TATAMIWAY` (the App ID), `SXC_META_APP_SECRET_TATAMIWAY` (the App secret, which goes nowhere else but
+- [x] On SimplexCore: `SXC_META_APP_ID_TATAMIWAY` (the App ID), `SXC_META_APP_SECRET_TATAMIWAY` (the App secret, which goes nowhere else but
       your password manager) and `SXC_META_CONFIG_ID_TATAMIWAY` (the configuration ID). `SXC_META_SEAL_KEY` is already set; don't change it.
 
 **D. Connect a dojo of your own** (the demo dojo is refused on purpose: its sign-in is public)
-- [ ] One more key: `SXC_META_KEY_TATAMIWAY` on SimplexCore, then `TATAMI_CORE_META_KEY` on TatamiWay. *Check:* **Meta** here has nothing left to
+- [ ] (Set on SimplexCore 26 Dec; TatamiWay's side is confirmed once a dojo connects.) One more key: `SXC_META_KEY_TATAMIWAY` on SimplexCore, then `TATAMI_CORE_META_KEY` on TatamiWay. *Check:* **Meta** here has nothing left to
       set for TatamiWay.
-- [ ] TatamiWay's console > create a dojo for testing, with an invented name and yourself as its first admin. Set its status to **live**, and
-      fill in one program page. SimplexCore must read it once before it can connect (every 15 minutes): wait until **Tenants** here lists it.
-- [ ] That dojo's **Switches**: **Social posts**, **Instagram and Google posts** and **Connect Facebook directly**.
-- [ ] A test Facebook Page in the SimplexIT portfolio with a linked Instagram **business** account. Not a client's. The one used for Restful's
-      review will do. While the app is unpublished, only Facebook accounts with a role on it can connect.
+- [ ] TatamiWay's console > create a dojo for testing, with an invented name and yourself as its first admin. Set its status to **live**. SimplexCore must read it once before it can connect (every 15 minutes): wait until **Tenants** here lists it.
+- [ ] That dojo's **Switches**: **Photo gallery**, **Social posts**, **Instagram and Google posts** and **Connect Facebook directly**.
+- [ ] A test Facebook Page in the SimplexIT portfolio with a linked Instagram **business** account. Not a client's. While the app is unpublished, only Facebook accounts with a role on it can connect.
 - [ ] The dojo's admin > **Social posts** > **Setup** > **Facebook, connected directly** > **Connect Facebook**. Then **Choose your page**, **Check it
       works**, and tick **Also post to** its Instagram. Untick **Save each post as a draft on Facebook**, and save.
-- [ ] On **Posts**: **Draft now**, add a photo to one draft, approve it, then **Send now**. *Check:* it is on the Page and on Instagram.
+- [ ] **Gallery** > **Events**: make an event dated yesterday, shown on the website, with a public photo. Then edit it, tick **OK to share on social
+      media** and say yes to **Post about this now?** That makes one draft with its photo.
+- [ ] On **Posts**: approve it, then **Send now**. *Check:* it is on the Page and on Instagram.
 
 **E. App Review** (after the business is verified, section 8 A, and D has posted once to each place)
 - [ ] In the test dojo, make a second email address of yours an admin, and try its sign-in in a private window. Its password goes only into Meta's form.
