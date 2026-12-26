@@ -70,7 +70,7 @@ setting is **Save each post as a draft on Facebook** (untick it, then save). Use
 public demo dojo and never a client's. Press **Disconnect** before recording, so it starts unconnected.
 
 ## What the app does (the general description)
-> TatamiWay is software martial arts schools use to run their websites and daily work. In Social posts, TatamiWay drafts a post about something
+> Tatami Way is software martial arts schools use to run their websites and daily work. In Social posts, Tatami Way drafts a post about something
 > the school already published on its website, such as a program or its class schedule. An admin of the school reviews it, can edit it, and
 > approves it. Our app then publishes that approved post to the school's own Facebook Page and Instagram account. A school connects its own Page,
 > chooses which one, and can disconnect at any time, which deletes our access immediately. Nothing is published without a person's approval. We
@@ -79,7 +79,7 @@ public demo dojo and never a client's. Press **Disconnect** before recording, so
 ## Each permission
 | Permission | How we use it (paste) | What the recording must show |
 |---|---|---|
-| `pages_show_list` | After an admin of the school connects Facebook, we list the Pages they manage so they can choose the one TatamiWay will post to. | **Choose your page**, the list, and one being chosen |
+| `pages_show_list` | After an admin of the school connects Facebook, we list the Pages they manage so they can choose the one Tatami Way will post to. | **Choose your page**, the list, and one being chosen |
 | `business_management` | Many small schools hold their Page in a business portfolio. We use this only to include those Pages in the list the admin chooses from. We don't read or change any other portfolio setting. | The chosen Page is one owned by a portfolio |
 | `pages_read_engagement` | We read the chosen Page's name and whether our connection still works, so the admin sees which Page is connected and can check it. | "Connected to" with the Page's name, and **Check it works** |
 | `pages_manage_posts` | We publish the post an admin approved to the Page they chose, either at once or on its planned day. | Approve, send, then the same post on the Page |
