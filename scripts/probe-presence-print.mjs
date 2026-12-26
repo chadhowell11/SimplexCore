@@ -58,7 +58,11 @@ await q(`insert into core.presence_social (company_id, kind, rubric_version, pro
 [rest.scan.company_id, s.version, R.version, sf.followers, s.score, s.checkedPoints, JSON.stringify(s.parts), JSON.stringify(s.checks), JSON.stringify(s.mix),
   JSON.stringify(s.best), JSON.stringify(sf.posts.map((p) => ({ i: p.i, day: p.day }))), JSON.stringify({ first_day: sf.posts.at(-1).day }), JSON.stringify(s.ai), op]);
 const M = PROFILES.martial_arts;
-const school = await saveScan({ profile: M, facts: toCoreFacts(pick.facts, readSiteSignals(pick.page.html, pick.page.url, M, pick.page.headers)),
+const schoolFacts = toCoreFacts(pick.facts, readSiteSignals(pick.page.html, pick.page.url, M, pick.page.headers));
+// The school has no Google listing: its searches looked for its website (D45).
+schoolFacts.google = { state: 'not_found', why: 'no listing Google has for "Riverside Karate" links to riversidekarate.example' };
+schoolFacts.search = { state: 'read', why: null, profile: 'martial_arts', by: 'website', queries: [{ q: 'best karate in Springfield', rank: null }, { q: 'karate classes near Springfield', rank: null }], ahead: [{ id: 'ChIJ_c', name: 'Tiger Dojo' }] };
+const school = await saveScan({ profile: M, facts: schoolFacts,
   name: 'Riverside Karate', website: 'https://riversidekarate.example', placeId: null, industry: { source: 'operator', why: null, confidence: null } }, who);
 
 const server = createApp().listen(0);
@@ -93,6 +97,13 @@ for (const [width, height, label] of [[1280, 900, 'desktop'], [390, 844, 'phone'
   await page.waitForSelector('#toOnePager');
   check(errors.length === 0, `${label} (control): the scan page loads with no errors ${errors.join(' | ')}`);
 
+  check(!/No Google listing links/.test(await page.textContent('body')), `${label} (control): a listed business isn't told it has no listing`);
+  await page.goto(`${base}/presence?scan=${school.scan.id}`);
+  await page.waitForSelector('#toOnePager');
+  check(/No Google listing links to this website/.test(await page.textContent('body')) && await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${label}: the scan page says why a school with no listing isn't in the searches`);
+  await shot('scan-school');
+  await page.goto(`${base}/presence?scan=${rest.scan.id}`);
+  await page.waitForSelector('#toOnePager');
   await page.click('#toOnePager');
   await page.waitForSelector('#rpSheet');
   check(await page.locator('.rp-head[data-seller="restful"]').count() === 1, `${label}: a restaurant's one-pager wears Restful's brand`);
@@ -118,6 +129,7 @@ for (const [width, height, label] of [[1280, 900, 'desktop'], [390, 844, 'phone'
   await page.waitForSelector('#rpSheet');
   check(await page.locator('.rp-head[data-seller="tatamiway"]').count() === 1 && await page.locator('#rpStrategy li').count() > 0, `${label}: a school's one-pager wears TatamiWay's brand, with its points`);
   check(/families/.test(await page.textContent('.rp-lede')), `${label}: a school's report speaks of families`);
+  check(/no Google listing that links to your website/.test(await page.textContent('#rpSearch')) && await page.locator('#rpSearch tbody tr').count() === 2, `${label}: a school with no listing has its searches, and is told why it isn't in them`);
   await shot('one-pager-school');
 
   await page.emulateMedia({ media: 'print' });

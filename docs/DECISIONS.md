@@ -467,3 +467,17 @@ included all web traffic/activity and presence and social connections", with its
   outcome. TatamiWay sends no list of items: a program is a page of its own.
 - The demo dojo can't connect Facebook, because its sign-in is public. The pilot and Meta's reviewer use a separate dojo of the owner's.
 - **Next:** the owner's steps, `docs/OWNER-STEPS.md` section 9.
+
+**D45 (2026-12-26) — A scan from a website alone still looks on Google.** Owner, on a TatamiWay school's first scan (39): "why did the scan not run any
+google searches". Searches ran only for a business picked from Google's list, so a school with no listing was never searched for, and a listing it did have
+was never looked for either.
+- **The listing is looked for by the website.** Google is asked for the business's name and town as its page gives them, and a listing is used only when it
+  links to that website. A name alone is never enough: it could be another business.
+- **Without a listing, the same five searches run** near the address in the page's schema.org data, looking for any listing that links to the website. Not
+  being there is a miss (0 of 12), as it is for a listed business: families really don't see it. The page and the one-pager say why. No town on the page is its
+  own state (`no_town`), not checked. The other listing checks (rating, reviews, hours) stay "not checked", as before.
+- These searches read **Google's local list**, not the website links below it. Google closed its search API to new customers and ends it on 1 January 2027,
+  so a website's place among those links would need a paid outside service: the owner's choice, not built.
+- **"Book a free week"** counts as a way to book a trial, which the martial arts profile missed. Its version is 2, so scans before and after aren't
+  compared point for point. The restaurant profile is unchanged.
+- A business found by its website alone is named by its schema.org name when it has one, not by the page's title.

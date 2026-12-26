@@ -24,7 +24,7 @@ const CHECK = { pass: ['good', 'Yes'], partial: ['warn', 'Partly'], fail: ['bad'
 const checkChip = (s) => { const [c, t] = CHECK[s] || ['plain', s]; return h('span', { class: `chip ${c}` }, t); };
 const bandClass = (score) => (score == null ? 'plain' : score >= 80 ? 'good' : score >= 70 ? 'warn' : 'bad');
 const SOURCE_WORDS = { read: 'Read', none: 'Not given', not_configured: 'Not connected on this server', off: 'Switched off', unreachable: 'Couldn\'t be read',
-  absent: 'None of its own', not_found: 'Not found', budget: 'This month\'s budget is used up', budget_small: 'The monthly budget is set too low', refused: 'Declined', bad: 'Unreadable answer' };
+  absent: 'None of its own', not_found: 'Not found', no_town: 'No town to search in', budget: 'This month\'s budget is used up', budget_small: 'The monthly budget is set too low', refused: 'Declined', bad: 'Unreadable answer' };
 const sourceLine = (label, s) => h('li', {}, h('strong', {}, `${label}: `), SOURCE_WORDS[s && s.state] || (s && s.state) || 'Not checked', s && s.why ? ` (${s.why})` : '');
 const err = (box, e) => { box.textContent = e.message; box.hidden = false; };
 
@@ -282,6 +282,8 @@ async function showScan(id) {
     sourceLine('Google listing', f.google), sourceLine('Website', f.website), sourceLine('Speed test', f.speed), sourceLine('Local searches', f.search), sourceLine('Design grade', f.design)));
 
   const searches = f.search && f.search.state === 'read' ? h('div', { class: 'panel' }, h('h2', {}, 'Local searches'),
+    h('p', { class: 'small muted' }, 'Places in Google\'s local list (the businesses on the map), not among the website links below it.',
+      f.search.by === 'website' ? ' No Google listing links to this website, and only businesses with a listing can appear there. If it has one, scan it again by picking it under Find.' : ''),
     h('ul', { class: 'plain-list' }, f.search.queries.map((x) => h('li', {}, `"${x.q}": `, x.rank ? h('strong', {}, `#${x.rank}`) : h('span', { class: 'muted' }, 'not in the top 20')))),
     f.search.ahead && f.search.ahead.some((a) => a.name) ? h('p', { class: 'small muted' }, `Often ahead: ${f.search.ahead.filter((a) => a.name).map((a) => a.name).join(', ')}.`) : null) : null;
 
