@@ -78,6 +78,7 @@ function searchPanel(s, people) {
   const more = s.search.ahead.length - named.length;
   return h('section', { class: 'rp-panel', id: 'rpSearch' }, h('h2', {}, 'Where you show up on Google'),
     h('p', { class: 'rp-muted' }, `Your place in Google's list for ${s.search.queries.length} searches ${people} nearby would make. You're in the top 3, the ones most of them choose from, for ${top} of them.`),
+    s.search.no_listing ? h('p', {}, h('b', {}, 'We found no Google listing that links to your website. '), 'Only businesses with a listing can appear in this list. A Google Business Profile is free.') : null,
     h('table', { class: 'rp-table' }, h('thead', {}, h('tr', {}, h('th', {}, 'Search'), h('th', {}, 'Place'))),
       h('tbody', {}, s.search.queries.map((q) => h('tr', { 'data-query': q.q }, h('td', {}, `"${q.q}"`),
         h('td', {}, q.rank == null ? h('span', { class: 'rp-pill bad' }, 'Not in the first 20') : h('span', { class: `rp-pill ${q.rank <= 3 ? 'good' : 'fair'}` }, `${q.rank}${q.rank <= 3 ? ' · top 3' : ''}`)))))),

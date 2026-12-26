@@ -30,19 +30,26 @@ const coreUrl = await freshDb('sxc_test_presence');
 process.env.SXC_DATABASE_URL = coreUrl;
 process.env.SXC_TOTP_KEY = randomBytes(32).toString('hex');
 
-site = await fake(async () => ({ type: 'text/html', body: `<!doctype html><html><head><title>Riverside Karate | Martial arts in Springfield</title>
+// A second business, without a Google listing (D45): its page says where it is.
+const HILL = (address = '"address":{"@type":"PostalAddress","streetAddress":"9 Hill Rd","addressLocality":"Lafayette","addressRegion":"LA"}') => `<!doctype html><html><head><title>Hillside Ryu — A Stronger You | Lafayette, LA</title>
+  <script type="application/ld+json">{"@type":"SportsActivityLocation","name":"Hillside Ryu"${address ? `,${address}` : ''}}</script></head><body><h1>Different elements</h1><a href="trial.html">Book a Free Week →</a></body></html>`;
+let hill = HILL(); let hillListed = false; let hillRank = false;
+site = await fake(async (req) => (String(req.headers.host).startsWith('hillside.test') ? { type: 'text/html', body: hill } : { type: 'text/html', body: `<!doctype html><html><head><title>Riverside Karate | Martial arts in Springfield</title>
   <meta name="description" content="Karate classes for kids and adults in Springfield.">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"SportsActivityLocation","name":"Riverside Karate","telephone":"(555) 201-3344",
   "address":{"addressLocality":"Springfield"}}</script></head>
   <body><h1>Karate in Springfield</h1><a href="/schedule">Class schedule</a><a href="/trial">Book a free trial class</a>
   <a href="https://facebook.com/riversidekarate">Facebook</a><a href="https://instagram.com/riversidekarate">Instagram</a>
   <a href="tel:5552013344">Call (555) 201-3344</a><p>Open Monday to Saturday.</p></body></html>` }));
+const mine = (o = {}) => ({ id: PLACE_ID, displayName: { text: 'Hillside Ryu' }, websiteUri: 'https://www.hillside.test/', ...o });
 places = await fake(async (req, body) => {
   if (req.url.startsWith('/v1/places:searchText')) {
-    calls.search.push(body.textQuery);
+    calls.search.push(body.textQuery); calls.bias = body.locationBias; calls.mask = req.headers['x-goog-fieldmask'];
+    if (body.pageSize === 1) return { body: { places: [{ location: { latitude: 30.2, longitude: -92 } }] } };
+    if (body.textQuery.startsWith('Hillside')) return { body: { places: [{ id: 'ChIJ_same_name_xxxx', websiteUri: 'https://hillside-ryu.example/' }, ...(hillListed ? [mine()] : [])] } };
     if (body.pageSize === 5) return { body: { places: [{ id: PLACE_ID, displayName: { text: 'Riverside Karate' }, formattedAddress: '1 Main St, Springfield', primaryType: 'martial_arts_school', types: ['martial_arts_school'] }] } };
     const others = [1, 2, 3].map((i) => ({ id: `ChIJ_other_${i}_xxxxx`, displayName: { text: `Other School ${i}` } }));
-    return { body: { places: body.textQuery.includes('near') ? [...others, { id: PLACE_ID, displayName: { text: 'Riverside Karate' } }] : others } };
+    return { body: { places: hillRank ? [others[0], mine()] : body.textQuery.includes('near') ? [...others, { id: PLACE_ID, displayName: { text: 'Riverside Karate' } }] : others } };
   }
   calls.places += 1;
   return { body: {
@@ -92,6 +99,7 @@ const { hashPassword } = await import('../../lib/auth/password.js');
 const { codeAt, stepOf } = await import('../../lib/auth/totp.js');
 const presence = await import('../../lib/presence.js');
 const store = await import('../../lib/presence-store.js');
+const { scorePresence } = await import('../../lib/logic/presence/score.js');
 
 const q = (sql, p) => corePool().query(sql, p).then((r) => r.rows);
 let server, base, call, opId;
@@ -167,6 +175,36 @@ test('a source that fails is a state with why, never empty; Google not configure
   const dead = await presence.collectPresence({ website: 'http://dead-site.test:9/' }, { site: SITE });
   assert.equal(dead.facts.website.state, 'unreachable');
   assert.ok(dead.facts.website.why);
+});
+
+test('a website alone, with no Google listing: the local searches still run, near the address on its page (D45)', async () => {
+  const at = `${site.base.replace('127.0.0.1', 'hillside.test')}/`;
+  const scan = async () => { calls.search.length = 0; return presence.collectPresence({ website: at }, { site: SITE }); };
+  const rank = (found) => scorePresence(found.facts, found.profile).checks.find((c) => c.key === 'maps_rank');
+
+  const none = await scan();
+  assert.equal(none.name, 'Hillside Ryu', 'its own name, not the page title');
+  assert.equal(none.placeId, null, 'another business with a similar name is never taken for it');
+  assert.equal(none.facts.google.state, 'not_found');
+  assert.match(none.facts.google.why, /links to hillside\.test/);
+  assert.deepEqual([none.facts.search.state, none.facts.search.by, none.facts.search.queries.length], ['read', 'website', 5]);
+  assert.deepEqual(calls.search.slice(0, 2), ['Hillside Ryu Lafayette, LA', '9 Hill Rd, Lafayette, LA']);
+  assert.deepEqual(calls.bias.circle.center, { latitude: 30.2, longitude: -92 }, 'searched near its own address');
+  assert.match(calls.mask, /websiteUri/);
+  assert.deepEqual([rank(none).state, rank(none).points], ['fail', 0]);
+  assert.equal(scorePresence(none.facts, none.profile).checks.find((c) => c.key === 'key_action').state, 'pass', '"Book a Free Week" is a way to book');
+  assert.equal(scorePresence(none.facts, none.profile).checks.find((c) => c.key === 'rating').state, 'unknown', 'no listing: its rating is not checked, not failed');
+
+  hillRank = true;
+  assert.deepEqual((await scan()).facts.search.queries.map((x) => x.rank), [2, 2, 2, 2, 2], 'found by its website');
+  hillRank = false; hillListed = true;
+  const listed = await scan();
+  assert.deepEqual([listed.placeId, listed.facts.google.state, listed.facts.search.by], [PLACE_ID, 'read', undefined], 'the listing that links to the website is used');
+  hillListed = false; hill = HILL('');
+  const lost = await scan();
+  assert.deepEqual([lost.facts.search.state, rank(lost).state], ['no_town', 'unknown'], 'no town on the page: not checked, never a miss');
+  assert.match(rank(lost).detail, /which town/);
+  hill = HILL();
 });
 
 test('API: draft is not in the feed; approve; link; the feed serves only approved scans to the right key', async () => {

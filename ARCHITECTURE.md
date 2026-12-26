@@ -146,7 +146,8 @@ Presence Score (its D330, D335, D343) and made to work for any industry.
   other types and the page's schema.org types (medium), then the page's title and heading (low), else `general`. The
   operator can pick the industry before a scan or scan again as another.
 - **A scan** (`collectPresence`): Google's listing, the home page (guarded fetch), PageSpeed on phone and desktop, the
-  five local searches, and the design grade from the screenshots by the model (`claude-opus-5-5`, structured JSON,
+  five local searches (from a website alone: the listing that links to it, else the same searches near the page's own
+  address, looking for the website, `search.by = 'website'`, D45), and the design grade from the screenshots by the model (`claude-opus-5-5`, structured JSON,
   server-side refusal fallback), reserved against `SXC_PRESENCE_AI_CENTS` a month. Each source that fails is a state
   with why (`not_configured`, `off`, `unreachable`, `budget`…); its checks are "not checked", never a fail, and a scan
   with under 40 checkable points has no score.
