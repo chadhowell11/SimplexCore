@@ -68,7 +68,8 @@ pilot on Restful's showroom (its D404) and App Review (`docs/META-APP-REVIEW.md`
 `docs/SOCIAL-STANDARD.md`. Restful has it; TatamiWay is being brought level, in the TatamiWay repository. MorphSight waits for the owner's go.
 
 ### 2f. Ask <platform> in every tenant's admin (standard written, D47)
-`docs/UI-UX-STANDARD.md` §2.13 and §8.5. Built on Restful (its D409). **Next:** TatamiWay, after its social marketing work (2e).
+`docs/UI-UX-STANDARD.md` §2.13 and §8.5. Built on Restful (its D409) and TatamiWay (its PR 240).
+**Next:** MorphSight and OwnHealth when the owner asks.
 
 ### 2b. Others in the plan
 Domains and TLS status, transactional email, billing events, AI budget and keys — in the order the plan
