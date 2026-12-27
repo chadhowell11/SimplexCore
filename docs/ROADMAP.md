@@ -64,6 +64,9 @@ the `@simplexit/telemetry` package. Restful and TatamiWay (D44) are built to sen
 with what it adds and what each option needs from Meta. **Next:** the owner's Meta steps (`docs/OWNER-STEPS.md` §8), then the
 pilot on Restful's showroom (its D404) and App Review (`docs/META-APP-REVIEW.md`). TatamiWay repeats it with its own app (§9, D44).
 
+### 2e. Social marketing on every platform (standard written, D46)
+`docs/SOCIAL-STANDARD.md`. Restful has it; TatamiWay is being brought level, in the TatamiWay repository. MorphSight waits for the owner's go.
+
 ### 2b. Others in the plan
 Domains and TLS status, transactional email, billing events, AI budget and keys — in the order the plan
 doc sets out.
