@@ -31,10 +31,10 @@ remembered-device sign-in (D19).
 | `SXC_READER_MORPHSIGHT` | Set | MorphSight's read-only address | Same steps, in MorphSight's Supabase. |
 | `SXC_READER_OWNHEALTH` | Set | OwnHealth's read-only address: activity counts only (D21) | Same steps with `setup/ownhealth.sql`, in OwnHealth's Supabase. |
 | `SXC_FEED_KEY_RESTFUL` | Set | Lets Restful read its approved scans and ask for one | Section 5, last items. |
-| `SXC_FEED_KEY_TATAMIWAY` | **To set** | Lets TatamiWay show a dojo its approved Presence Score | Section 9, step A. The same value as `TATAMI_CORE_PRESENCE_KEY` on TatamiWay. |
-| `SXC_TRAFFIC_KEY_TATAMIWAY` | **To set** | Lets TatamiWay send its daily counts | Section 9, step B. The same value as `TATAMI_CORE_TRAFFIC_KEY` on TatamiWay. |
-| `SXC_META_APP_ID_TATAMIWAY`, `SXC_META_APP_SECRET_TATAMIWAY`, `SXC_META_CONFIG_ID_TATAMIWAY` | **To set** | TatamiWay's own Meta app | Section 9, step C. |
-| `SXC_META_KEY_TATAMIWAY` | **To set** | Lets TatamiWay connect a dojo's Facebook Page | Section 9, step D. The same value as `TATAMI_CORE_META_KEY` on TatamiWay. |
+| `SXC_FEED_KEY_TATAMIWAY` | Set | Lets TatamiWay show a dojo its approved Presence Score | Section 9, step A. The same value as `TATAMI_CORE_PRESENCE_KEY` on TatamiWay. |
+| `SXC_TRAFFIC_KEY_TATAMIWAY` | Set | Lets TatamiWay send its daily counts | Section 9, step B. The same value as `TATAMI_CORE_TRAFFIC_KEY` on TatamiWay. |
+| `SXC_META_APP_ID_TATAMIWAY`, `SXC_META_APP_SECRET_TATAMIWAY`, `SXC_META_CONFIG_ID_TATAMIWAY` | Set | TatamiWay's own Meta app | Section 9, step C. |
+| `SXC_META_KEY_TATAMIWAY` | Set | Lets TatamiWay connect a dojo's Facebook Page | Section 9, step D. The same value as `TATAMI_CORE_META_KEY` on TatamiWay. |
 | `SXC_MONITOR`, `SXC_PRESENCE`, `SXC_AI` | Leave unset | Emergency switches: `off` stops that part | See "Switches" at the bottom. |
 | `SXC_TEST_PLACES_BASE`, `SXC_TEST_SPEED_BASE`, `SXC_TEST_AI_BASE` | Never set | Test fakes | Refused in production; the service won't scan with them. |
 
@@ -344,21 +344,21 @@ TatamiWay's own app is section 9, step C; the business is verified only once.
 - [ ] When Meta approves, publish the app. Moving a real restaurant onto it is a separate decision, one at a time.
 
 ## 9. TatamiWay on SimplexCore (D44): scores, visits, Facebook and Instagram
-TatamiWay's side is built and off. A, B and C to E don't depend on each other, so do them in any order. "TatamiWay" below is its web service on
+TatamiWay's side is built. A, B and C to E don't depend on each other, so do them in any order. "TatamiWay" below is its web service on
 Render; "TatamiWay's console" is `tatamiway.com/platform`. Make each key once with `openssl rand -hex 32` in a terminal, a different one each time,
 and paste the same value in both places, **SimplexCore first**. Never send a key in a chat or an email.
 
 **A. Presence Score** (about 10 minutes, plus the scan)
-- [ ] One key: `SXC_FEED_KEY_TATAMIWAY` on SimplexCore, then `TATAMI_CORE_PRESENCE_KEY` on TatamiWay.
+- [x] (26 Dec) One key: `SXC_FEED_KEY_TATAMIWAY` on SimplexCore, then `TATAMI_CORE_PRESENCE_KEY` on TatamiWay.
 - [ ] In SimplexCore, **Presence**: scan the dojo with the martial arts profile, read it, approve it, and link it to its TatamiWay tenant.
 - [ ] TatamiWay's console > the dojo > **Switches**: turn on **Presence Score**.
 - [ ] *Check:* the dojo's admin has a **Presence Score** page showing the approved score. The page itself says when it can't read SimplexCore.
 
 **B. Visits and admin activity** (about 5 minutes)
-- [ ] One key: `SXC_TRAFFIC_KEY_TATAMIWAY` on SimplexCore, then `TATAMI_CORE_TRAFFIC_KEY` on TatamiWay. tatamiway.com itself is counted from then on.
-- [ ] *Check:* open tatamiway.com on your phone, wait a minute, then open **Traffic** here: TatamiWay's own site says it has started. The first
+- [x] (26 Dec) One key: `SXC_TRAFFIC_KEY_TATAMIWAY` on SimplexCore, then `TATAMI_CORE_TRAFFIC_KEY` on TatamiWay. tatamiway.com itself is counted from then on.
+- [x] (26 Dec) *Check:* open tatamiway.com on your phone, wait a minute, then open **Traffic** here: TatamiWay's own site says it has started. The first
       day shows the next morning, and is a part day.
-- [ ] *Per dojo, one first:* tell its owner. Then TatamiWay's console > the dojo > **Switches**: **Website visits** counts its public website and
+- [x] (Switched on 26 Dec.) *Per dojo, one first:* tell its owner. Then TatamiWay's console > the dojo > **Switches**: **Website visits** counts its public website and
       gives its admins a **Visits** page. **Admin activity counts** counts which admin pages are used, by role, seen only here.
 
 **C. TatamiWay's own Meta app** (about 30 minutes, done 26 Dec; App ID 1925598008621585)
@@ -387,7 +387,7 @@ and only you can run it, with your own TatamiWay console sign-in.
 - [ ] Untick the draft setting, turn Instagram on, and send one with a photo. *Check:* it is on the Page and on Instagram.
 
 **D2. A test dojo for App Review** (reviewers need their own sign-in, and the demo's posts need yours, so the demo can't be used for this)
-- [ ] (Set on SimplexCore 26 Dec; TatamiWay's side is confirmed once a dojo connects.) One more key: `SXC_META_KEY_TATAMIWAY` on SimplexCore, then `TATAMI_CORE_META_KEY` on TatamiWay. *Check:* **Meta** here has nothing left to
+- [x] (27 Dec, connected.) One more key: `SXC_META_KEY_TATAMIWAY` on SimplexCore, then `TATAMI_CORE_META_KEY` on TatamiWay. *Check:* **Meta** here has nothing left to
       set for TatamiWay.
 - [ ] TatamiWay's console > create a dojo for testing, with an invented name and yourself as its first admin. Set its status to **live**. SimplexCore must read it once before it can connect (every 15 minutes): wait until **Tenants** here lists it.
 - [ ] That dojo's **Switches**: **Photo gallery**, **Social posts**, **Instagram and Google posts** and **Connect Facebook directly**.
