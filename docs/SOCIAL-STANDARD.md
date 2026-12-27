@@ -120,9 +120,8 @@ record's facts; no picture. A platform may add stock or AI pictures, only of thi
 | Never | "gift card" (except the disclosure), a promised table, a dish as an AI picture | guarantees, medical or fear-led claims, a student's name, a rank or result not on the record, children in photos without permission, AI or stock pictures of people training |
 | Customers named | with their say-so, as an idea | never |
 
-**State on 27 December 2026.** Restful has all of it. TatamiWay has everyday posts, recaps, approval, Facebook, Instagram and
-Google, the check and the budget; the Marketing group, upcoming events, Plan, ideas and campaigns, the mix and graphic cards are being built,
-in that order. MorphSight has none. OwnHealth is out of scope.
+**State on 27 December 2026.** Both have the whole standard. TatamiWay leaves out AI and stock pictures on purpose, and its post
+ideas and graphics are switches, off for a dojo until turned on. MorphSight has none. OwnHealth is out of scope.
 
 ## 10. A new platform
 1. Fill in a column in section 9: its records, what needs a sharing tick, and what it must never say.
