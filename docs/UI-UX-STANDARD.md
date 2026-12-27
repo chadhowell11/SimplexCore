@@ -190,7 +190,9 @@ opens over it, never under.
    on is kept as a path only, never its query.
 4. **Saved first, then emailed** to the platform's support address with replies going to the asker. A failed email never
    loses a request, and the console marks it *Not emailed*. One inbox: a public help form writes to the same table.
-5. **They see where it stands:** *Sent*, *Answered* or *Closed*, under the form. A manager sees their own, an owner everyone's
+5. **It opens on an empty new message; history has its own tab.** *New message* is always the one selected, and *History*, which
+   has no Send button, shows where each one stands: *Sent*, *Answered* or *Closed*. Never list what was sent beside a Send
+   button: it reads as asking to be sent again. A manager sees their own, an owner everyone's
    there. A list that couldn't be read never says "nothing sent".
 6. **The platform's console has a Requests page**: who, what, from which page, how long ago, with a count in the menu,
    *Reply by email*, and *Mark answered* or *Close*. Changes are audited.

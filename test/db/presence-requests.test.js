@@ -46,7 +46,10 @@ const collect = async (input) => {
     facts: { website: { state: 'absent', why: 'The Google listing has no website.', url }, google: { state: 'read', place: { id: 'ChIJ_x_1234567', address: '1 Quay St', rating: 4.5, reviews: 90 } }, speed: { state: 'none' },
       search: { state: 'read', queries: [{ q: 'seafood near me', rank: 4 }, { q: 'dinner springfield', rank: null }], ahead: [{ id: 'ChIJ_secret_1', name: 'The Copper Pot' }, { id: 'ChIJ_gone_12' }] }, design: { state: 'none' } } };
 };
-const run = (o = {}) => reqs.runRequests({ collect, log: () => {}, ...o });
+// A few ms ahead: Postgres stamps next_try_at in microseconds and a Date is cut to milliseconds, so a request asked for in
+// the same millisecond would read as not due yet. The server just takes it on its next pass.
+const soon = () => new Date(Date.now() + 5);
+const run = (o = {}) => reqs.runRequests({ collect, log: () => {}, now: soon, ...o });
 const demo = (n, extra = {}) => ({ ref: `demo:${n}`, kind: 'demo_request', name: `Cafe ${n}`, city: 'Springfield', website: `cafe${n}.example`, ...extra });
 
 test('the key is checked before the body; OwnHealth is refused even with a key', async () => {
