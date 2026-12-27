@@ -180,7 +180,8 @@ The sidebar itself must not clip the list: the nav scrolls, not the sidebar.
 ### 2.13 A tenant can always reach the platform: Ask <platform> (must)
 Every tenant's admin has an **Ask <platform>** button in the sidebar's foot, just above the account area: always in view, on
 every page, on a phone too. Without one, people put their questions in whatever box they find. It is not a feature
-switch and no plan leaves it out.
+switch and no plan leaves it out. Where the whole menu scrolls, it stays in view at the foot, and the account list still
+opens over it, never under.
 1. **Who.** The people who run the account (managers and owners, or the platform's equal). Others are told to ask one of them.
 2. **The form** opens over the page: *Question*, *Request* or *Something isn't working*, the message, and the address to
    reply to, filled from the sign-in and changeable (a business may share one). It says it goes to the platform's team
@@ -569,7 +570,7 @@ one line offers **Ask <platform> instead** (§2.13) and carries the words over, 
 | Nav registry + page icons (§2.1, §2.3) | yes | yes | yes | yes (icons on a 28 px grid at 1.6, not 24 / 1.7) |
 | Sidebar brand row + rail (§2.6) | yes (the source) | no | yes | no |
 | Account area: one button, a list (§2.12) | no (name and Sign out side by side) | yes (a source) | yes (a source) | not checked |
-| Ask <platform> and a Requests page (§2.13) | yes (the source) | no (waits for its social marketing work) | not checked | not checked |
+| Ask <platform> and a Requests page (§2.13) | yes (the source) | yes (its PR 240) | not checked | not checked |
 | Header band: icon tile, bottom border, tabs on it (§2.4) | yes (the source) | icon yes, band not checked | icon tile yes, band not checked | not checked |
 | Phone drawer under the top bar + named Back (§2.7, §2.8) | yes | drawer yes, named Back not confirmed | topbar + drawer | page flyout + site nav |
 | No emoji, enforced (§3.1) | rule only, no test found | test on the platform site only | rule not written down (a lock pill uses one) | yes (app purge was scoped separately, §100.6) |
