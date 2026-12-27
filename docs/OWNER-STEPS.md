@@ -379,7 +379,14 @@ and paste the same value in both places, **SimplexCore first**. Never send a key
 - [x] On SimplexCore: `SXC_META_APP_ID_TATAMIWAY` (the App ID), `SXC_META_APP_SECRET_TATAMIWAY` (the App secret, which goes nowhere else but
       your password manager) and `SXC_META_CONFIG_ID_TATAMIWAY` (the configuration ID). `SXC_META_SEAL_KEY` is already set; don't change it.
 
-**D. Connect a dojo of your own** (the demo dojo is refused on purpose: its sign-in is public)
+**D1. Connect the demo dojo to TatamiWay's own Page and Instagram.** Every post it sends starts with a line saying it comes from a demo dojo,
+and only you can run it, with your own TatamiWay console sign-in.
+- [ ] The demo's admin > **Website** > **Social posts** > **Team sign-in**, with your console sign-in (it is kept in that tab only).
+- [ ] **Setup** > **Facebook, connected directly** > **Connect Facebook**. Allow only TatamiWay's Page and its Instagram. Then **Choose your page** and **Check it works**.
+- [ ] Keep **Save each post as a draft on Facebook** ticked and Instagram off. Approve one post, **Send now**, and read the draft on the Page. *Check:* it starts with the demo line.
+- [ ] Untick the draft setting, turn Instagram on, and send one with a photo. *Check:* it is on the Page and on Instagram.
+
+**D2. A test dojo for App Review** (reviewers need their own sign-in, and the demo's posts need yours, so the demo can't be used for this)
 - [ ] (Set on SimplexCore 26 Dec; TatamiWay's side is confirmed once a dojo connects.) One more key: `SXC_META_KEY_TATAMIWAY` on SimplexCore, then `TATAMI_CORE_META_KEY` on TatamiWay. *Check:* **Meta** here has nothing left to
       set for TatamiWay.
 - [ ] TatamiWay's console > create a dojo for testing, with an invented name and yourself as its first admin. Set its status to **live**. SimplexCore must read it once before it can connect (every 15 minutes): wait until **Tenants** here lists it.
