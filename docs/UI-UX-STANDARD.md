@@ -177,6 +177,29 @@ The sidebar itself must not clip the list: the nav scrolls, not the sidebar.
   SimplexCore console uses the same file.
 - Test: SimplexCore `test/static/ui-standard.test.js`, `scripts/probe-console.mjs`, `scripts/probe-admin-ui.mjs`.
 
+### 2.13 A tenant can always reach the platform: Ask <platform> (must)
+Every tenant's admin has an **Ask <platform>** button in the sidebar's foot, just above the account area: always in view, on
+every page, on a phone too. Without one, people put their questions in whatever box they find. It is not a feature
+switch and no plan leaves it out.
+1. **Who.** The people who run the account (managers and owners, or the platform's equal). Others are told to ask one of them.
+2. **The form** opens over the page: *Question*, *Request* or *Something isn't working*, the message, and the address to
+   reply to, filled from the sign-in and changeable (a business may share one). It says it goes to the platform's team
+   and is never published.
+3. **The server says who asked:** the tenant, person and role come from the sign-in, never the browser. The page they were
+   on is kept as a path only, never its query.
+4. **Saved first, then emailed** to the platform's support address with replies going to the asker. A failed email never
+   loses a request, and the console marks it *Not emailed*. One inbox: a public help form writes to the same table.
+5. **They see where it stands:** *Sent*, *Answered* or *Closed*, under the form. A manager sees their own, an owner everyone's
+   there. A list that couldn't be read never says "nothing sent".
+6. **The platform's console has a Requests page**: who, what, from which page, how long ago, with a count in the menu,
+   *Reply by email*, and *Mark answered* or *Close*. Changes are audited.
+
+On a health platform, the form also says not to include health details.
+- From: Restful D409, 27 Dec 2026 (a manager typed a request for the platform into the ideas box for social posts, and it was
+  drafted as a post).
+- Copy from: Restful `admin/js/ask.js`, `lib/support-requests.js`, `lib/logic/supportRequest.js`, `routes/api-platform-requests.js`.
+- Test: Restful `test/db/ask-platform.test.js`, `test/probes/ask-platform.test.js`.
+
 ---
 
 ## 3. Icons, and no emoji
@@ -470,6 +493,16 @@ Short, bottom of the screen (bottom-right on a desk), auto-dismissing, with an `
 `aria-live` region. Clear the home indicator on phones (§6.3). Never the only place an error that blocks the person
 is shown.
 
+### 8.5 A box that publishes says so (must)
+Where what someone types can end up in public (a post idea, a review reply, an announcement), the page, the button and the
+form say what it becomes: *New Facebook post idea*, not *New idea*; *Add to upcoming posts*, not *Add to the queue*. Beside the box,
+one line offers **Ask <platform> instead** (§2.13) and carries the words over, so nothing is typed twice.
+- **Send to <platform> instead** on a saved one sends the words first, then puts the record away and withdraws anything drafted
+  from it. In that order, a failure never loses the message. Not offered on records the system wrote itself.
+- **Putting a record away withdraws what is waiting because of it**, drafted or approved, and says so. Bringing it back makes
+  that a draft again, never approved.
+- From: Restful D409. Copy from: Restful `admin/js/ideas.js` (`notAnAsk`), `lib/social-skip.js`.
+
 ---
 
 ## 9. Theme and tokens
@@ -536,6 +569,7 @@ is shown.
 | Nav registry + page icons (§2.1, §2.3) | yes | yes | yes | yes (icons on a 28 px grid at 1.6, not 24 / 1.7) |
 | Sidebar brand row + rail (§2.6) | yes (the source) | no | yes | no |
 | Account area: one button, a list (§2.12) | no (name and Sign out side by side) | yes (a source) | yes (a source) | not checked |
+| Ask <platform> and a Requests page (§2.13) | yes (the source) | no (waits for its social marketing work) | not checked | not checked |
 | Header band: icon tile, bottom border, tabs on it (§2.4) | yes (the source) | icon yes, band not checked | icon tile yes, band not checked | not checked |
 | Phone drawer under the top bar + named Back (§2.7, §2.8) | yes | drawer yes, named Back not confirmed | topbar + drawer | page flyout + site nav |
 | No emoji, enforced (§3.1) | rule only, no test found | test on the platform site only | rule not written down (a lock pill uses one) | yes (app purge was scoped separately, §100.6) |
@@ -571,6 +605,8 @@ row, the rail and the header band since D23.
 - [ ] Tokens file with panel, on-accent and status tokens; dark default; pre-paint theme script (§9, §7.6).
 - [ ] `[hidden] { display: none !important; }` (§4.5).
 - [ ] The account area at the foot of the sidebar: one button, a list that opens from it (§2.12).
+- [ ] **Ask <platform>** above the account area, and a Requests page in the platform's console (§2.13); boxes that publish
+  say so (§8.5).
 - [ ] Nav registry, `initPage`, page header band (icon tile left of the title, bottom border, tabs on it), tabs
   helper with the tab in the URL (§2.1–§2.5).
 - [ ] Sidebar brand row (mark, name, area line, fold button) and the 64 px rail, applied before first paint (§2.6).

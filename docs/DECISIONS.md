@@ -490,3 +490,11 @@ with Restful's, in features and in how its pages are laid out, "and keep this as
   events were only looked back on. The calendar is for members, so an event on it is shared only when an admin ticks it.
 - It is a document, not a package: the two platforms are built differently. Pure rules (dates, leads, the plan) are copied with their tests, and a later
   Core Kit package is the place to join them.
+
+**D47 (2026-12-27) — A tenant can always ask the platform, and a box that publishes says so (`docs/UI-UX-STANDARD.md` §2.13 and §8.5).** Owner, on Restful's
+Ask button and clearer Post ideas: "do all three and add this as a standard for other platforms as well". A manager had typed a request for the
+platform into the ideas box for social posts, and it was drafted as a post.
+- Restful is the reference (its D409). **TatamiWay is next**, once the social marketing work under way there is finished (owner). MorphSight and OwnHealth
+  wait for the owner's go.
+- Each platform keeps its own requests in its own database and console. SimplexCore doesn't collect them: a request can name people, and SimplexCore
+  watches counts and health.
