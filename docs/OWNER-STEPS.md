@@ -403,6 +403,14 @@ and only you can run it, with your own TatamiWay console sign-in.
 - [ ] Record and submit with TatamiWay's part of `docs/META-APP-REVIEW.md`.
 - [ ] When Meta approves, publish the app. Then turn **Connect Facebook directly** on for real dojos, one at a time.
 
+## 10. Restful's email landing in junk: one DMARC record, not two
+`restful.menu` has two `_dmarc` records, which mail services treat as none. TatamiWay's domain has one and needs nothing.
+- [ ] GoDaddy > **restful.menu** > **DNS**: find the two **TXT** records named `_dmarc`. Delete the one that says `p=none`. Keep the one
+      that says `p=quarantine`. Leave every other record alone.
+- [ ] In the support@ mailbox: mark the junked message **Not junk** and add `notifications@send.restful.menu` to **Safe senders**.
+- [ ] *Test, an hour later:* send yourself something from **Ask Restful**. *Check:* it is in the inbox. If it is in junk again, send Claude the
+      message's `Authentication-Results` line (Outlook on the web: the message's **...** menu > **View** > **View message source**).
+
 ## Switches, if something goes wrong
 - `SXC_MONITOR=off` stops all polling and the monthly rescans at once.
 - `SXC_PRESENCE=off` stops scans, social readings and rescans; `SXC_AI=off` stops every model call (scans still run
