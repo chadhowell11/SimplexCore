@@ -481,3 +481,12 @@ was never looked for either.
 - **"Book a free week"** counts as a way to book a trial, which the martial arts profile missed. Its version is 2, so scans before and after aren't
   compared point for point. The restaurant profile is unchanged.
 - A business found by its website alone is named by its schema.org name when it has one, not by the page's title.
+
+**D46 (2026-12-27) — One social marketing standard for every platform (`docs/SOCIAL-STANDARD.md`).** Owner: bring TatamiWay's social marketing level
+with Restful's, in features and in how its pages are laid out, "and keep this as a standard in SimplexCore records to define for future platforms".
+- Restful's is the reference. The rules that hold everywhere, the Marketing group, the tabs, the three kinds of source, who gets a day, campaigns, the mix
+  and pictures are written once here. Each platform fills in its own records, what needs a sharing tick and what it must never say.
+- **On TatamiWay, posts come from events, not offers:** those coming up and those that happened, whose photos make a recap. This replaces its earlier rule that
+  events were only looked back on. The calendar is for members, so an event on it is shared only when an admin ticks it.
+- It is a document, not a package: the two platforms are built differently. Pure rules (dates, leads, the plan) are copied with their tests, and a later
+  Core Kit package is the place to join them.
