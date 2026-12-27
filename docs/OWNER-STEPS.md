@@ -381,7 +381,7 @@ and paste the same value in both places, **SimplexCore first**. Never send a key
 
 **D1. Connect the demo dojo to TatamiWay's own Page and Instagram.** Every post it sends starts with a line saying it comes from a demo dojo,
 and only you can run it, with your own TatamiWay console sign-in.
-- [ ] The demo's admin > **Website** > **Social posts** > **Team sign-in**, with your console sign-in (it is kept in that tab only).
+- [ ] The demo's admin > **Marketing** > **Social posts** > **Team sign-in**, with your console sign-in (it is kept in that tab only).
 - [ ] **Setup** > **Facebook, connected directly** > **Connect Facebook**. Allow only TatamiWay's Page and its Instagram. Then **Choose your page** and **Check it works**.
 - [ ] Keep **Save each post as a draft on Facebook** ticked and Instagram off. Approve one post, **Send now**, and read the draft on the Page. *Check:* it starts with the demo line.
 - [ ] Untick the draft setting, turn Instagram on, and send one with a photo. *Check:* it is on the Page and on Instagram.
@@ -390,9 +390,9 @@ and only you can run it, with your own TatamiWay console sign-in.
 - [x] (27 Dec, connected.) One more key: `SXC_META_KEY_TATAMIWAY` on SimplexCore, then `TATAMI_CORE_META_KEY` on TatamiWay. *Check:* **Meta** here has nothing left to
       set for TatamiWay.
 - [ ] TatamiWay's console > create a dojo for testing, with an invented name and yourself as its first admin. Set its status to **live**. SimplexCore must read it once before it can connect (every 15 minutes): wait until **Tenants** here lists it.
-- [ ] That dojo's **Switches**: **Photo gallery**, **Social posts**, **Instagram and Google posts** and **Connect Facebook directly**.
+- [ ] That dojo's **Switches**: **Photo gallery**, **Social posts**, **Instagram and Google posts** and **Connect Facebook directly**. **Post ideas and campaigns** and **Graphics on posts** are optional.
 - [ ] A test Facebook Page in the SimplexIT portfolio with a linked Instagram **business** account. Not a client's. While the app is unpublished, only Facebook accounts with a role on it can connect.
-- [ ] The dojo's admin > **Social posts** > **Setup** > **Facebook, connected directly** > **Connect Facebook**. Then **Choose your page**, **Check it
+- [ ] The dojo's admin > **Marketing** > **Social posts** > **Setup** > **Facebook, connected directly** > **Connect Facebook**. Then **Choose your page**, **Check it
       works**, and tick **Also post to** its Instagram. Untick **Save each post as a draft on Facebook**, and save.
 - [ ] **Gallery** > **Events**: make an event dated yesterday, shown on the website, with a public photo. Then edit it, tick **OK to share on social
       media** and say yes to **Post about this now?** That makes one draft with its photo.
