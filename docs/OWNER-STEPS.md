@@ -290,17 +290,13 @@ The **Traffic** page says "Not connected yet" until one does.
 
 ## 8. The Restful Meta app (D30 to D32): Facebook and Instagram without Zapier
 The design, and what each later option needs from Meta, is in `docs/META-DESIGN.md`. SimplexCore's side is
-built (D31). **Decided 24 Dec: a separate app for each platform, Restful first (D32).** B, C and D are done. What is left, in order: A, the last step of E, then F.
+built (D31). **Decided 24 Dec: a separate app for each platform, Restful first (D32).** A to D are done. What is left, in order: the last step of E, then F.
 TatamiWay's own app is section 9, step C; the business is verified only once.
 
-**A. Business verification: do this first** (one time, for both apps; needs an admin of the SimplexIT portfolio)
-- [x] (24 Dec) Security Center said "Your organization does not need to be verified". That is not a verification. Leave **Meta Verified** alone.
-- [ ] developers.facebook.com > **Restful** > **App settings** > **Basic** > **Verification** > **Start Verification**. If it isn't there: **App Review** >
-      **Permissions and Features** > `pages_show_list` > **Request advanced access** > **Continue the request**. Meta asks for the business
-      verification there. If the button is gray, do the last step of E and look again up to 2 days later. Don't submit the review itself yet.
-- [ ] Enter the legal name as on the Louisiana record (`SIMPLEXIT, LLC`, with the comma), and the address and phone as on that
-      filing. Upload the articles of organization or a certificate of good standing. The website you give must load over https.
-      Up to 14 business days is reported.
+**A. Business verification** (one time, for both apps)
+- [x] (28 Dec) Verified: Meta shows **Verified** for SIMPLEXIT, LLC. Leave **Meta Verified**, the paid badge, alone.
+- For another app whose menu has no **Review** section: Meta's guide says **Dashboard** > **Become a Tech Provider** > **Yes, I'm a Tech Provider**, then
+  **Business verification**, and choose the verified portfolio. App settings > Basic doesn't show it.
 
 **B. Create the app** (about 10 minutes, on a computer, signed in to the Facebook account that manages the portfolio)
 - [x] First check developers.facebook.com > **My Apps**. If a Restful app was already made there, stop and say so.
@@ -344,7 +340,7 @@ TatamiWay's own app is section 9, step C; the business is verified only once.
 - [ ] The showroom's admin > **Staff**: invite a second email address of yours as **Manager** and set its password. That is the
       reviewer's sign-in; try it in a private window. Type the password only into Meta's form.
 - [ ] Press **Disconnect** in Setup, then record the screen, following `docs/META-APP-REVIEW.md`. Disconnect again at the end and leave it so until Meta answers.
-- [ ] **App Review** > **Permissions and Features**: request advanced access for all six, paste the answers, add the recording to each, and submit.
+- [ ] **Review** > **App Review** > **Edit**: check that all six permissions are listed, paste the answers, add the recording to each, and submit.
 - [ ] When Meta approves, publish the app and connect the showroom again. Moving a real restaurant onto it is a separate decision, one at a time.
 
 ## 9. TatamiWay on SimplexCore (D44): scores, visits, Facebook and Instagram
