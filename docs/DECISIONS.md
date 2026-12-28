@@ -532,3 +532,7 @@ platform into the ideas box for social posts, and it was drafted as a post.
   file couldn't be measured from where this was built. Pictures now have their own 8 MB limit; the kept copy is still a 192 px tile, and pages stay at 2 MB.
 - A failed look is tried again after an hour instead of a day, so a fixed logo shows up the same morning. The last good picture still stays meanwhile.
 - When a logo is missing, the tenant's panel says why. Anything over a limit used to be reported as a dropped connection; now it says it is too large.
+
+**D52 (2026-12-28) — OwnHealth keeps Talk to us, and its Ask button is removed.** Owner, on seeing both: "would this be redundant?", then chose to remove it.
+- OwnHealth already had a two-way conversation with its team, answered in the app. The Ask button added a second form, answered by email, for the same people.
+- So `docs/UI-UX-STANDARD.md` §2.13 is met by an existing conversation where there is one. The other three platforms had none and keep Ask.

@@ -198,6 +198,9 @@ opens over it, never under.
    *Reply by email*, and *Mark answered* or *Close*. Changes are audited.
 
 On a health platform, the form also says not to include health details.
+
+**A platform that already has a two-way conversation with its team uses that, not a second form (D52).** OwnHealth's is *Talk to us*. Look for
+one before building this.
 - From: Restful D409, 27 Dec 2026 (a manager typed a request for the platform into the ideas box for social posts, and it was
   drafted as a post).
 - Copy from: Restful `admin/js/ask.js`, `lib/support-requests.js`, `lib/logic/supportRequest.js`, `routes/api-platform-requests.js`.
@@ -572,7 +575,7 @@ one line offers **Ask <platform> instead** (§2.13) and carries the words over, 
 | Nav registry + page icons (§2.1, §2.3) | yes | yes | yes | yes (icons on a 28 px grid at 1.6, not 24 / 1.7) |
 | Sidebar brand row + rail (§2.6) | yes (the source) | no | yes | no |
 | Account area: one button, a list (§2.12) | no (name and Sign out side by side) | yes (a source) | yes (a source) | not checked |
-| Ask <platform> and a Requests page (§2.13) | yes (the source) | yes (its PR 240) | yes (its PR 161) | yes (its PR 1; answered in Member Support; History is the asker's own only) |
+| Ask <platform> and a Requests page (§2.13) | yes (the source) | yes (its PR 240) | yes (its PR 161) | its own way: **Talk to us**, answered in Messages (D52) |
 | Header band: icon tile, bottom border, tabs on it (§2.4) | yes (the source) | icon yes, band not checked | icon tile yes, band not checked | not checked |
 | Phone drawer under the top bar + named Back (§2.7, §2.8) | yes | drawer yes, named Back not confirmed | topbar + drawer | page flyout + site nav |
 | No emoji, enforced (§3.1) | rule only, no test found | test on the platform site only | rule not written down (a lock pill uses one) | yes (app purge was scoped separately, §100.6) |
