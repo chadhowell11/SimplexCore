@@ -86,9 +86,9 @@ client platform starts with all of it working and is watched by SimplexCore from
 
 ### 3a. Core Kit packages (built, D17)
 `packages/`: tenancy, features, stripe, email, domains, ops, audit, guards, admin-ui, with tests, SQL and a drift table
-per platform (`packages/README.md`). Published as git tags (D18), with type files for MorphSight (D48). Restful and TatamiWay use
-`telemetry`. **Next, the owner's call** (§6 of `docs/OWNER-STEPS.md`), in this order (D48): the `ops` health check on all three platforms
-(drafted), `stripe` on MorphSight, `domains` on Restful. The rest is for new platforms, or for when that code changes anyway.
+per platform (`packages/README.md`). Published as git tags (D18), with type files for MorphSight (D48). Restful, TatamiWay and
+MorphSight use `telemetry`. **In order, on the owner's call** (§6 of `docs/OWNER-STEPS.md`), in this order (D48): the `ops` health check on all three platforms
+(live 28 Dec), `stripe` on MorphSight, `domains` on Restful. The rest is for new platforms, or for when that code changes anyway.
 
 ### 3b. The platform template (built, D49)
 `template/` and `scripts/new-platform.mjs`; how to use them is `docs/NEW-PLATFORM.md`. **Next, the owner's call:** the first platform to make from it.

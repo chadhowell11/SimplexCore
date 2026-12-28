@@ -248,13 +248,13 @@ gave it (`<name>.<platform's domain>`, D43).
   logo; the rest show their initials. Open a tenant to read why at the bottom of its panel.
 
 ## 6. The Core Kit packages (D17)
-Restful and TatamiWay use `telemetry`. Nothing else changes on a platform until you say go; `packages/README.md` says who uses what.
+Restful, TatamiWay and MorphSight use `telemetry` and the `ops` health check. Nothing else changes on a platform until you say go; `packages/README.md` says who uses what.
 - [x] *Decided* (19 Dec): platforms get them from **git tags** (D18). Nothing to set: each package is tagged
       automatically after a merge (`tenancy-v0.1.0` and so on, under **Tags** on GitHub), and installing needs no token
       while this repository is public. If you ever make it private, each platform's Render build will need a read token.
 - [x] *Checked* (28 Dec): the version tags are on GitHub, and two platforms install from them.
-- [ ] *Decide 1: the health check* (`ops`) on TatamiWay, Restful and MorphSight. Built as three draft pull requests. Say go for all three,
-      or name the ones you want. Nothing to set. After each deploy, that platform still shows **Up** on SimplexCore's Platforms page.
+- [x] *Decided 1: the health check* (28 Dec): go for `ops` on TatamiWay, Restful and MorphSight, and it is live on all three.
+      Each should still show **Up** on SimplexCore's Platforms page.
 - [ ] *Decide 2: Stripe on MorphSight* (`stripe`). Its payments are live, so it is built and tried in Stripe's test mode first. If you say
       go, the pull request lists what you set and click.
 - [ ] *Decide 3: domains on Restful* (`domains`). If you say go: make a proof secret with `openssl rand -hex 32` and set it on Restful's

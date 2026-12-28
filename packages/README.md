@@ -11,8 +11,8 @@ package at a time (`docs/OWNER-STEPS.md` §6). OwnHealth is out of scope.
 
 | Package | Restful | TatamiWay | MorphSight |
 |---|---|---|---|
-| `telemetry` | in use (its D380) | in use (since 26 Dec) | with its own thread of work |
-| `ops` (the health check only) | drafted, waits for the go | drafted, waits for the go | drafted, waits for the go |
+| `telemetry` | in use (its D380) | in use (since 26 Dec) | in use (since 28 Dec) |
+| `ops` (the health check only) | in use (since 28 Dec, its D412) | in use (since 28 Dec) | in use (since 28 Dec) |
 | `stripe` | keep its own | keep its own | **next, worth doing**: most of its Stripe writes carry no idempotency key |
 | `domains` | **after that, worth doing**: its check passes for any Restful server | keep its own (it already checks which dojo answered) | keep its own (the package was made from it) |
 | `tenancy`, `features`, `email`, `audit`, `guards`, `admin-ui` | keep its own | keep its own | keep its own |
