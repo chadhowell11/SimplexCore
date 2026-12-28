@@ -39,6 +39,7 @@ test('a write without an idempotency key is refused before anything leaves; a re
   await s.caller('test').call('customers.retrieve', ['cus_1']);
   assert.deepEqual(sent[1].params, {}, 'params come before options so options are never sent as query');
   assert.equal(isRead('customers.list'), true);
+  assert.equal(isRead('invoices.createPreview'), true, 'a preview changes nothing at Stripe');
   assert.equal(isRead('refunds.create'), false);
 });
 

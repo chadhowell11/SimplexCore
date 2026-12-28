@@ -4,8 +4,21 @@ The shared pieces the platforms copy from each other today, written once (plan L
 derived from how Restful, TatamiWay and MorphSight do the job now, following `PLATFORM-STANDARD.md` and
 `docs/UI-UX-STANDARD.md`. Where the three disagree, the package picks one behaviour and the table below says which.
 
-**No platform uses these yet.** Adopting one is a change to a platform with live users, so it waits for the owner's
-go-ahead, one platform and one package at a time (`docs/OWNER-STEPS.md` §6). OwnHealth is out of scope.
+Adopting one is a change to a platform with live users, so it waits for the owner's go-ahead, one platform and one
+package at a time (`docs/OWNER-STEPS.md` §6). OwnHealth is out of scope.
+
+## Who uses what (28 Dec 2026)
+
+| Package | Restful | TatamiWay | MorphSight |
+|---|---|---|---|
+| `telemetry` | in use (its D380) | in use (since 26 Dec) | with its own thread of work |
+| `ops` (the health check only) | drafted, waits for the go | drafted, waits for the go | drafted, waits for the go |
+| `stripe` | keep its own | keep its own | **next, worth doing**: most of its Stripe writes carry no idempotency key |
+| `domains` | **after that, worth doing**: its check passes for any Restful server | keep its own (it already checks which dojo answered) | keep its own (the package was made from it) |
+| `tenancy`, `features`, `email`, `audit`, `guards`, `admin-ui` | keep its own | keep its own | keep its own |
+
+"Keep its own" is a recommendation (D48): that code works, has its own tests, and swapping it puts live users at risk for
+no change they would notice. Take the package when that code needs a real change anyway. A new platform starts on all of them.
 
 | Package | What it does | Replaces today |
 |---|---|---|
@@ -23,7 +36,8 @@ go-ahead, one platform and one package at a time (`docs/OWNER-STEPS.md` §6). Ow
 ## How every package is built
 
 - **Plain ES modules, no build step, no dependencies.** Checked with `// @ts-check` and JSDoc types, so MorphSight's
-  TypeScript reads the types without a compile step here. Node built-ins only (`node:crypto`, `node:dns/promises`).
+  TypeScript needs no build. Each server package ships an `index.d.ts` generated from that JSDoc (`node scripts/package-types.mjs`,
+  D48), and `npm test` fails when one is out of date. Node built-ins only (`node:crypto`, `node:dns/promises`).
 - **Never reads the environment.** The platform's own boundary file (`lib/db.js`, `lib/stripe.js`, `lib/email.js`…)
   reads its `TS_*` / `TATAMI_*` / MorphSight variables and passes config in, so each platform's own env guard still holds.
 - **Never builds a database client.** A package takes `query(sql, params)` or a loader from the platform. SDKs are
@@ -39,7 +53,7 @@ go-ahead, one platform and one package at a time (`docs/OWNER-STEPS.md` §6). Ow
 |---|---|---|
 | Restful | Node 22, Express 5, ESM | `import { createRegistry } from '@simplexit/tenancy'` directly. |
 | TatamiWay | Node 20+, Express 4, CommonJS | `require('@simplexit/tenancy')` works on Node 20.19+ / 22.12+ (`require(esm)`, no flag). Check Render's Node version first (owner step). |
-| MorphSight | Next.js 16, TypeScript | Import directly; the JSDoc types are read with `allowJs` + `checkJs`, or add `transpilePackages: ['@simplexit/*']` to `next.config`. |
+| MorphSight | Next.js 16, TypeScript | Import directly, from a version with type files: 0.1.1 or later (`telemetry` 0.1.2, D48). Earlier ones fail its type check (TS7016). |
 
 ## Getting a package (git tags, D18)
 

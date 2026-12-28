@@ -23,7 +23,7 @@ test('every package: @simplexit name, no dependencies, a README, its sql shipped
     for (const k of ['dependencies', 'peerDependencies', 'optionalDependencies']) assert.equal(pkg[k], undefined, `${n}: no ${k}`);
     assert.ok(existsSync(join(PKGS, n, 'README.md')), `${n}: README.md`);
     if (existsSync(join(PKGS, n, 'sql'))) assert.ok(pkg.files.includes('sql'), `${n}: sql in files`);
-    for (const target of Object.values(pkg.exports)) if (!target.includes('*')) assert.ok(existsSync(join(PKGS, n, target)), `${n}: ${target}`);
+    for (const target of Object.values(pkg.exports).flatMap((t) => (typeof t === 'string' ? [t] : Object.values(t)))) if (!target.includes('*')) assert.ok(existsSync(join(PKGS, n, target)), `${n}: ${target}`);
   }
 });
 

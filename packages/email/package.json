@@ -1,14 +1,18 @@
 {
   "name": "@simplexit/email",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "The email transport, the outbox drainer and the suppression list.",
   "type": "module",
   "exports": {
-    ".": "./index.js",
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
     "./sql/*": "./sql/*"
   },
   "files": [
     "index.js",
+    "index.d.ts",
     "sql",
     "README.md"
   ],

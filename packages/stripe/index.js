@@ -66,7 +66,7 @@ export const envNames = (prefix = '') => Object.freeze({
  */
 
 /** A read never needs an idempotency key; everything else is a write. @param {string} path */
-export const isRead = (path) => /\.(retrieve|list|search|listLineItems|retrieveUpcoming)$/.test(path);
+export const isRead = (path) => /\.(retrieve|list|search|listLineItems|retrieveUpcoming|createPreview)$/.test(path);
 
 /**
  * An idempotency key from what makes the request unique: a form's per-submission id, a webhook's event id, a

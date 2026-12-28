@@ -248,18 +248,18 @@ gave it (`<name>.<platform's domain>`, D43).
   logo; the rest show their initials. Open a tenant to read why at the bottom of its panel.
 
 ## 6. The Core Kit packages (D17)
-Nothing to set: no platform uses the packages yet, and nothing here changes a platform.
+Restful and TatamiWay use `telemetry`. Nothing else changes on a platform until you say go; `packages/README.md` says who uses what.
 - [x] *Decided* (19 Dec): platforms get them from **git tags** (D18). Nothing to set: each package is tagged
       automatically after a merge (`tenancy-v0.1.0` and so on, under **Tags** on GitHub), and installing needs no token
       while this repository is public. If you ever make it private, each platform's Render build will need a read token.
-- [ ] *Test, after this merges:* on GitHub, SimplexCore > **Tags** lists nine tags ending in `-v0.1.0`. If it doesn't,
-      **Actions > Release Core Kit packages** shows why.
-- [ ] *Decide* the first adoption, if any, and say "go" for that platform and package. Each one is a separate pull
-      request to that platform, behind its own tests, merged the way that platform's changes always are.
-- [ ] *Before TatamiWay adopts one:* on its Render service, check the Node version is 20.19 or later (or 22.12+), so
-      it can `require()` the packages. Render's **Environment** tab, or `node -v` in its shell.
-- [ ] *When a platform adopts `@simplexit/domains`:* make a proof secret with `openssl rand -hex 32` and set it on that
-      platform (the name is in its PR, which also says what happens to its existing domains).
+- [x] *Checked* (28 Dec): the version tags are on GitHub, and two platforms install from them.
+- [ ] *Decide 1: the health check* (`ops`) on TatamiWay, Restful and MorphSight. Built as three draft pull requests. Say go for all three,
+      or name the ones you want. Nothing to set. After each deploy, that platform still shows **Up** on SimplexCore's Platforms page.
+- [ ] *Decide 2: Stripe on MorphSight* (`stripe`). Its payments are live, so it is built and tried in Stripe's test mode first. If you say
+      go, the pull request lists what you set and click.
+- [ ] *Decide 3: domains on Restful* (`domains`). If you say go: make a proof secret with `openssl rand -hex 32` and set it on Restful's
+      Render service, under the name its pull request gives. That pull request also says what happens to domains already connected.
+- [x] *No longer needed:* checking TatamiWay's Node version. It loads the packages in a way that works on any Node 20.
 - [ ] *Optional, to see it:* `node scripts/probe-admin-ui.mjs --shots /tmp` on a machine with Playwright draws the
       shared admin shell at desktop and phone width.
 
