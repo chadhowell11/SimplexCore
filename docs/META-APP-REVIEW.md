@@ -95,6 +95,16 @@ Meta shows these boxes only after App settings > Basic has a **Website** platfor
 - Is Facebook Login integrated: **Yes**. Test credentials: the reviewer's email and password. Keep that account working for a year.
 - Gift codes and geographic limits: empty. Supporting documentation: the recording.
 
+## While Meta decides (every app)
+- Keep a draft with a picture waiting in the demo account, **moved to a day about four weeks out**. A draft can't be approved once its time has passed, so
+  one planned for this week would leave the reviewer with nothing to send. If the review runs long, move it again.
+- Leave the demo account disconnected, and don't change the reviewer's sign-in.
+
+## Lessons from the first two
+- If Meta shows "Continue as ..." instead of the permissions, the app was connected before. Disconnect it everywhere, remove it in Facebook's
+  **Business integrations**, and record the connection again.
+- Meta's **Pre-fill from another app** copies only from an app that has been submitted.
+
 ## If Meta refuses
 Read the reason for each permission; one can be refused while the others pass. The usual causes: the recording doesn't show the
 permission in use, the consent screen is cut off, or the sign-in didn't work. Fix that one thing and submit that permission again.
@@ -138,7 +148,16 @@ The same rules as above: 1080p or better, English, one take, a caption for each 
 8. Open the Instagram account and show the same post. Caption: *instagram_content_publish.* Instagram can take a minute.
 9. Back in Setup, press **Disconnect**, confirm, and show **Connect Facebook** again. Caption: *Our access is deleted immediately.*
 
-## Notes for the reviewer (paste, with the address and sign-in filled in on Meta's form only)
-> Sign in at the address below with the account below. Open Marketing, then Social posts, then Setup, choose Facebook, connected directly, and press Connect
-> Facebook. After choosing a Page, open Posts, approve a draft and press Send now to publish it. A post with a photo is also published to
-> Instagram when Also post to is ticked in Setup. This school is ours and its data is invented.
+## Notes for the reviewer (paste, with the test dojo's address and sign-in filled in on Meta's form only)
+Add the **Website** platform first (`https://tatamiway.com/`, also in App domains). The other boxes are as for Restful.
+
+**Instructions for accessing the app:**
+> This app uses Facebook Login for Business and Meta's Graph API. An admin of a martial arts school signs in to Tatami Way with an email and password, then
+> uses Facebook Login only to connect the school's own Facebook Page and its linked Instagram business account, so posts they approve can be published
+> there. It is not used to sign in to Tatami Way.
+>
+> To test: 1. Sign in at (the test dojo's address)/admin-social with the account in the test credentials box below. 2. Open Setup, choose Facebook, connected
+> directly, and press Connect Facebook. 3. Choose a Page and press Post here, then tick Also post to for its Instagram account. 4. Open the Posts tab. On any
+> draft with a picture press Approve, then Send now. The post appears on the Page and on Instagram. 5. In Setup, press Disconnect to remove our access.
+>
+> This is our own test school and its data is invented. No payment is needed.

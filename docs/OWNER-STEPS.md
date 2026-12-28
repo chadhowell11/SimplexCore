@@ -342,6 +342,7 @@ TatamiWay's own app is section 9, step C; the business is verified only once.
 - [x] (28 Dec) Press **Disconnect** in Setup, then record the screen, following `docs/META-APP-REVIEW.md`. Disconnect again at the end and leave it so until Meta answers.
 - [ ] **Review** > **App Review** > **Edit**: check that all six permissions are listed, paste the answers, add the captioned recording to each.
       Submit once **Review** > **Testing** shows both use cases as complete. (28 Dec: all filled in; waiting for Meta to count the Instagram post.)
+- [ ] Showroom: move one draft with a picture to about four weeks out before submitting, so Meta's reviewer has a post to send.
 - [ ] When Meta approves, publish the app and connect the showroom again. Moving a real restaurant onto it is a separate decision, one at a time.
 
 ## 9. TatamiWay on SimplexCore (D44): scores, visits, Facebook and Instagram
@@ -401,7 +402,8 @@ and only you can run it, with your own TatamiWay console sign-in.
 
 **E. App Review** (after the business is verified, section 8 A, and D has posted once to each place)
 - [ ] In the test dojo, make a second email address of yours an admin, and try its sign-in in a private window. Its password goes only into Meta's form.
-- [ ] Record and submit with TatamiWay's part of `docs/META-APP-REVIEW.md`.
+- [x] Record and fill in the form with TatamiWay's part of `docs/META-APP-REVIEW.md` (28 Dec).
+- [ ] In the test dojo, move one draft with a picture to about four weeks out, so Meta's reviewer has a post to send. Then **Submit for review**.
 - [ ] When Meta approves, publish the app. Then turn **Connect Facebook directly** on for real dojos, one at a time.
 
 ## 10. Restful's email landing in junk: one DMARC record, not two
