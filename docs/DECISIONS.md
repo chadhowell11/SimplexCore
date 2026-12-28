@@ -519,3 +519,10 @@ platform into the ideas box for social posts, and it was drafted as a post.
 - **Left out on purpose,** and listed in every new platform: billing pages (the pricing model is each platform's decision), an authenticator code for its console, a support sign-in
   link, a privacy page and social marketing.
 - No existing platform changes, and nothing is created on GitHub, Render or Supabase until the owner names the next platform.
+
+**D50 (2026-12-28) — MorphSight's names for visits and admin activity.** Owner: move forward with visit tracking for MorphSight.
+- Stores send inquiries and purchase requests as outcomes, animals as items; morphsight.net sends store-build requests and messages. `order_placed` reads **Purchase requests** for
+  MorphSight, because that is what the button there sends: nothing is paid online.
+- Most of MorphSight's pages open without a new document, so its own small counter sends each page change and marks only the first as an arrival, in the package's wire format.
+  `browser.js` still fits platforms whose pages load one at a time.
+- Its switches are per store in its own console, off for every store and in no plan. Nothing here changes how counts are kept, and OwnHealth stays refused.

@@ -69,7 +69,7 @@ pilot on Restful's showroom (its D404) and App Review (`docs/META-APP-REVIEW.md`
 
 ### 2f. Ask <platform> in every tenant's admin (standard written, D47)
 `docs/UI-UX-STANDARD.md` §2.13 and §8.5. Built on Restful (its D409) and TatamiWay (its PR 240).
-**Next:** MorphSight and OwnHealth when the owner asks.
+MorphSight's is built (its PR 161) and waits for the owner's database step. **Next:** OwnHealth.
 
 ### 2b. Others in the plan
 Domains and TLS status, transactional email, billing events, AI budget and keys — in the order the plan
