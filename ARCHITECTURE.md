@@ -45,6 +45,7 @@ Node 22, Express 5, ESM, `pg`. No build step; the console is vanilla ES modules.
 | `setup/<platform>.sql` | What the owner runs in a platform's database to let SimplexCore read it |
 | `scripts/` | `migrate.js`, `grant-operator.js`, `dev-db.sh`, `presence-parity.mjs` (compares with Restful's engine, D12), `probe-admin-ui.mjs` (drives the kit's admin shell, D17), `package-tags.sh` (the kit's release tags, D18) |
 | `packages/` | The Core Kit (§5d, D17): `@simplexit/*` packages for the platforms. The console does not import them. |
+| `template/`, `scripts/new-platform.mjs`, `scripts/test-template.mjs` | The platform template (§5h, D49): a runnable platform named Exampleco, the script that makes a real one from it, and its test. Nothing here runs it in production. |
 
 ## 3. Data (schema `core`, migration 0001)
 - `operators` (with `codes_off_at`, D19), `sessions` (sha256 of the token; `idle_secs` for a long one),
@@ -249,6 +250,11 @@ and `GET /api/logos/:product/:tenant?v=`. `GET /api/tenants/:product/:tenant` is
 Shared pieces in `console/js/`: `logos.js`, `initials.js`, `view-toggle.js`, `parts.js` (table, tenant cell, tiles), `drawer.js`, `domain-groups.js`,
 `audit-words.js`, `account-menu.js` (D43, the account area; the Core Kit has the same file). The platforms' own marks are in `console/brand/platforms/`.
 
+## 5h. The platform template (D49)
+`template/` is a whole small platform on the Core Kit; its own `ARCHITECTURE.md` explains it. `scripts/new-platform.mjs` copies it to a new folder, swaps in the key, name, domain and settings
+prefix, pins each package to its released tag, copies the standards in, and writes the migration ledger. It creates nothing outside that folder. SimplexCore's own static guards skip `template/`, which
+carries its own. How to use it: `docs/NEW-PLATFORM.md`.
+
 ## 6. Environment
 | Variable | What |
 |---|---|
@@ -290,6 +296,7 @@ the kit's static rules; `npm run test:db` applies the kit's SQL twice and drives
 Telemetry has `test/db/telemetry.test.js` (a stand-in platform end to end) and `node scripts/probe-traffic.mjs` (Chromium).
 Meta has `test/db/meta.test.js` against a stand-in (`test/helpers/fake-meta.js`) and `node scripts/probe-meta.mjs` (Chromium).
 The console's pages have `test/db/logos.test.js` and `node scripts/probe-console.mjs` (Chromium: every page as a list and as panels, both themes, 1280 and 390).
+The template has `test/static/template.test.js` and `npm run test:template` (makes a sample platform, installs it and runs its unit, static and database tests; in CI).
 
 ## 9. Known gaps
 - The four health URLs are the expected ones and are not yet confirmed against production.

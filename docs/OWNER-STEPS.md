@@ -414,6 +414,12 @@ and only you can run it, with your own TatamiWay console sign-in.
 - [ ] *Test, an hour later:* send yourself something from **Ask Restful**. *Check:* it is in the inbox. If it is in junk again, send Claude the
       message's `Authentication-Results` line (Outlook on the web: the message's **...** menu > **View** > **View message source**).
 
+## 11. The next platform (D49)
+Nothing to do until you want one. The template is ready and costs nothing while it waits.
+- [ ] *Decide, when you're ready:* its name, a domain you own, and its first real feature in a sentence or two. `docs/NEW-PLATFORM.md` says why each matters.
+- [ ] Give those to Claude. You get back a tested folder and its own `docs/OWNER-STEPS.md`: GitHub, Supabase, Render, DNS and email, about two hours of your time.
+- [ ] *Can wait until after it launches:* how it charges, a plan catalog or a quote per tenant.
+
 ## Switches, if something goes wrong
 - `SXC_MONITOR=off` stops all polling and the monthly rescans at once.
 - `SXC_PRESENCE=off` stops scans, social readings and rescans; `SXC_AI=off` stops every model call (scans still run

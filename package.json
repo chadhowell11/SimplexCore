@@ -12,6 +12,7 @@
     "migrate": "node scripts/migrate.js",
     "test": "node --import ./test/helpers/clear-env.js --test 'test/unit/*.test.js' 'test/static/*.test.js' 'packages/*/test/*.test.js'",
     "test:db": "node --import ./test/helpers/clear-env.js --test --test-concurrency=1 'test/db/*.test.js'",
+    "test:template": "node scripts/test-template.mjs",
     "db:dev": "bash scripts/dev-db.sh",
     "grant-operator": "node scripts/grant-operator.js"
   },

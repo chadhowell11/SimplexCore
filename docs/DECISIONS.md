@@ -508,3 +508,14 @@ platform into the ideas box for social posts, and it was drafted as a post.
   `stripe` on MorphSight; then `domains` on Restful. These two close gaps D17 found.
 - **The rest stays as it is on the three platforms.** Swapping code that works and is tested puts live users at risk for nothing they'd notice. A package is taken
   when that code changes anyway. New platforms start on the whole kit.
+
+**D49 (2026-12-28) — The platform template lives here, in `template/`, and a script makes a platform from it.** Owner: move forward with the template for launching the next platform.
+- **A folder and a generator, not a second repository.** Here it is tested against the kit's current packages on every pull request, so it can't fall behind unnoticed. A platform
+  made from it is its own repository with pinned package tags. How to: `docs/NEW-PLATFORM.md`.
+- **Tenants are kept apart by the database, not by remembering to filter.** Each statement runs as a role that can't skip row-level security, with the tenant set for that one
+  transaction. The kit's packages leave this to the platform; the existing platforms' versions are tied to their own stacks.
+- **The browser never holds a token.** Sign-in goes through the platform's own server into HttpOnly cookies, so no Supabase redirect address is needed per tenant domain. This differs from
+  `PLATFORM-STANDARD.md` §3 and §4, which assume one.
+- **Left out on purpose,** and listed in every new platform: billing pages (the pricing model is each platform's decision), an authenticator code for its console, a support sign-in
+  link, a privacy page and social marketing.
+- No existing platform changes, and nothing is created on GitHub, Render or Supabase until the owner names the next platform.

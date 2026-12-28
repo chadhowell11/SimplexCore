@@ -35,5 +35,7 @@ jobs:
         run: npm test
       - name: Database
         run: npm run test:db
+      - name: The platform template (a sample platform passes its own tests, D49)
+        run: npm run test:template
       - name: Core Kit versions (a changed package needs a new version, D18)
         run: scripts/package-tags.sh --check
