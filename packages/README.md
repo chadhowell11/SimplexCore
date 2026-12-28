@@ -13,7 +13,7 @@ package at a time (`docs/OWNER-STEPS.md` §6). OwnHealth is out of scope.
 |---|---|---|---|
 | `telemetry` | in use (its D380) | in use (since 26 Dec) | in use (since 28 Dec) |
 | `ops` (the health check only) | in use (since 28 Dec, its D412) | in use (since 28 Dec) | in use (since 28 Dec) |
-| `stripe` | keep its own | keep its own | **built, waiting on a sandbox run** (28 Dec, a draft): one boundary file, a key on every write |
+| `stripe` | keep its own | keep its own | **in use** (28 Dec): one boundary file, a key on every write |
 | `domains` | in use (since 28 Dec, its D414): the signed proof only; its own Render provider stays | keep its own (it already checks which dojo answered) | keep its own (the package was made from it) |
 | `tenancy`, `features`, `email`, `audit`, `guards`, `admin-ui` | keep its own | keep its own | keep its own |
 
@@ -85,7 +85,7 @@ changes under it. No token is needed while this repository is public.
 | Switch problems | all reported | first one only | n/a | all reported |
 | Switch model | per-tenant quote | quote plus kinds | plan tier + on/off override | both, one engine |
 | Stripe kill switch unset | on | on | **off** (`STRIPE_ENABLED === 'true'`) | the platform says which (`unsetMeans`) |
-| Stripe idempotency keys | every write | every write | about two call sites | every write, refused without one |
+| Stripe idempotency keys | every write | every write | every write (since 28 Dec, through the package) | every write, refused without one |
 | Stripe API version | pinned | SDK default with a fallback | SDK default | must be pinned |
 | Health body | `{ok, db, write, registry}`, no timeout | `{ok, checks}`, timeout, 5 s cache | `{ok, ts, db}`, write probe only | `{ok, ts, checks}`, timeout, 5 s cache |
 | Domain proof | `/healthz` has the right keys (any Restful deploy passes, a staging copy included) | tenant-config slug matches | TXT + HMAC proof | TXT + HMAC proof |
@@ -93,9 +93,8 @@ changes under it. No token is needed while this repository is public.
 | Outbox body | rendered at send time | stored, scrubbed, 30-day purge | stored | the platform's `build()`; scrub and purge built in |
 | Busy button | `withBtn(btn, fn, label)` | `withBtn(btn, fn)` spinner | own | `withBtn(btn, label, fn)`, label kept, double click ignored |
 
-Findings worth the owner's attention, none changed here: Restful's domain check accepts any server that answers like
-Restful (MorphSight's proof would close that); MorphSight's Stripe writes mostly lack idempotency keys and its kill
-switch reads "unset" as off; TatamiWay's Stripe API version follows the installed SDK.
+Findings worth the owner's attention: TatamiWay's Stripe API version follows the installed SDK (not changed). Two are closed
+since 28 Dec: Restful's domain check asks for a signed proof, and every MorphSight Stripe write carries a key.
 
 ## Checking it
 
