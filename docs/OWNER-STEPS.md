@@ -248,18 +248,16 @@ gave it (`<name>.<platform's domain>`, D43).
   logo; the rest show their initials. Open a tenant to read why at the bottom of its panel.
 
 ## 6. The Core Kit packages (D17)
-Restful, TatamiWay and MorphSight use `telemetry` and the `ops` health check. Nothing else changes on a platform until you say go; `packages/README.md` says who uses what.
+Restful, TatamiWay and MorphSight use `telemetry` and the `ops` health check, Restful also uses `domains`, and MorphSight `stripe`. Nothing else changes on a platform until you say go; `packages/README.md` says who uses what.
 - [x] *Decided* (19 Dec): platforms get them from **git tags** (D18). Nothing to set: each package is tagged
       automatically after a merge (`tenancy-v0.1.0` and so on, under **Tags** on GitHub), and installing needs no token
       while this repository is public. If you ever make it private, each platform's Render build will need a read token.
 - [x] *Checked* (28 Dec): the version tags are on GitHub, and two platforms install from them.
 - [x] *Decided 1: the health check* (28 Dec): go for `ops` on TatamiWay, Restful and MorphSight, and it is live on all three.
       Each should still show **Up** on SimplexCore's Platforms page.
-- [x] *Decided 2: Stripe on MorphSight* (28 Dec): go to build it. Its payments are live, so it stays a draft until it has
-      run against a Stripe sandbox and you approve it going live.
-- [ ] *Give the test run a sandbox key.* In Stripe, make a sandbox and copy its secret key (it starts `sk_test_`). Save it as a
-      network secret for `api.stripe.com` on the cloud environment the tests run in, never in Render and never in a chat.
-      Delete the network secret when the run is done.
+- [x] *Decided 2: Stripe on MorphSight* (28 Dec): go, and it is live. It passed its billing journey against a Stripe sandbox first.
+- [x] *Give the test run a sandbox key* (28 Dec).
+- [ ] *Tidy up:* the run is done, so delete the network secret for `api.stripe.com` from the cloud environment.
 - [x] *Decided 3: domains on Restful* (28 Dec): go for `domains`, and it is live. Domains already connected are untouched.
 - [x] *Set the proof secret on Restful* (28 Dec, checked on a live domain). Run `openssl rand -hex 32`, then Render → **rest-platform** → **Environment** → add
       `TS_DOMAIN_PROOF_SECRET` with that value and save. Use it nowhere else. Until then a new domain gets the older check.
