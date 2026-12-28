@@ -68,6 +68,16 @@ because Meta wants to see the whole sign-in. Meta asks for a recording for each 
 
 Instagram can take a minute to prepare the picture. Reload the Posts tab until it says the post is there before step 8.
 
+## Data handling (the same for every SimplexIT app)
+- Service providers with access to Meta's data: **Yes**. Render and Supabase, each for IT solutions and services (cloud storage and processing), United States.
+- Responsible for the data: `SIMPLEXIT, LLC`, United States.
+- National security requests in the past 12 months: the owner answers this each time.
+- Policies for public authority requests: the first four boxes, as `docs/AUTHORITY-REQUESTS-POLICY.md` promises.
+
+`public_profile`, if it is listed:
+> We read only the ID of the person who connects Facebook, so we can remove our access when they disconnect or ask for their data to be deleted. We don't
+> read or show their name or photo.
+
 ## Notes for the reviewer (paste, with the sign-in filled in on Meta's form only)
 > Sign in at https://resteasy.restful.menu/admin with the account below. Open Social posts, then Setup, and press Continue with
 > Facebook. After choosing a Page, open the Posts tab, and on any draft press Approve and send now to publish it. Posts are also
