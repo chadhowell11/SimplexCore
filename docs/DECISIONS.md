@@ -528,7 +528,7 @@ platform into the ideas box for social posts, and it was drafted as a post.
 - Its switches are per store in its own console, off for every store and in no plan. Nothing here changes how counts are kept, and OwnHealth stays refused.
 
 **D51 (2026-12-28) — A logo may be bigger than a page.** Owner: a MorphSight store's logo "is not loading" on Traffic; its initials showed instead.
-- Its page names its logo properly, but pictures shared a web page's 2 MB limit, while MorphSight accepts logos of up to 5 MB. That is the likely cause, not a proven one: the
+- Its page names its logo properly, but pictures shared a web page's 2 MB limit, while MorphSight accepts logos of up to 5 MB. **[Corrected by D53, the same day: size was not the cause.]** That is the likely cause, not a proven one: the
   file couldn't be measured from where this was built. Pictures now have their own 8 MB limit; the kept copy is still a 192 px tile, and pages stay at 2 MB.
 - A failed look is tried again after an hour instead of a day, so a fixed logo shows up the same morning. The last good picture still stays meanwhile.
 - When a logo is missing, the tenant's panel says why. Anything over a limit used to be reported as a dropped connection; now it says it is too large.
@@ -536,3 +536,10 @@ platform into the ideas box for social posts, and it was drafted as a post.
 **D52 (2026-12-28) — OwnHealth keeps Talk to us, and its Ask button is removed.** Owner, on seeing both: "would this be redundant?", then chose to remove it.
 - OwnHealth already had a two-way conversation with its team, answered in the app. The Ask button added a second form, answered by email, for the same people.
 - So `docs/UI-UX-STANDARD.md` §2.13 is met by an existing conversation where there is one. The other three platforms had none and keep Ask.
+
+**D53 (2026-12-28) — A logo in the tenant's own folder is the tenant's, even when it is the platform's file.** Owner: the MorphSight store still showed initials after D51.
+- The console said why: "the home page shows only the platform's own icon". The store had uploaded the same mark MorphSight itself uses, and D43 refuses any
+  picture with the same bytes as the platform's.
+- A platform files a tenant's uploads under the tenant's id. A picture whose address has that id as a folder is what the tenant chose, so it is kept. The platform's
+  own icon at any other address is still refused. Only a UUID counts, because a short id could be part of any address.
+- D51 stays: logos over 2 MB would have failed for another tenant.

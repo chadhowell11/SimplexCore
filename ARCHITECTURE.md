@@ -242,7 +242,7 @@ tenants gone 30 days and history 85 days after leaving, and checks each connecti
 `logoTick()` (30 s after boot, then every 15 minutes) looks at up to 20 tenants whose logo was never looked for,
 is a day old, failed an hour ago (D51), or whose address changed: at the tenant's own working domain, then (D43) at the address its platform gives every tenant,
 `<slug>.<host of core.products.base_url>`, which needs no row in the platform's domain list. The platform's home page is read once a round for its
-own pictures (`platformMarks`); a tenant's picture with the same bytes is the platform's and is never kept. `lib/logic/logo.js` (pure) picks the candidates from the home page; `lib/site-fetch.js` fetches (a picture up to 8 MB, a page 2 MB; D51) with its
+own pictures (`platformMarks`); a tenant's picture with the same bytes is the platform's and is never kept, unless its address has the tenant's id as a folder: the tenant uploaded it (D53). `lib/logic/logo.js` (pure) picks the candidates from the home page; `lib/site-fetch.js` fetches (a picture up to 8 MB, a page 2 MB; D51) with its
 usual guards; `lib/tenant-logos.js` makes a 192 px opaque PNG (white, or dark behind a light logo) and keeps it in `core.tenant_logos`
 (migration 0013) with a state: `ok`, `none` or `failed` (which keeps the last good picture). Operators read them at `GET /api/logos` (versions)
 and `GET /api/logos/:product/:tenant?v=`. `GET /api/tenants/:product/:tenant` is everything known about one tenant, for the drawer.
