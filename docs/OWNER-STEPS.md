@@ -392,7 +392,7 @@ and only you can run it, with your own TatamiWay console sign-in.
       set for TatamiWay.
 - [ ] TatamiWay's console > create a dojo for testing, with an invented name and yourself as its first admin. Set its status to **live**. SimplexCore must read it once before it can connect (every 15 minutes): wait until **Tenants** here lists it.
 - [ ] That dojo's **Switches**: **Photo gallery**, **Social posts**, **Instagram and Google posts** and **Connect Facebook directly**. **Post ideas and campaigns** and **Graphics on posts** are optional.
-- [ ] A test Facebook Page in the SimplexIT portfolio with a linked Instagram **business** account. Not a client's. While the app is unpublished, only Facebook accounts with a role on it can connect.
+- [x] (28 Dec) No test Page: the owner chose Tatami Way's own Page and Instagram. The test post says it is a test.
 - [ ] The dojo's admin > **Marketing** > **Social posts** > **Setup** > **Facebook, connected directly** > **Connect Facebook**. Then **Choose your page**, **Check it
       works**, and tick **Also post to** its Instagram. Untick **Save each post as a draft on Facebook**, and save.
 - [ ] **Gallery** > **Events**: make an event dated yesterday, shown on the website, with a public photo. Then edit it, tick **OK to share on social
