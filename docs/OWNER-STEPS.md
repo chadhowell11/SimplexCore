@@ -407,11 +407,11 @@ and only you can run it, with your own TatamiWay console sign-in.
 - [ ] When Meta approves, publish the app. Then turn **Connect Facebook directly** on for real dojos, one at a time.
 
 ## 10. Restful's email landing in junk: one DMARC record, not two
-`restful.menu` has two `_dmarc` records, which mail services treat as none. TatamiWay's domain has one and needs nothing.
-- [ ] GoDaddy > **restful.menu** > **DNS**: find the two **TXT** records named `_dmarc`. Delete the one that says `p=none`. Keep the one
+**Done 2026-12-28:** public DNS shows one record, and the owner's test reached the inbox. `restful.menu` had two `_dmarc` records, which mail services treat as none. TatamiWay's domain has one and needs nothing.
+- [x] GoDaddy > **restful.menu** > **DNS**: find the two **TXT** records named `_dmarc`. Delete the one that says `p=none`. Keep the one
       that says `p=quarantine`. Leave every other record alone.
-- [ ] In the support@ mailbox: mark the junked message **Not junk** and add `notifications@send.restful.menu` to **Safe senders**.
-- [ ] *Test, an hour later:* send yourself something from **Ask Restful**. *Check:* it is in the inbox. If it is in junk again, send Claude the
+- [ ] *Optional now:* in the support@ mailbox, mark the junked message **Not junk** and add `notifications@send.restful.menu` to **Safe senders**.
+- [x] *Test, an hour later:* send yourself something from **Ask Restful**. *Check:* it is in the inbox. If it is in junk again, send Claude the
       message's `Authentication-Results` line (Outlook on the web: the message's **...** menu > **View** > **View message source**).
 
 ## 11. The next platform (D49)
