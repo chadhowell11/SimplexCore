@@ -436,6 +436,10 @@ Nothing to do until you want one. The template is ready and costs nothing while 
 - [ ] *Per store, one first:* tell its owner. Then MorphSight's console > the store > **Features** > **Counted for SimplexCore**. **Website visits** counts its public
       website and gives its owner and managers a **Visits** tab under Website. **Admin activity** counts which pages its team opens, by role, seen only here.
 
+**C. OwnHealth's Ask button** (one check, nothing to set up; OwnHealth stays out of visit tracking)
+- [ ] Sign in to OwnHealth as a coach or a business admin, press **Ask OwnHealth** at the foot of the menu and send a line. It shows under **Member Support** in the
+      admin menu, with a count. The email says a request arrived but never what it says.
+
 ## Switches, if something goes wrong
 - `SXC_MONITOR=off` stops all polling and the monthly rescans at once.
 - `SXC_PRESENCE=off` stops scans, social readings and rescans; `SXC_AI=off` stops every model call (scans still run
