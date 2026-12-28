@@ -146,3 +146,10 @@ test('a restaurant site lists exactly what Restful sends (D29): a name nobody co
   assert.deepEqual(Object.keys(n.taps), ['call_tap', 'directions_tap']);
   assert.deepEqual(Object.keys(n.pages).sort(), ['dish', 'event', 'events', 'extra', 'home', 'menu', 'photos', 'picks', 'privacy', 'specials', 'visit', 'whats_on']);
 });
+
+test('MorphSight: its requests are outcomes with their own words, for a store and for its own site', () => {
+  const { tenant: store, platform: own } = NAMES.morphsight;
+  assert.deepEqual([store.outcomes, store.items], [{ inquiry_sent: 'Inquiries', order_placed: 'Purchase requests' }, 'Animals']);
+  assert.deepEqual([Object.keys(own.outcomes), own.items], [['build_requested', 'message_sent'], null]);
+  for (const s of [store, own]) for (const m of [s.outcomes, s.taps, s.pages]) for (const [k, label] of Object.entries(m)) assert.ok(/^[a-z_]+$/.test(k) && label, k);
+});

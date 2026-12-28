@@ -122,7 +122,8 @@ shown as "unlabelled", so a platform release never loses counts because SimplexC
 | Restful restaurants | `order_placed`, `request_sent`, ~~`list_joined`~~ **[D29:** not counted yet**]** | `call_tap`, `directions_tap` | dishes |
 | restful.menu | `demo_requested`, `support_requested` | `call_tap`, `showroom_open` | none |
 | TatamiWay (later) | `trial_requested`, `inquiry_sent` | `call_tap`, `directions_tap` | programs |
-| MorphSight (later) | `inquiry_sent`, `order_placed` | to be listed with its adoption | animals |
+| MorphSight stores (D50) | `inquiry_sent`, `order_placed` (a purchase request) | `call_tap`, `email_tap`, `directions_tap` | animals |
+| morphsight.net (D50) | `build_requested`, `message_sent` | `start_free_tap`, `build_tap`, `call_tap`, `email_tap` | none |
 
 `list_joined` is an outcome to report but not part of follow-through: it usually comes with an order or request and
 would count the same visit twice.

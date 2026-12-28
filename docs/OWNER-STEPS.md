@@ -282,7 +282,7 @@ The **Traffic** page says "Not connected yet" until one does.
       console, then **Features**, and turn on **Website visits page**. Its owner and managers then see their numbers.
 - [ ] *The other restaurants, after both checks:* tell each owner, then turn on **Website visits**, one at a time. The first restaurant takes no online
       orders or requests, so the first one that does is where those are checked: a full week with no yellow note before its owner gets the page.
-- TatamiWay is built: section 9, step B. MorphSight later, with `SXC_TRAFFIC_KEY_MORPHSIGHT`. Never set one for OwnHealth; it is refused.
+- TatamiWay is built: section 9, step B. MorphSight: section 12. Never set one for OwnHealth; it is refused.
 - [ ] *Optional, any time:* add each public domain to Google Search Console (search.google.com/search-console). It is
       free, needs one DNS record per domain, and shows which searches bring people in.
 
@@ -419,6 +419,22 @@ Nothing to do until you want one. The template is ready and costs nothing while 
 - [ ] *Decide, when you're ready:* its name, a domain you own, and its first real feature in a sentence or two. `docs/NEW-PLATFORM.md` says why each matters.
 - [ ] Give those to Claude. You get back a tested folder and its own `docs/OWNER-STEPS.md`: GitHub, Supabase, Render, DNS and email, about two hours of your time.
 - [ ] *Can wait until after it launches:* how it charges, a plan catalog or a quote per tenant.
+
+## 12. MorphSight on SimplexCore (D50): Ask MorphSight, visits and admin activity
+"MorphSight" below is its web service on Render; "MorphSight's console" is `console.morphsight.net`. Both SQL files are in the CH-Repo repository, `app/supabase/migrations/`.
+
+**A. Two database scripts** (about 5 minutes; both can be run in one sitting, in this order)
+- [ ] MorphSight's Supabase project > **SQL Editor**: paste all of `091_platform_requests.sql`, **Run**. Then tell Claude: the **Ask MorphSight** button is released after this.
+- [ ] The same with `092_visit_counts.sql`.
+- [ ] *Check, once Claude says Ask is live:* sign in to a store, press **Ask MorphSight**, send yourself a line. It arrives by email and shows on **Requests** in MorphSight's console.
+
+**B. Visits and admin activity** (about 5 minutes, after Claude says the visits release is live)
+- [ ] Make one key with `openssl rand -hex 32` in a terminal. Set it as `SXC_TRAFFIC_KEY_MORPHSIGHT` on SimplexCore, **first**, then the same value as
+      `MORPHSIGHT_CORE_TRAFFIC_KEY` on MorphSight. Never send a key in a chat or an email. morphsight.net itself is counted from then on.
+- [ ] *Check:* open morphsight.net on your phone, signed out, wait a minute, then open **Traffic** here: MorphSight's own site says it has started. The first full
+      day shows the morning after it.
+- [ ] *Per store, one first:* tell its owner. Then MorphSight's console > the store > **Features** > **Counted for SimplexCore**. **Website visits** counts its public
+      website and gives its owner and managers a **Visits** tab under Website. **Admin activity** counts which pages its team opens, by role, seen only here.
 
 ## Switches, if something goes wrong
 - `SXC_MONITOR=off` stops all polling and the monthly rescans at once.
