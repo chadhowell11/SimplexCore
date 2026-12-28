@@ -79,10 +79,21 @@ Instagram can take a minute to prepare the picture. Reload the Posts tab until i
 > read or show their name or photo.
 
 ## Notes for the reviewer (paste, with the sign-in filled in on Meta's form only)
-> Sign in at https://resteasy.restful.menu/admin with the account below. Open Social posts, then Setup, and press Continue with
-> Facebook. After choosing a Page, open the Posts tab, and on any draft press Approve and send now to publish it. Posts are also
-> published to Instagram when Post there too is on in Setup. The demo restaurant is ours and its data is invented, so its posts tell how a
-> restaurant uses Restful and end with a line saying it is a demo. Real restaurants' posts are about their own events, specials and menu.
+Meta shows these boxes only after App settings > Basic has a **Website** platform (`https://restful.menu/`, also in App domains).
+
+**Instructions for accessing the app:**
+> This app uses Facebook Login for Business and Meta's Graph API. A restaurant manager signs in to Restful with an email and password, then uses Facebook
+> Login only to connect the restaurant's own Facebook Page and its linked Instagram business account, so posts they approve can be published there. It is
+> not used to sign in to Restful.
+>
+> To test: 1. Sign in at https://resteasy.restful.menu/admin with the account in the test credentials box below. 2. Open Social posts, then Setup, and press
+> Continue with Facebook. 3. Choose a Page, then press Post to this page. If Instagram shows Post there too, press it. 4. Open the Posts tab, and on any
+> draft with a picture press Approve and send now. The post appears on the Page and on Instagram. 5. In Setup, press Disconnect to remove our access.
+>
+> This is our own demo restaurant and its data is invented. No payment is needed.
+
+- Is Facebook Login integrated: **Yes**. Test credentials: the reviewer's email and password. Keep that account working for a year.
+- Gift codes and geographic limits: empty. Supporting documentation: the recording.
 
 ## If Meta refuses
 Read the reason for each permission; one can be refused while the others pass. The usual causes: the recording doesn't show the

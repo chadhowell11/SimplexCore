@@ -341,7 +341,7 @@ TatamiWay's own app is section 9, step C; the business is verified only once.
       reviewer's sign-in; try it in a private window. Type the password only into Meta's form.
 - [x] (28 Dec) Press **Disconnect** in Setup, then record the screen, following `docs/META-APP-REVIEW.md`. Disconnect again at the end and leave it so until Meta answers.
 - [ ] **Review** > **App Review** > **Edit**: check that all six permissions are listed, paste the answers, add the captioned recording to each.
-      Submit once **Review** > **Testing** shows both use cases as complete.
+      Submit once **Review** > **Testing** shows both use cases as complete. (28 Dec: all filled in; waiting for Meta to count the Instagram post.)
 - [ ] When Meta approves, publish the app and connect the showroom again. Moving a real restaurant onto it is a separate decision, one at a time.
 
 ## 9. TatamiWay on SimplexCore (D44): scores, visits, Facebook and Instagram
