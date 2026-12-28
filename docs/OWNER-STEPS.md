@@ -290,14 +290,14 @@ The **Traffic** page says "Not connected yet" until one does.
 
 ## 8. The Restful Meta app (D30 to D32): Facebook and Instagram without Zapier
 The design, and what each later option needs from Meta, is in `docs/META-DESIGN.md`. SimplexCore's side is
-built (D31). **Decided 24 Dec: a separate app for each platform, Restful first (D32).** Start with B, for an app named Restful; A follows it.
+built (D31). **Decided 24 Dec: a separate app for each platform, Restful first (D32).** B, C and D are done. What is left, in order: A, the last step of E, then F.
 TatamiWay's own app is section 9, step C; the business is verified only once.
 
-**A. Business verification** (checked 24 Dec: not verified, and not offered yet. Do B first, then come back here)
-- [x] business.facebook.com > the SimplexIT portfolio > **Settings** > **Security Center** says "Your organization does not need to be
-      verified". That most likely means nothing in the portfolio needs it yet; it is not a verification. Leave **Meta Verified** alone.
-- [ ] After B: the app > **Settings** > **Basic** > **Verification** > **Start Verification**. If it isn't there, carry on with C to E
-      and look again when App Review starts.
+**A. Business verification: do this first** (one time, for both apps; needs an admin of the SimplexIT portfolio)
+- [x] (24 Dec) Security Center said "Your organization does not need to be verified". That is not a verification. Leave **Meta Verified** alone.
+- [ ] developers.facebook.com > **Restful** > **App settings** > **Basic** > **Verification** > **Start Verification**. If it isn't there: **App Review** >
+      **Permissions and Features** > `pages_show_list` > **Request advanced access** > **Continue the request**. Meta asks for the business
+      verification there. If the button is gray, do the last step of E and look again up to 2 days later. Don't submit the review itself yet.
 - [ ] Enter the legal name as on the Louisiana record (`SIMPLEXIT, LLC`, with the comma), and the address and phone as on that
       filing. Upload the articles of organization or a certificate of good standing. The website you give must load over https.
       Up to 14 business days is reported.
@@ -306,47 +306,46 @@ TatamiWay's own app is section 9, step C; the business is verified only once.
 - [x] First check developers.facebook.com > **My Apps**. If a Restful app was already made there, stop and say so.
 - [x] (Done 24 Dec, App ID 2279553522658751.) developers.facebook.com/apps/creation. Name: `Restful`. Contact email: one you read daily, since review
       notices go there.
-- [ ] Use cases: tick **Manage everything on your Page** and **Manage messaging & content on Instagram**. If the second is
+- [x] Use cases: tick **Manage everything on your Page** and **Manage messaging & content on Instagram**. If the second is
       greyed out, take the first only and say so. A use case can't be removed later, so tick nothing else.
-- [ ] Business: choose the SimplexIT portfolio, verified or not yet. Finish, and leave the app unpublished.
-- [ ] In the Instagram use case use **API setup with Facebook login**. Meta marks it legacy and suggests Unified login; stay with
+- [x] Business: choose the SimplexIT portfolio, verified or not yet. Finish, and leave the app unpublished.
+- [x] In the Instagram use case use **API setup with Facebook login**. Meta marks it legacy and suggests Unified login; stay with
       Facebook login (D34). Don't press **Add required messaging permissions**.
-- [ ] Send Claude the **App ID** (it is public). Put the **App secret** (App settings > Basic) in your password manager only;
+- [x] Send Claude the **App ID** (it is public). Put the **App secret** (App settings > Basic) in your password manager only;
       never in a chat, an email or this repository.
 
 **C. Settings on Meta** (about 10 minutes, after B; the console's **Meta** page shows the same addresses to copy)
-- [ ] App settings > **Basic**: icon `docs/brand/meta/restful-1024.png` (transparent; Meta refuses a white background); privacy policy
+- [x] App settings > **Basic**: icon `docs/brand/meta/restful-1024.png` (transparent; Meta refuses a white background); privacy policy
       `https://simplexit.ai/privacy.html`; terms `https://simplexit.ai/terms.html`; data deletion: choose the **callback** and
       enter `https://core.simplexit.ai/meta/data-deletion`; app domain `core.simplexit.ai`. Save.
-- [ ] **Facebook Login for Business** > Settings: valid OAuth redirect URI `https://core.simplexit.ai/meta/callback`; deauthorize
+- [x] **Facebook Login for Business** > Settings: valid OAuth redirect URI `https://core.simplexit.ai/meta/callback`; deauthorize
       callback `https://core.simplexit.ai/meta/deauthorize`. Leave client and web OAuth login on. Save.
-- [ ] **Facebook Login for Business** > Configurations > create one. Token type: **User access token**. Permissions, exactly these:
+- [x] **Facebook Login for Business** > Configurations > create one. Token type: **User access token**. Permissions, exactly these:
       `business_management`, `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `instagram_basic`,
       `instagram_content_publish`. Copy the **configuration ID**.
 
 **D. Keys on Render** (SimplexCore > Environment)
-- [ ] `SXC_META_APP_ID_RESTFUL`: the App ID. `SXC_META_APP_SECRET_RESTFUL`: the App secret. `SXC_META_CONFIG_ID_RESTFUL`: the
+- [x] `SXC_META_APP_ID_RESTFUL`: the App ID. `SXC_META_APP_SECRET_RESTFUL`: the App secret. `SXC_META_CONFIG_ID_RESTFUL`: the
       configuration ID.
-- [ ] `SXC_META_SEAL_KEY`: 64 hex characters. In a terminal: `openssl rand -hex 32`. Keep a copy in your password manager: if it
+- [x] `SXC_META_SEAL_KEY`: 64 hex characters. In a terminal: `openssl rand -hex 32`. Keep a copy in your password manager: if it
       is lost or changed, every tenant has to connect again.
-- [ ] *Check:* the console's **Meta** page shows Restful's app and lists only `SXC_META_KEY_RESTFUL` as still to set. That key
+- [x] *Check:* the console's **Meta** page shows Restful's app and lists only `SXC_META_KEY_RESTFUL` as still to set. That key
       is the first step of E.
 
 **E. Connect Restful's showroom** (Restful's side is built, its D404; the showroom only)
-- [ ] Make one more key with `openssl rand -hex 32`. On Render add it twice: `SXC_META_KEY_RESTFUL` on SimplexCore, and
+- [x] Make one more key with `openssl rand -hex 32`. On Render add it twice: `SXC_META_KEY_RESTFUL` on SimplexCore, and
       `TS_CORE_META_KEY` on **rest-platform** (the web service). *Check:* the console's **Meta** page has nothing left to set.
-- [ ] Restful's console > **Rest Easy** > **Features**: turn on **Connect Facebook directly** and **Instagram and Google posts**.
-- [ ] A test Facebook Page (not a client's) in the SimplexIT portfolio, and an Instagram **business** account linked to it. While
-      the app is unpublished, only Facebook accounts with a role on the app can connect.
-- [ ] The showroom's admin > **Social posts** > **Setup** > **Facebook** > **Continue with Facebook**. Choose the test Page, press
-      **Check the connection**, and under Instagram press **Post there too**. Untick **Review on Facebook first** and save.
-- [ ] On the **Posts** tab, press **Approve and send now** on one draft that has a photo. *Check:* it is on the Page and on Instagram.
+- [x] Restful's console > **Rest Easy** > **Features**: turn on **Connect Facebook directly** and **Instagram and Google posts**.
+- [x] (24 Dec) The showroom is connected to Restful's own Page and its Instagram, chosen instead of a test Page; every post says it is a demo.
+- [ ] **Setup**: untick **Review on Facebook first**, save, and press **Post there too** under Instagram. On **Posts**, press **Approve and send now**
+      on one story. *Check:* it is on the Page and on Instagram, and still there in a private window. This also counts as the use Meta asks for.
 
-**F. App Review** (after A says verified and E has posted once to each place)
+**F. App Review** (after A says verified and E has posted once to each place; decisions usually take about a week)
 - [ ] The showroom's admin > **Staff**: invite a second email address of yours as **Manager** and set its password. That is the
       reviewer's sign-in; try it in a private window. Type the password only into Meta's form.
-- [ ] Record the screen, following `docs/META-APP-REVIEW.md`, and paste its answers into Meta's form. Submit.
-- [ ] When Meta approves, publish the app. Moving a real restaurant onto it is a separate decision, one at a time.
+- [ ] Press **Disconnect** in Setup, then record the screen, following `docs/META-APP-REVIEW.md`. Disconnect again at the end and leave it so until Meta answers.
+- [ ] **App Review** > **Permissions and Features**: request advanced access for all six, paste the answers, add the recording to each, and submit.
+- [ ] When Meta approves, publish the app and connect the showroom again. Moving a real restaurant onto it is a separate decision, one at a time.
 
 ## 9. TatamiWay on SimplexCore (D44): scores, visits, Facebook and Instagram
 TatamiWay's side is built. A, B and C to E don't depend on each other, so do them in any order. "TatamiWay" below is its web service on
@@ -384,11 +383,11 @@ and paste the same value in both places, **SimplexCore first**. Never send a key
 - [x] On SimplexCore: `SXC_META_APP_ID_TATAMIWAY` (the App ID), `SXC_META_APP_SECRET_TATAMIWAY` (the App secret, which goes nowhere else but
       your password manager) and `SXC_META_CONFIG_ID_TATAMIWAY` (the configuration ID). `SXC_META_SEAL_KEY` is already set; don't change it.
 
-**D1. Connect the demo dojo to TatamiWay's own Page and Instagram.** Every post it sends starts with a line saying it comes from a demo dojo,
+**D1. Connect the demo dojo to TatamiWay's own Page and Instagram.** Every post it sends ends with a line saying it comes from a demo dojo,
 and only you can run it, with your own TatamiWay console sign-in.
-- [ ] The demo's admin > **Marketing** > **Social posts** > **Team sign-in**, with your console sign-in (it is kept in that tab only).
-- [ ] **Setup** > **Facebook, connected directly** > **Connect Facebook**. Allow only TatamiWay's Page and its Instagram. Then **Choose your page** and **Check it works**.
-- [ ] Keep **Save each post as a draft on Facebook** ticked and Instagram off. Approve one post, **Send now**, and read the draft on the Page. *Check:* it starts with the demo line.
+- [x] The demo's admin > **Marketing** > **Social posts** > **Team sign-in**, with your console sign-in (it is kept in that tab only).
+- [x] (27 Dec) **Setup** > **Facebook, connected directly** > **Connect Facebook**. Allow only TatamiWay's Page and its Instagram. Then **Choose your page** and **Check it works**.
+- [ ] Keep **Save each post as a draft on Facebook** ticked and Instagram off. Approve one post, **Send now**, and read the draft on the Page. *Check:* it ends with the demo line.
 - [ ] Untick the draft setting, turn Instagram on, and send one with a photo. *Check:* it is on the Page and on Instagram.
 
 **D2. A test dojo for App Review** (reviewers need their own sign-in, and the demo's posts need yours, so the demo can't be used for this)

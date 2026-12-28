@@ -4,21 +4,33 @@ For the Restful app, matched to Restful's own screens (its D404); the showroom i
 own answers and recording at the end; everything about the business and the settings is the same. This is the first review: posting to Facebook and Instagram. **Don't submit until the pilot has really posted with this app**: every sentence below must be
 something the recording shows. Meta's form changes, so match by meaning, not by position.
 
+Checked against Meta's own pages on 28 Dec 2026 ([submission guide](https://developers.facebook.com/documentation/resp-plat-initiatives/individual-processes/app-review/submission-guide),
+[business verification](https://developers.facebook.com/documentation/development/release/business-verification),
+[screen recordings](https://developers.facebook.com/docs/app-review/submission-guide/screen-recordings)). What matters most:
+- Until the business is verified, nobody outside it can grant these permissions. Meta asks for verification inside the review request if it isn't done.
+- **Request advanced access** stays gray until a permission has really been used, and can take up to 2 days after that. The use must be within 30 days of submitting.
+- The separate Access Verification form for tech providers is [retired](https://developers.facebook.com/blog/post/2026/10/09/retiring-access-verification-for-tech-provider-apps/). Don't look for it.
+- Reviewers connect with their own Facebook test accounts. Never give them yours. Decisions usually come within a week.
+
 ## Before submitting
 - [ ] The business shows as verified, and the app is connected to that portfolio.
 - [ ] App settings > Basic: icon (`docs/brand/meta/`), category Business and Pages, privacy `https://simplexit.ai/privacy.html`,
       terms `https://simplexit.ai/terms.html`, data deletion callback `https://core.simplexit.ai/meta/data-deletion`.
-- [ ] Each permission below was used in the last 30 days (connecting once and posting once to each place covers all six).
+- [ ] App purpose, if asked: **Clients** (restaurants we don't own will use it), not "Yourself or your own business".
+- [ ] Each permission below was used in the last 30 days: connect once and post once to each place. If one is still gray 2 days later (most likely
+      `business_management`), open Meta's Graph API Explorer, choose this app, add that permission and run `me/businesses` once.
 - [ ] A reviewer sign-in to the platform's demo account that needs no code or email check, tried in a private window. Never a
       real client's account.
-- [ ] The Facebook account used in the recording manages a test Page, held in a business portfolio, with a linked Instagram
-      business account.
+- [ ] The Facebook account used in the recording manages a Page held in a business portfolio, with a linked Instagram business account.
+      For Restful that is Restful's own Page: the showroom already posts there and every post says it is a demo, so no test Page is needed.
 - [ ] In the showroom: Social posts > Setup > untick **Review on Facebook first** and save, so an approved post is published and not
       saved as a draft. Under Instagram, press **Post there too**. Then press **Disconnect**, so the recording starts unconnected.
+- [ ] After recording, leave the showroom **disconnected** until Meta answers. The reviewer connects a Page of their own there, and a connection
+      left in place would let them post to ours. The showroom's own posts pause until then; afterwards connect again and choose our Page.
 
 ## What the app does (the general description)
-> Restful is software restaurants use to run their websites and daily work. In Social posts, staff draft a post about
-> something the restaurant already published in Restful, such as an event or a special. A manager or owner reviews it and
+> Restful is software restaurants use to run their websites and daily work. In Social posts, Restful drafts a post for the
+> restaurant, for example about an event or a special it published in Restful. A manager or owner reviews it, can edit it, and
 > approves it. Our app then publishes that approved post to the restaurant's own Facebook Page and Instagram account. A restaurant
 > connects its own Page, chooses which one, and can disconnect at any time, which deletes our access immediately. Nothing is
 > published without a person's approval. We don't use Meta data for advertising, and we don't sell or share it.
@@ -37,14 +49,15 @@ Every sentence matches what Restful does today. Don't add what SimplexCore could
 correcting or deleting a post).
 
 ## The recording
-1080p or better, English, no sound, one take, about three minutes. Slow down on each screen. Add a caption for each step. Use the
-browser at normal zoom and hide bookmarks and other tabs.
+1080p or better, English, no sound, one take, about three minutes. Set the screen to 1440 wide or less, use the mouse, and make the pointer
+bigger. Slow down on each screen. Add a caption for each step (iMovie is enough). Hide bookmarks and other tabs. Start signed out of Restful,
+because Meta wants to see the whole sign-in. Meta asks for a recording for each permission: upload this same one each time.
 
 1. Open `https://resteasy.restful.menu/admin` and sign in as the reviewer account.
 2. Open **Social posts**, then the **Setup** tab, and choose **Facebook**. Caption: *This restaurant has not connected Facebook.*
-3. Press **Continue with Facebook**. On Meta's screen, stop on the list of permissions for three seconds. Choose the test Page and the
+3. Press **Continue with Facebook**. On Meta's screen, stop on the list of permissions for three seconds. Choose the Page and its
    Instagram account, and allow everything.
-4. Back in Setup, open the list of Pages, choose the test Page and confirm it. Caption: *pages_show_list, business_management.*
+4. Back in Setup, press **Choose your page** (or **Change page**), choose the Page and confirm it. Caption: *pages_show_list, business_management.*
 5. Show the connected Page's name, press **Check the connection**, and show the Instagram name. If Instagram says it isn't posting
    there, press **Post there too**. Caption: *pages_read_engagement, instagram_basic.*
 6. Open the **Posts** tab. Read a draft, then press **Approve and send now** and confirm. Caption: *A manager approves every post.*
@@ -58,7 +71,8 @@ Instagram can take a minute to prepare the picture. Reload the Posts tab until i
 ## Notes for the reviewer (paste, with the sign-in filled in on Meta's form only)
 > Sign in at https://resteasy.restful.menu/admin with the account below. Open Social posts, then Setup, and press Continue with
 > Facebook. After choosing a Page, open the Posts tab, and on any draft press Approve and send now to publish it. Posts are also
-> published to Instagram when Post there too is on in Setup. The demo restaurant is ours and its data is invented.
+> published to Instagram when Post there too is on in Setup. The demo restaurant is ours and its data is invented, so its posts tell how a
+> restaurant uses Restful and end with a line saying it is a demo. Real restaurants' posts are about their own events, specials and menu.
 
 ## If Meta refuses
 Read the reason for each permission; one can be refused while the others pass. The usual causes: the recording doesn't show the
@@ -67,11 +81,11 @@ permission in use, the consent screen is cut off, or the sign-in didn't work. Fi
 # TatamiWay's app
 A separate app with its own review. "Before submitting" and "If Meta refuses" above apply as they are, except the last item: here the
 setting is **Save each post as a draft on Facebook** (untick it, then save). Use the test dojo from `docs/OWNER-STEPS.md` section 9 D, never the
-public demo dojo and never a client's. Press **Disconnect** before recording, so it starts unconnected.
+public demo dojo and never a client's. Use a test Page with its own Instagram account here, not Tatami Way's: the test dojo's posts carry no demo line. Press **Disconnect** before recording, so it starts unconnected.
 
 ## What the app does (the general description)
 > Tatami Way is software martial arts schools use to run their websites and daily work. In Social posts, Tatami Way drafts a post about something
-> the school already published on its website, such as a program or its class schedule. An admin of the school reviews it, can edit it, and
+> the school already published on its website, such as a program, an upcoming event or a past event in its gallery. An admin of the school reviews it, can edit it, and
 > approves it. Our app then publishes that approved post to the school's own Facebook Page and Instagram account. A school connects its own Page,
 > chooses which one, and can disconnect at any time, which deletes our access immediately. Nothing is published without a person's approval. We
 > don't use Meta data for advertising, and we don't sell or share it.
@@ -89,7 +103,7 @@ public demo dojo and never a client's. Press **Disconnect** before recording, so
 ## The recording
 The same rules as above: 1080p or better, English, one take, a caption for each step. Have one draft with a photo ready under **Waiting for you**.
 
-1. Open the test dojo's `/admin-social` and sign in as the reviewer account.
+1. Signed out, open the test dojo's `/admin-social` and sign in as the reviewer account.
 2. Open **Setup** and choose **Facebook, connected directly**. Caption: *This school has not connected Facebook.*
 3. Press **Connect Facebook**. On Meta's screen, stop on the list of permissions for three seconds. Choose the test Page and the Instagram
    account, and allow everything.
@@ -102,6 +116,6 @@ The same rules as above: 1080p or better, English, one take, a caption for each 
 9. Back in Setup, press **Disconnect**, confirm, and show **Connect Facebook** again. Caption: *Our access is deleted immediately.*
 
 ## Notes for the reviewer (paste, with the address and sign-in filled in on Meta's form only)
-> Sign in at the address below with the account below. Open Social posts, then Setup, choose Facebook, connected directly, and press Connect
+> Sign in at the address below with the account below. Open Marketing, then Social posts, then Setup, choose Facebook, connected directly, and press Connect
 > Facebook. After choosing a Page, open Posts, approve a draft and press Send now to publish it. A post with a photo is also published to
 > Instagram when Also post to is ticked in Setup. This school is ours and its data is invented.
