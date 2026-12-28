@@ -424,11 +424,11 @@ Nothing to do until you want one. The template is ready and costs nothing while 
 "MorphSight" below is its web service on Render; "MorphSight's console" is `console.morphsight.net`. Both SQL files are in the CH-Repo repository, `app/supabase/migrations/`.
 
 **A. Two database scripts** (about 5 minutes; both can be run in one sitting, in this order)
-- [ ] MorphSight's Supabase project > **SQL Editor**: paste all of `091_platform_requests.sql`, **Run**. Then tell Claude: the **Ask MorphSight** button is released after this.
-- [ ] The same with `092_visit_counts.sql`.
-- [ ] *Check, once Claude says Ask is live:* sign in to a store, press **Ask MorphSight**, send yourself a line. It arrives by email and shows on **Requests** in MorphSight's console.
+- [x] MorphSight's Supabase project > **SQL Editor**: paste all of `091_platform_requests.sql`, **Run**. Then tell Claude: the **Ask MorphSight** button is released after this.
+- [x] The same with `092_visit_counts.sql`.
+- [ ] *Check (Ask is live since 28 Dec 2026):* sign in to a store, press **Ask MorphSight**, send yourself a line. It arrives by email and shows on **Requests** in MorphSight's console.
 
-**B. Visits and admin activity** (about 5 minutes, after Claude says the visits release is live)
+**B. Visits and admin activity** (about 5 minutes; the visits release merged 28 Dec 2026)
 - [ ] Make one key with `openssl rand -hex 32` in a terminal. Set it as `SXC_TRAFFIC_KEY_MORPHSIGHT` on SimplexCore, **first**, then the same value as
       `MORPHSIGHT_CORE_TRAFFIC_KEY` on MorphSight. Never send a key in a chat or an email. morphsight.net itself is counted from then on.
 - [ ] *Check:* open morphsight.net on your phone, signed out, wait a minute, then open **Traffic** here: MorphSight's own site says it has started. The first full
