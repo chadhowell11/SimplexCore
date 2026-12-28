@@ -257,8 +257,9 @@ Restful, TatamiWay and MorphSight use `telemetry` and the `ops` health check. No
       Each should still show **Up** on SimplexCore's Platforms page.
 - [ ] *Decide 2: Stripe on MorphSight* (`stripe`). Its payments are live, so it is built and tried in Stripe's test mode first. If you say
       go, the pull request lists what you set and click.
-- [ ] *Decide 3: domains on Restful* (`domains`). If you say go: make a proof secret with `openssl rand -hex 32` and set it on Restful's
-      Render service, under the name its pull request gives. That pull request also says what happens to domains already connected.
+- [x] *Decided 3: domains on Restful* (28 Dec): go for `domains`, and it is live. Domains already connected are untouched.
+- [ ] *Set the proof secret on Restful.* Run `openssl rand -hex 32`, then Render → **rest-platform** → **Environment** → add
+      `TS_DOMAIN_PROOF_SECRET` with that value and save. Use it nowhere else. Until then a new domain gets the older check.
 - [x] *No longer needed:* checking TatamiWay's Node version. It loads the packages in a way that works on any Node 20.
 - [ ] *Optional, to see it:* `node scripts/probe-admin-ui.mjs --shots /tmp` on a machine with Playwright draws the
       shared admin shell at desktop and phone width.
