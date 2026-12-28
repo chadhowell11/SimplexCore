@@ -333,14 +333,15 @@ TatamiWay's own app is section 9, step C; the business is verified only once.
       `TS_CORE_META_KEY` on **rest-platform** (the web service). *Check:* the console's **Meta** page has nothing left to set.
 - [x] Restful's console > **Rest Easy** > **Features**: turn on **Connect Facebook directly** and **Instagram and Google posts**.
 - [x] (24 Dec) The showroom is connected to Restful's own Page and its Instagram, chosen instead of a test Page; every post says it is a demo.
-- [ ] **Setup**: untick **Review on Facebook first**, save, and press **Post there too** under Instagram. On **Posts**, press **Approve and send now**
+- [x] (28 Dec) **Setup**: untick **Review on Facebook first**, save, and press **Post there too** under Instagram. On **Posts**, press **Approve and send now**
       on one story. *Check:* it is on the Page and on Instagram, and still there in a private window. This also counts as the use Meta asks for.
 
 **F. App Review** (after A says verified and E has posted once to each place; decisions usually take about a week)
-- [ ] The showroom's admin > **Staff**: invite a second email address of yours as **Manager** and set its password. That is the
+- [x] (28 Dec) The showroom's admin > **Staff**: invite a second email address of yours as **Manager** and set its password. That is the
       reviewer's sign-in; try it in a private window. Type the password only into Meta's form.
-- [ ] Press **Disconnect** in Setup, then record the screen, following `docs/META-APP-REVIEW.md`. Disconnect again at the end and leave it so until Meta answers.
-- [ ] **Review** > **App Review** > **Edit**: check that all six permissions are listed, paste the answers, add the recording to each, and submit.
+- [x] (28 Dec) Press **Disconnect** in Setup, then record the screen, following `docs/META-APP-REVIEW.md`. Disconnect again at the end and leave it so until Meta answers.
+- [ ] **Review** > **App Review** > **Edit**: check that all six permissions are listed, paste the answers, add the captioned recording to each.
+      Submit once **Review** > **Testing** shows both use cases as complete.
 - [ ] When Meta approves, publish the app and connect the showroom again. Moving a real restaurant onto it is a separate decision, one at a time.
 
 ## 9. TatamiWay on SimplexCore (D44): scores, visits, Facebook and Instagram
