@@ -77,3 +77,20 @@ test('without a logo: a name\'s initials, always on the same tint', () => {
   assert.equal(tintOf('Harbor'), tintOf('Harbor'));
   assert.ok(['a', 'Harbor', 'Jissen', ''].every((n) => tintOf(n) >= 0 && tintOf(n) < TINTS));
 });
+test('a logo over a page\'s 2 MB is still read, up to the picture limit; a page\'s limit is unchanged', async () => {
+  const { fetchPage, fetchPicture, LIMITS } = await import('../../lib/site-fetch.js');
+  const http = await import('node:http');
+  const sizes = { '/logo.png': 5_000_000, '/huge.png': LIMITS.pictureBytes + 1 };
+  const server = http.createServer((req, res) => {
+    if (req.url === '/') { res.setHeader('content-type', 'text/html'); res.end('x'.repeat(5_000_000)); return; }
+    res.setHeader('content-type', 'image/png'); res.end(Buffer.alloc(sizes[req.url], 7));
+  }).listen(0, '127.0.0.1');
+  await new Promise((r) => { server.once('listening', r); });
+  const at = (p) => `http://store.example:${server.address().port}${p}`;
+  const o = { allowPrivate: true, ports: true, resolve: (h, opts, cb) => cb(null, [{ address: '127.0.0.1', family: 4 }]) };
+  try {
+    assert.equal((await fetchPicture(at('/logo.png'), o)).length, 5_000_000);
+    await assert.rejects(fetchPicture(at('/huge.png'), o), /too large/);
+    await assert.rejects(fetchPage(at('/'), o), /too large \(over 2 MB\)/, 'a page keeps its own limit');
+  } finally { server.close(); server.closeAllConnections(); }
+});

@@ -526,3 +526,9 @@ platform into the ideas box for social posts, and it was drafted as a post.
 - Most of MorphSight's pages open without a new document, so its own small counter sends each page change and marks only the first as an arrival, in the package's wire format.
   `browser.js` still fits platforms whose pages load one at a time.
 - Its switches are per store in its own console, off for every store and in no plan. Nothing here changes how counts are kept, and OwnHealth stays refused.
+
+**D51 (2026-12-28) — A logo may be bigger than a page.** Owner: a MorphSight store's logo "is not loading" on Traffic; its initials showed instead.
+- Its page names its logo properly, but pictures shared a web page's 2 MB limit, while MorphSight accepts logos of up to 5 MB. That is the likely cause, not a proven one: the
+  file couldn't be measured from where this was built. Pictures now have their own 8 MB limit; the kept copy is still a 192 px tile, and pages stay at 2 MB.
+- A failed look is tried again after an hour instead of a day, so a fixed logo shows up the same morning. The last good picture still stays meanwhile.
+- When a logo is missing, the tenant's panel says why. Anything over a limit used to be reported as a dropped connection; now it says it is too large.
