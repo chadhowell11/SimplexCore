@@ -1,13 +1,17 @@
 {
   "name": "@simplexit/features",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Feature switches: one registry, requirements and kinds, per-tenant quotes or plan tiers.",
   "type": "module",
   "exports": {
-    ".": "./index.js"
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
   },
   "files": [
     "index.js",
+    "index.d.ts",
     "README.md"
   ],
   "engines": {
