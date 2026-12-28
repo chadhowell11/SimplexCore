@@ -91,6 +91,6 @@ test('a logo over a page\'s 2 MB is still read, up to the picture limit; a page\
   try {
     assert.equal((await fetchPicture(at('/logo.png'), o)).length, 5_000_000);
     await assert.rejects(fetchPicture(at('/huge.png'), o), /too large/);
-    assert.ok((await fetchPage(at('/'), o)).html.length < 2_200_000, 'a page is still cut at its own limit');
+    await assert.rejects(fetchPage(at('/'), o), /too large \(over 2 MB\)/, 'a page keeps its own limit');
   } finally { server.close(); server.closeAllConnections(); }
 });

@@ -531,4 +531,4 @@ platform into the ideas box for social posts, and it was drafted as a post.
 - Its page names its logo properly, but pictures shared a web page's 2 MB limit, while MorphSight accepts logos of up to 5 MB. That is the likely cause, not a proven one: the
   file couldn't be measured from where this was built. Pictures now have their own 8 MB limit; the kept copy is still a 192 px tile, and pages stay at 2 MB.
 - A failed look is tried again after an hour instead of a day, so a fixed logo shows up the same morning. The last good picture still stays meanwhile.
-- When a logo is missing, the tenant's panel says why. A picture over the limit was cut short and called unreadable; now it says it is too large.
+- When a logo is missing, the tenant's panel says why. Anything over a limit used to be reported as a dropped connection; now it says it is too large.
