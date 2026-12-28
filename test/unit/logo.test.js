@@ -69,6 +69,13 @@ test('the platform\'s own icon, under any file name, is not a tenant\'s logo', a
   assert.deepEqual([r.state, r.png], ['none', null]); assert.match(r.why, /only the platform's own icon/);
   assert.equal((await findLogo({ ...t, avoid: undefined }, { page: icon('/logo.png', AT), picture })).state, 'ok', 'control');
   assert.equal((await findLogo(t, { page: icon('/mine.png', AT), picture })).state, 'ok');
+  // Uploaded by the tenant into its own folder, the same file is its logo (D53).
+  const id = '0f1e2d3c-4b5a-4678-9abc-def012345678'; const at = (who) => `https://files.example/brand/${who}/logo-1.png`;
+  for (const who of [id, '11111111-2222-4333-8444-555555555555']) pictures[at(who)] = theirs;
+  assert.equal((await findLogo({ ...t, id }, { page: icon(at(id), AT), picture })).state, 'ok', 'its own folder');
+  assert.equal((await findLogo({ ...t, id }, { page: icon(at('11111111-2222-4333-8444-555555555555'), AT), picture })).state, 'none', 'another folder');
+  assert.equal((await findLogo({ ...t, id }, { page: icon('/logo.png', AT), picture })).state, 'none', 'the platform\'s default');
+  assert.equal((await findLogo({ ...t, id: 'brand' }, { page: icon(at(id), AT), picture })).state, 'none', 'a short id proves nothing');
   assert.equal(await platformMarks('https://platform.example', { page: async () => { throw new Error('down'); }, picture }), null, 'unread is not "has none"');
   assert.equal(await platformMarks('https://platform.example', { page: icon('/gone.png', 'https://platform.example/'), picture }), null);
 });

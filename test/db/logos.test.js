@@ -85,7 +85,7 @@ test('a tenant with no working domain is looked for at the address its platform 
   assert.deepEqual(seen.map((t) => t.host).sort(), ['both.example', 'both.morphsight.net', 'given.morphsight.net']);
   const m1 = seen.find((t) => t.host === 'given.morphsight.net');
   assert.deepEqual(m1.hosts.sort(), ['given.morphsight.net', 'later.example'], 'the platform\'s address may lead to the tenant\'s own');
-  assert.ok(m1.avoid.has('theirs'));
+  assert.ok(m1.avoid.has('theirs')); assert.equal(m1.id, 'm1');
   assert.deepEqual(asked, ['https://morphsight.net'], 'the platform\'s page is opened once, not once a tenant');
   await run(new Date(now.getTime() + 3600_000)); assert.equal(seen.length, 0, 'still once a day');
   // The platform's own page can't be read: its icon could be mistaken for a tenant's, so its address isn't trusted, and the good picture stays.
