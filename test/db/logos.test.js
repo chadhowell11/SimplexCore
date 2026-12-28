@@ -54,6 +54,9 @@ test('a failed look keeps the last good logo; a site that names none clears it',
   const was = await row();
   await refreshLogos({ now: at(5), find: async () => ({ state: 'failed', png: null, why: 'it took too long' }), marks });
   assert.deepEqual(await row(), { state: 'failed', sha: was.sha, has: true, why: 'it took too long' });
+  const again = async (h) => { let n = 0; await refreshLogos({ now: new Date(at(5).getTime() + h * 3600_000), find: async (t) => { n += t.host === 'old.harbor.example' ? 1 : 0; return { state: 'failed', png: null, why: 'it took too long' }; }, marks }); return n; };
+  assert.equal(await again(0.5), 0, 'not straight away');
+  assert.equal(await again(1.5), 1, 'a failed look is tried again after an hour, not a day');
   await refreshLogos({ now: at(7), find: async () => ({ state: 'none', png: null, why: 'names none' }), marks });
   assert.deepEqual(await row(), { state: 'none', sha: null, has: false, why: 'names none' });
   assert.deepEqual(Object.keys((await (await get('/api/logos')).json()).logos), []);
