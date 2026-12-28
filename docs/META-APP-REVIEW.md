@@ -102,7 +102,9 @@ permission in use, the consent screen is cut off, or the sign-in didn't work. Fi
 # TatamiWay's app
 A separate app with its own review. "Before submitting" and "If Meta refuses" above apply as they are, except the last item: here the
 setting is **Save each post as a draft on Facebook** (untick it, then save). Use the test dojo from `docs/OWNER-STEPS.md` section 9 D, never the
-public demo dojo and never a client's. Use a test Page with its own Instagram account here, not Tatami Way's: the test dojo's posts carry no demo line. Press **Disconnect** before recording, so it starts unconnected.
+public demo dojo and never a client's. Use Tatami Way's own Page and Instagram (the owner's choice, 28 Dec; no test Page). The test
+dojo's posts carry no demo line, so word the test post to say it is a test, and delete it once Meta approves. Before recording, **Disconnect** both the test
+dojo and the public demo dojo: while either is connected, Meta may skip the permission screens. Leave both disconnected until Meta answers.
 
 ## What the app does (the general description)
 > Tatami Way is software martial arts schools use to run their websites and daily work. In Social posts, Tatami Way drafts a post about something
@@ -126,9 +128,9 @@ The same rules as above: 1080p or better, English, one take, a caption for each 
 
 1. Signed out, open the test dojo's `/admin-social` and sign in as the reviewer account.
 2. Open **Setup** and choose **Facebook, connected directly**. Caption: *This school has not connected Facebook.*
-3. Press **Connect Facebook**. On Meta's screen, stop on the list of permissions for three seconds. Choose the test Page and the Instagram
+3. Press **Connect Facebook**. On Meta's screen, stop on the list of permissions for three seconds. Choose our Page and its Instagram
    account, and allow everything.
-4. Back in Setup, press **Choose your page**, pick the test Page and press **Post here**. Caption: *pages_show_list, business_management.*
+4. Back in Setup, press **Choose your page**, pick our Page and press **Post here**. Caption: *pages_show_list, business_management.*
 5. Show the connected Page's name, press **Check it works**, and tick **Also post to** the Instagram account. Caption: *pages_read_engagement,
    instagram_basic.*
 6. Open **Posts**. Read the draft, approve it, then press **Send now**. Caption: *An admin approves every post.*
