@@ -503,7 +503,7 @@ platform into the ideas box for social posts, and it was drafted as a post.
 - **Type files.** MorphSight's type check refuses a package without them: the JSDoc of a package in `node_modules` isn't read, though `packages/README.md` said
   it was. `scripts/package-types.mjs` writes each server package's `index.d.ts` from its JSDoc with TypeScript (a development dependency, never installed in
   production), and a test fails when one is out of date. `admin-ui` has none: it is browser modules. Every server package goes up one patch version.
-- **`stripe`: `createPreview` is a read.** TatamiWay previews bills with it; the wrapper would have refused the call for want of an idempotency key.
+- **`stripe`: `createPreview` is a read.** TatamiWay's own wrapper already treats it as one; the package would have refused the call for want of an idempotency key.
 - **The order**, each one on the owner's go: the `ops` health check on all three platforms (small, and it proves the way a package reaches each stack); then
   `stripe` on MorphSight; then `domains` on Restful. These two close gaps D17 found.
 - **The rest stays as it is on the three platforms.** Swapping code that works and is tested puts live users at risk for nothing they'd notice. A package is taken
