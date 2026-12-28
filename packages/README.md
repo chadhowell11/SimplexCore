@@ -13,7 +13,7 @@ package at a time (`docs/OWNER-STEPS.md` §6). OwnHealth is out of scope.
 |---|---|---|---|
 | `telemetry` | in use (its D380) | in use (since 26 Dec) | in use (since 28 Dec) |
 | `ops` (the health check only) | in use (since 28 Dec, its D412) | in use (since 28 Dec) | in use (since 28 Dec) |
-| `stripe` | keep its own | keep its own | **next, worth doing**: most of its Stripe writes carry no idempotency key |
+| `stripe` | keep its own | keep its own | **built, waiting on a sandbox run** (28 Dec, a draft): one boundary file, a key on every write |
 | `domains` | in use (since 28 Dec, its D414): the signed proof only; its own Render provider stays | keep its own (it already checks which dojo answered) | keep its own (the package was made from it) |
 | `tenancy`, `features`, `email`, `audit`, `guards`, `admin-ui` | keep its own | keep its own | keep its own |
 
