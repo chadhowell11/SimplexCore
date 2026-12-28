@@ -1,14 +1,18 @@
 {
   "name": "@simplexit/ops",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "The health check, honest error responses, request ids and security headers.",
   "type": "module",
   "exports": {
-    ".": "./index.js",
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
     "./sql/*": "./sql/*"
   },
   "files": [
     "index.js",
+    "index.d.ts",
     "sql",
     "README.md"
   ],
