@@ -1,0 +1,62 @@
+# Render blueprint for Exampleco. Secrets are set in the dashboard (sync: false), never committed. The list of names is
+# lib/env.js's; test/static/guards.test.js fails when the two differ.
+services:
+  - type: web
+    name: exampleco
+    runtime: node
+    plan: starter
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeployTrigger: checksPass  # deploy main only after GitHub CI is green
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: EXC_DATABASE_URL
+        sync: false
+      - key: EXC_DATABASE_CA
+        sync: false
+      - key: EXC_BASE_DOMAIN
+        sync: false
+      - key: EXC_SECRET
+        sync: false
+      - key: EXC_SUPABASE_URL
+        sync: false
+      - key: EXC_SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: EXC_SUPABASE_SECRET_KEY
+        sync: false
+      - key: EXC_RESEND_KEY
+        sync: false
+      - key: EXC_RESEND_WEBHOOK_SECRET
+        sync: false
+      - key: EXC_SENDING_DOMAIN
+        sync: false
+      - key: EXC_SUPPORT_EMAIL
+        sync: false
+      - key: EXC_RENDER_API_KEY
+        sync: false
+      - key: EXC_RENDER_SERVICE_ID
+        sync: false
+      - key: EXC_RENDER_HOST
+        sync: false
+      - key: EXC_SENTRY_DSN
+        sync: false
+      - key: EXC_CORE_URL
+        sync: false
+      - key: EXC_CORE_TRAFFIC_KEY
+        sync: false
+      - key: EXC_JOBS
+        sync: false
+      - key: EXC_STRIPE_ENABLED
+        sync: false
+      - key: EXC_STRIPE_TEST_SECRET_KEY
+        sync: false
+      - key: EXC_STRIPE_TEST_WEBHOOK_SECRET
+        sync: false
+      - key: EXC_STRIPE_LIVE_SECRET_KEY
+        sync: false
+      - key: EXC_STRIPE_LIVE_WEBHOOK_SECRET
+        sync: false

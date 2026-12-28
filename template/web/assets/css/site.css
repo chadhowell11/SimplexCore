@@ -1,0 +1,8 @@
+/* The public pages. A first look only: each platform designs its own. */
+.site { max-width: 960px; margin: 0 auto; padding: 48px 24px; }
+.site h1 { font-size: clamp(28px, 6vw, 44px); line-height: 1.15; margin: 0 0 16px; text-wrap: balance; }
+.site p { font-size: 17px; text-wrap: pretty; overflow-wrap: anywhere; }
+.site h2 { margin: 32px 0 12px; }
+.site .panel { margin-bottom: 14px; }
+.site .panel h3 { margin: 0 0 6px; font-size: 18px; }
+.site .panel p { margin: 0; }

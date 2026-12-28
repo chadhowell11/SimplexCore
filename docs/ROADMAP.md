@@ -89,3 +89,8 @@ client platform starts with all of it working and is watched by SimplexCore from
 per platform (`packages/README.md`). Published as git tags (D18), with type files for MorphSight (D48). Restful and TatamiWay use
 `telemetry`. **Next, the owner's call** (§6 of `docs/OWNER-STEPS.md`), in this order (D48): the `ops` health check on all three platforms
 (drafted), `stripe` on MorphSight, `domains` on Restful. The rest is for new platforms, or for when that code changes anyway.
+
+### 3b. The platform template (built, D49)
+`template/` and `scripts/new-platform.mjs`; how to use them is `docs/NEW-PLATFORM.md`. **Next, the owner's call:** the first platform to make from it.
+Later, once a platform needs them: billing pages for the model it picks, and an authenticator code for its console.
+

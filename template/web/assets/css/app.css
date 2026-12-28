@@ -1,0 +1,36 @@
+/* This platform's signed-in pages, on top of the kit's stylesheet. Colours are tokens, never literals. */
+.alone { min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; }
+.alone .panel { width: min(420px, 100%); display: grid; gap: 14px; padding: 24px; }
+.alone h1 { margin: 0; font-size: 21px; text-wrap: balance; }
+.alone p { margin: 0; }
+.record { display: grid; gap: 16px; }
+.record p, .record h3 { margin: 0; }
+.record-foot { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.record-foot .danger { margin-left: auto; }
+.field-check label { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; cursor: pointer; }
+.field-check input { width: 20px; height: 20px; accent-color: var(--accent); }
+.err { margin: 0; }
+.link { background: none; border: 0; padding: 4px 0; min-height: 32px; font: inherit; font-weight: 600; color: var(--accent); cursor: pointer; text-align: left; }
+.kit-stack td { vertical-align: middle; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+.tile strong { display: block; font-size: 28px; line-height: 1.2; }
+.line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.line h2 { margin: 0; overflow-wrap: anywhere; }
+.plain { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.links { margin: 0; padding-left: 20px; }
+.links a { display: inline-block; padding: 6px 0; }
+.words, code { overflow-wrap: anywhere; }
+.words { white-space: pre-wrap; }
+.ask-btn { width: 100%; justify-content: flex-start; margin-bottom: 8px; }
+.drawer-scrim { position: fixed; inset: 0; z-index: 39; background: rgba(0, 0, 0, .45); }
+.drawer { position: fixed; z-index: 40; top: 0; right: 0; bottom: 0; width: clamp(420px, 46vw, 760px); overflow-y: auto; background: var(--bg); border-left: 1px solid var(--panel-line); padding: 20px 24px calc(24px + env(safe-area-inset-bottom, 0px)); }
+.drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.drawer-head h2 { margin: 0; font-size: 19px; overflow-wrap: anywhere; }
+.drawer-back { display: none; }
+body.drawer-open { overflow: hidden; }
+@media (max-width: 900px) {
+  .drawer { top: calc(var(--topbar-h) + env(safe-area-inset-top, 0px)); left: 0; width: auto; border: 0; padding: 12px 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
+  .drawer-back { display: inline-flex; min-height: 44px; margin-bottom: 8px; }
+  .drawer-x { display: none; }
+  body.drawer-open .kit-menu-btn { visibility: hidden; }
+}
