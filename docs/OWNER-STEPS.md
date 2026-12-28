@@ -269,16 +269,19 @@ The **Traffic** page says "Not connected yet" until one does.
 - [ ] *Test, after this deploys:* open **Traffic** in the console. It should list Restful, TatamiWay and MorphSight as not
       connected, with no error. On GitHub, **Tags** should list `telemetry-v0.1.1`.
 - [x] *Decided* (22 Dec): the pilot on Restful's own site (D28).
-- [ ] *Set, to start the pilot* (nothing is counted until both are in): run `openssl rand -hex 32` once, then on Render put
-      that same value in `SXC_TRAFFIC_KEY_RESTFUL` on SimplexCore, and in `TS_TELEMETRY_KEY` on Restful's web service.
-- [ ] *Test, after both redeploy:* open restful.menu on your phone, wait a minute, then open **Traffic**: Restful's own site
-      should say it has started. The first day shows the next morning, and is a part day.
-- [ ] *Check, after 14 days:* demo and support requests on **Traffic** should match Restful's own count every day. Then
-      decide on the next step, the showroom.
-- [ ] *Then, one restaurant* (D29; built, and off for every restaurant): tell its owner first, because its privacy page gains a
-      paragraph. In Restful's console open the restaurant, then **Features**, and turn on **Website visits**. No new key. Open its site
-      on a phone that isn't signed in to its admin; within a minute **Traffic** should list it as started. After a full week,
-      its orders and requests should match. Then turn it on for the others.
+- [x] (Counting since 22 Dec, seen on **Traffic** 27 Dec.) *Set, to start the pilot:* one value from `openssl rand -hex 32`, in `SXC_TRAFFIC_KEY_RESTFUL` on SimplexCore
+      and in `TS_TELEMETRY_KEY` on Restful's web service.
+- [x] (27 Dec) *Test:* **Traffic** lists Restful's own site as started, with no difference from Restful's own totals.
+- [ ] *Give the check something to match:* no demo or support request has come in yet, and zero matching zero proves little. Send one
+      test message from `restful.menu/support`. After 3 AM the next morning **Traffic** > Restful's own website should show 1 support request
+      and no yellow note about totals that differ.
+- [ ] *Check, from the morning of 6 Jan:* that is 14 full days (23 Dec to 5 Jan). There should be no yellow note and no missing day.
+- [x] (Counting since 23 Dec, seen 27 Dec.) *One restaurant first* (D29): **Website visits** is on for it, ahead of the 14 days.
+- [ ] *Tell its owner,* if you haven't: its privacy page has a paragraph about visits while this is on.
+- [ ] *Its own page, from the morning of 31 Dec:* that is 7 full days (24 to 30 Dec). If **Traffic** shows no missing day, open the restaurant in Restful's
+      console, then **Features**, and turn on **Website visits page**. Its owner and managers then see their numbers.
+- [ ] *The other restaurants, after both checks:* tell each owner, then turn on **Website visits**, one at a time. The first restaurant takes no online
+      orders or requests, so the first one that does is where those are checked: a full week with no yellow note before its owner gets the page.
 - TatamiWay is built: section 9, step B. MorphSight later, with `SXC_TRAFFIC_KEY_MORPHSIGHT`. Never set one for OwnHealth; it is refused.
 - [ ] *Optional, any time:* add each public domain to Google Search Console (search.google.com/search-console). It is
       free, needs one DNS record per domain, and shows which searches bring people in.
