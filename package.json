@@ -1,13 +1,17 @@
 {
   "name": "@simplexit/domains",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A tenant's own domain: DNS instructions, TXT ownership, HTTPS proof, states and hosting providers.",
   "type": "module",
   "exports": {
-    ".": "./index.js"
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
   },
   "files": [
     "index.js",
+    "index.d.ts",
     "README.md"
   ],
   "engines": {
