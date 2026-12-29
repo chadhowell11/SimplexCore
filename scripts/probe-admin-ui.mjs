@@ -62,6 +62,28 @@ for (const [width, height, label] of [[1280, 800, 'desktop'], [390, 844, 'phone'
       check(await page.locator('#kit-nav a[aria-current="page"]').textContent() === 'Overview', `${at}: current page marked`);
     }
 
+    // The header band (§2.4): the page's icon beside the title, and the tabs on the band.
+    const tile = await page.locator('.kit-page-icon').boundingBox(), h1 = await page.locator('h1').boundingBox();
+    check(tile.x + tile.width <= h1.x && await page.locator('.kit-page-icon svg').count() === 1, `${at}: the page's icon sits left of its title`);
+    check(await page.locator('.kit-page-head [role=tab]').count() === 2, `${at}: tabs sit in the header band`);
+    // The rail (§2.6): folds on a desk, survives a reload, and never exists on a phone.
+    if (label === 'phone') check(await page.locator('.kit-fold').isHidden(), `${at}: no fold button on a phone`);
+    else {
+      const width = async () => Math.round((await page.locator('#kit-nav').boundingBox()).width);
+      check(await width() === 256, `${at}: the menu starts open`);
+      await page.click('.kit-fold');
+      check(await width() === 64 && await page.getAttribute('.kit-fold', 'aria-expanded') === 'false', `${at}: it folds to 64 px`);
+      check(await page.locator('#kit-nav .kit-nav .label').first().isHidden() && await page.getAttribute('.kit-nav a', 'title') === 'Overview', `${at}: the rail shows icons, each with its name as a tooltip`);
+      if (shots) await page.screenshot({ path: join(shots, 'admin-ui-rail.png') });
+      await page.reload(); await page.waitForSelector('h1');
+      check(await width() === 64, `${at}: still folded after a reload`);
+      await page.click('.acct-btn');
+      check((await page.locator('.acct-pop').boundingBox()).width >= 200, `${at}: the account list opens at full width beside the rail`);
+      await page.keyboard.press('Escape');
+      await page.click('.kit-fold');
+      check(await width() === 256, `${at}: and opens again`);
+    }
+
     await page.click('#save');
     check(await page.getAttribute('#save', 'aria-busy') === 'true' && (await page.textContent('#save')).includes('Saving'), `${at}: busy shown before the work`);
     await page.waitForFunction(() => document.querySelector('#status').textContent === 'Saved.');
@@ -72,7 +94,8 @@ for (const [width, height, label] of [[1280, 800, 'desktop'], [390, 844, 'phone'
     check(await page.locator('dialog[open]').isVisible(), `${at}: branded confirm opens`);
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => document.querySelector('#status').textContent === 'Kept.');
-    check(await page.locator('dialog').count() === 0, `${at}: Escape cancels and removes the dialog`);
+    // The browser fires a dialog's close event a moment after it closes.
+    check(await page.locator('dialog').waitFor({ state: 'detached', timeout: 2000 }).then(() => true, () => false), `${at}: Escape cancels and removes the dialog`);
     await page.click('#ask');
     await page.fill('dialog input', '');
     await page.click('dialog button[type=submit]');

@@ -419,6 +419,7 @@ Nothing to do until you want one. The template is ready and costs nothing while 
 - [ ] *Decide, when you're ready:* its name, a domain you own, and its first real feature in a sentence or two. `docs/NEW-PLATFORM.md` says why each matters.
 - [ ] Give those to Claude. You get back a tested folder and its own `docs/OWNER-STEPS.md`: GitHub, Supabase, Render, DNS and email, about two hours of your time.
 - [ ] *Can wait until after it launches:* how it charges, a plan catalog or a quote per tenant.
+- Nothing to prepare at Meta or Google first: the company is verified, and scores use the Google key already here. Its own Meta app and review come once it can post.
 
 ## 12. MorphSight on SimplexCore (D50): Ask MorphSight, visits and admin activity
 "MorphSight" below is its web service on Render; "MorphSight's console" is `console.morphsight.net`. Both SQL files are in the CH-Repo repository, `app/supabase/migrations/`.

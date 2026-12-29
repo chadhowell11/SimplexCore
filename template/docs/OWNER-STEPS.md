@@ -100,6 +100,26 @@ Ask Claude for the SimplexCore change in `docs/SIMPLEXCORE.md` first. Once that 
 - [ ] The billing pages are built and tried in test mode.
 - [ ] Then the same in **live mode**, ending in `/webhooks/stripe/live`: `EXC_STRIPE_LIVE_SECRET_KEY` and `EXC_STRIPE_LIVE_WEBHOOK_SECRET`.
 
+## 11. Google: the Presence Score and reviews (when you want them)
+There is no Google account or key to make for Exampleco. SimplexCore already has the one Google key, and every platform's scores come from it.
+- [ ] Ask Claude to build the **Presence Score** page here (`docs/SIMPLEXCORE.md`, "Presence Score").
+- [ ] Make one key with `openssl rand -hex 32`. Set it on SimplexCore first, then on Exampleco, under the two names Claude gives you with that page.
+- [ ] In SimplexCore, **Presence**: scan the business, read the result, approve it, and link it to its tenant.
+- [ ] *Google reviews and posts* are separate, and go through Zapier on the other platforms today. Direct access is applied for once at Google for all of SimplexIT, not for each
+      platform; SimplexCore's own `docs/OWNER-STEPS.md` says where that stands.
+
+## 12. Facebook and Instagram (after the posting screens work here)
+SIMPLEXIT, LLC was verified by Meta on 28 December 2026, once for every platform. Exampleco still needs a Meta app of its own and its own review. Meta reviews what it can see
+working, so the review waits until a test tenant has really posted.
+- [ ] Ask Claude to build **Social posts** here (`docs/SIMPLEXCORE.md`, "Facebook and Instagram").
+- [ ] Make Exampleco's own **Facebook Page** and a linked **Instagram business account**. They are what the review records, and where you'd market it anyway.
+- [ ] Ask Claude to add Exampleco by name to `simplexit.ai/privacy.html` and `terms.html`, which Meta reads.
+- [ ] **Create the Meta app** (about 30 minutes): follow section 9, step C, of SimplexCore's `docs/OWNER-STEPS.md`, with the name Exampleco and its own icon. Three settings go on SimplexCore.
+- [ ] One more key with `openssl rand -hex 32`, on SimplexCore first, then here, under the two names Claude gives you.
+- [ ] In a test tenant: connect the Page, approve one post with a photo, and see it on Facebook and on Instagram.
+- [ ] **App review**: SimplexCore's `docs/META-APP-REVIEW.md` has the answers to paste and what to record. Meta usually answers in about a week. Until then only you can connect a Page.
+- [ ] When Meta approves, publish the app and switch it on for tenants, one at a time.
+
 ## Switches, if something goes wrong
 | Setting | What it does |
 |---|---|

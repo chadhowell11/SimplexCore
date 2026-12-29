@@ -157,3 +157,24 @@ test('every page has the List / Panels switch under its own key, and tenants are
   assert.deepEqual(['overview', 'tenants', 'domains', 'presence', 'traffic', 'meta'].filter((k) => !/tenantId\(/.test(file(k))), []);
   for (const m of read(join(CONSOLE, 'js', 'logos.js')).match(/const PLATFORMS = \[([^\]]+)\]/)[1].matchAll(/'(\w+)'/g)) assert.ok(existsSync(join(CONSOLE, 'brand', 'platforms', `${m[1]}.png`)), m[1]);
 });
+
+// The Core Kit's frame is what every new platform starts from, so it is held to the same rules (D54).
+test("the Core Kit's frame: brand row and fold, icon tile beside the title, band with the tabs on its border (§2.3, §2.4, §2.6, §2.11)", () => {
+  const kit = join(ROOT, 'packages', 'admin-ui');
+  const js = read(join(kit, 'js', 'shell.js')), kitCss = read(join(kit, 'css', 'kit.css')), theme = read(join(kit, 'js', 'theme-head.js'));
+  const tile = /h\('span', \{ class: 'kit-page-icon' \}, icon\(entry\.icon\)\),\s*h\('div', \{ class: 'kit-page-title' \}, h\('h1', \{\}, entry\.label\)/;
+  assert.doesNotMatch("h('div', {}, h('h1', {}, entry.label))", tile, 'control: the header before D54');
+  assert.match(js, tile);
+  const band = ruleBody(kitCss, '.kit-page-head');
+  assert.match(band, /background:\s*var\(--panel-bg\)/);
+  assert.match(band, /border-bottom:\s*1px solid var\(--panel-line\)/);
+  assert.match(ruleBody(kitCss, '.kit-page-head.has-tabs'), /padding-bottom:\s*0/);
+  assert.match(js, /'Collapse the menu'/); assert.match(js, /'Expand the menu'/);
+  // The shell and the script that runs before the first paint agree on the key and the class.
+  assert.match(js, /const sideKey = `\$\{themeKey\}-side`/); assert.match(theme, /getItem\(key \+ '-side'\) === 'folded'/);
+  assert.match(js, /const FOLDED = 'side-folded'/); assert.match(theme, /classList\.add\('side-folded'\)/);
+  const rail = kitCss.match(/@media \(min-width: 901px\) \{([\s\S]*?)\n\}/);
+  assert.ok(rail && rail[1].includes('html.side-folded .kit-layout { grid-template-columns: 64px'), 'a desk only');
+  assert.deepEqual(vhOnly(kitCss), []);
+  assert.match(read(join(kit, 'js', 'api.js')), /\?redirect=/);
+});

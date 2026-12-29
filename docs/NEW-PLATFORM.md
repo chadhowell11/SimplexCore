@@ -10,6 +10,15 @@ connection, health, audit, error tracking and visit counts, on the Core Kit and 
 4. **Whether it holds health information.** If so it isn't started from this template as it is: SimplexCore reads counts only, and its hosting and agreements come first.
 5. *Can wait:* how it charges, a plan catalog or a quote per tenant (`PLATFORM-STANDARD.md` §6).
 
+## What to prepare ahead of time
+| | Ready already | Per platform, and when |
+|---|---|---|
+| **Meta** (Facebook, Instagram) | The company, SIMPLEXIT, LLC, is verified (28 Dec 2026), once for all platforms. SimplexCore does the connecting. | Its own Meta app, and its own review by Meta. The review needs a recording of a real post, so it comes after the posting screens work. Allow about a week for Meta's answer. |
+| **Google, Presence Score** | SimplexCore's one Google key serves every platform. | Nothing at Google. One shared key, and the page here. |
+| **Google reviews and posts** | Through Zapier today. | Nothing. Direct access is applied for once for SimplexIT, and hasn't been. |
+
+So nothing at Meta or Google holds up a launch. The steps are sections 11 and 12 of the new platform's `docs/OWNER-STEPS.md`.
+
 ## What Claude does
 ```
 node scripts/new-platform.mjs --key petcare --name "PetCare" --domain petcare.app --out ../petcare
@@ -20,8 +29,8 @@ It writes a folder and nothing else. Then `npm install`, `npm test`, `npm run te
 `docs/OWNER-STEPS.md` in the new repository: GitHub, Supabase, Render, DNS, the first administrator, email, and SimplexCore. About two hours, plus waiting for DNS.
 
 ## Not in the template
-Billing pages (they need decision 5), an authenticator code for the console, a support sign-in link, a privacy page, and social marketing (`docs/SOCIAL-STANDARD.md` is the plan
-for it). Each is listed in the new platform's `ARCHITECTURE.md` §6.
+Billing pages (they need decision 5), an authenticator code for the console, a support sign-in link, a privacy page, the Presence Score page, and
+social posts (`docs/SOCIAL-STANDARD.md` is the plan for them). Each is listed in the new platform's `ARCHITECTURE.md` §6.
 
 ## Keeping it sound
 `template/` uses `Exampleco`, `exampleco` and `EXC_` wherever a platform's own name goes; the generator swaps them. `npm test` checks the generator and that the first migration

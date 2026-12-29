@@ -39,8 +39,8 @@ try {
   const sweep = async (/** @type {any} */ page, /** @type {string} */ sub, /** @type {any[]} */ nav, /** @type {string} */ tag) => {
     for (const n of nav) {
       await page.goto(at(sub, n.href)); await page.waitForSelector('.kit-stack > *');
-      const s = await page.evaluate(() => ({ h1: document.querySelectorAll('h1').length, wide: document.documentElement.scrollWidth - innerWidth, bad: document.querySelector('.kit-stack > .notice.bad')?.textContent }));
-      check(`${tag} ${n.key}`, s.h1 === 1 && s.wide <= 0 && !s.bad, JSON.stringify(s));
+      const s = await page.evaluate(() => ({ h1: document.querySelectorAll('h1').length, wide: document.documentElement.scrollWidth - innerWidth, bad: document.querySelector('.kit-stack > .notice.bad')?.textContent, icon: !!document.querySelector('.kit-page-icon svg path, .kit-page-icon svg circle, .kit-page-icon svg rect') }));
+      check(`${tag} ${n.key}`, s.h1 === 1 && s.wide <= 0 && !s.bad && s.icon, JSON.stringify(s));
       await page.screenshot({ path: `${SHOTS}${tag.replace(/\W+/g, '-')}-${n.key}.png` });
     }
   };
@@ -49,6 +49,19 @@ try {
     async owner() {
       const o = await open('north', 'owner.north@example.com'), p = o.page, title = `Test ${Date.now()}`;
       await sweep(p, 'north', NAV, 'owner 1280');
+      await p.getByRole('button', { name: 'Collapse the menu' }).click(); await p.goto(at('north', '/admin'));
+      await p.waitForSelector('.kit-stack > *');
+      check('the menu stays folded on the next page', (await p.locator('#kit-nav').boundingBox()).width === 64);
+      check('Ask is still there, as an icon', await p.getByRole('button', { name: 'Ask Exampleco' }).isVisible());
+      await p.screenshot({ path: `${SHOTS}owner-1280-folded.png` });
+      await p.getByRole('button', { name: 'Expand the menu' }).click();
+      // Away for two minutes and back: the page reads again; with something typed, it doesn't.
+      const away = async () => { await p.evaluate(() => { const real = Date.now; const see = (v) => { Object.defineProperty(document, 'visibilityState', { value: v, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }; see('hidden'); Date.now = () => real() + 120000; see('visible'); Date.now = real; }); await p.waitForTimeout(400); };
+      let reads = 0; p.on('request', (r) => { if (/\/api\/admin\/(overview|settings)$/.test(r.url())) reads += 1; });
+      await away(); check('coming back reads the page again', reads === 1, String(reads));
+      await p.goto(at('north', '/admin/settings')); await p.getByLabel('Reply address').fill('typed@example.com'); reads = 0;
+      await away(); check('but never over what is being typed', reads === 0 && (await p.getByLabel('Reply address').inputValue()) === 'typed@example.com', String(reads));
+      await p.getByLabel('Reply address').fill('');
       await p.goto(at('north', '/admin/updates'));
       await p.getByRole('button', { name: 'New update' }).click();
       await p.getByRole('button', { name: 'Add update' }).click();

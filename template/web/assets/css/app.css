@@ -21,7 +21,8 @@
 .links a { display: inline-block; padding: 6px 0; }
 .words, code { overflow-wrap: anywhere; }
 .words { white-space: pre-wrap; }
-.ask-btn { width: 100%; justify-content: flex-start; margin-bottom: 8px; }
+.ask-btn { width: 100%; margin-bottom: 8px; }
+html:not(.side-folded) .ask-btn { justify-content: flex-start; }
 .drawer-scrim { position: fixed; inset: 0; z-index: 39; background: rgba(0, 0, 0, .45); }
 .drawer { position: fixed; z-index: 40; top: 0; right: 0; bottom: 0; width: clamp(420px, 46vw, 760px); overflow-y: auto; background: var(--bg); border-left: 1px solid var(--panel-line); padding: 20px 24px calc(24px + env(safe-area-inset-bottom, 0px)); }
 .drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }

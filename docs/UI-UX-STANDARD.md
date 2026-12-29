@@ -116,7 +116,7 @@ below the phone breakpoint the toggle is hidden and the drawer (§2.7) always sh
 - From: MorphSight SIDEBAR-COLLAPSE-SPEC, then Restful D246; owner, 21 Dec 2026 ("the main navigation should have a
   collapsible option that reduces the nav bar down to just the icons"), raised from default to must.
 - Copy from: Restful `lib/logic/sidebar.js`, `lib/sidebar-head.js`, `initFrame()` in `admin/js/shell.js`;
-  SimplexCore `initPage()` and `console/js/head.js`; MorphSight `lib/sidebar.ts`.
+  SimplexCore `initPage()` and `console/js/head.js`; MorphSight `lib/sidebar.ts`; for a new platform, the Core Kit `packages/admin-ui`.
 - Test: SimplexCore `test/static/ui-standard.test.js`; drive it in Playwright (folded, reloaded, at 1280 and 390).
 
 ### 2.7 Phones: a top bar and a drawer (must)
@@ -593,7 +593,7 @@ one line offers **Ask <platform> instead** (§2.13) and carries the words over, 
 
 "Not checked" means this audit did not find it either way. Each gap is its own change, made only with the owner's
 go-ahead for that platform. SimplexCore's own console meets the standard since D16 (`test/static/ui-standard.test.js`), and has the brand
-row, the rail and the header band since D23.
+row, the rail and the header band since D23. The Core Kit and the platform template have them since D54.
 
 ## 14. Adjusting the standard for a platform
 

@@ -121,3 +121,13 @@ test('a feature switched off is 404, and its rows are kept', async () => {
   await app.sql("update platform.tenants set features = '{\"updates\": true}' where id = $1", [a]); await tenants().refresh();
   assert.match((await app.request(H, 'GET', '/')).text, /Kept/);
 });
+test('every page names its home-screen icon and name, and they answer signed out', async () => {
+  for (const [path, file] of [['/', 'site'], ['/login', 'staff'], ['/admin', 'staff']]) {
+    const page = (await app.request(H, 'GET', path)).text;
+    for (const part of ['rel="apple-touch-icon" href="/apple-touch-icon.png"', `rel="manifest" href="/${file}.webmanifest"`, 'name="apple-mobile-web-app-title"']) assert.ok(page.includes(part), `${path}: ${part}`);
+  }
+  const png = await app.request(H, 'GET', '/apple-touch-icon.png');
+  assert.equal(png.status, 200); assert.equal(png.headers['content-type'], 'image/png');
+  const m = await app.request(H, 'GET', '/staff.webmanifest');
+  assert.equal(m.status, 200); assert.equal(JSON.parse(m.text).start_url, '/admin');
+});

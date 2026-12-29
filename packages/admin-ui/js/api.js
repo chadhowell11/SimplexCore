@@ -19,7 +19,7 @@ export class ApiError extends Error {
  */
 export function createApi({ product, loginPath = '/login', auth = null, onSignedOut, fetchImpl } = {}) {
   const f = fetchImpl || ((...a) => fetch(...a));
-  const toLogin = onSignedOut || ((next) => { if (location.pathname !== loginPath) location.assign(`${loginPath}?next=${encodeURIComponent(next)}`); });
+  const toLogin = onSignedOut || ((next) => { if (location.pathname !== loginPath) location.assign(`${loginPath}?redirect=${encodeURIComponent(next)}`); });
   async function once(path, { method, body, headers }) {
     const init = { method, headers: { accept: 'application/json', ...(headers || {}) }, credentials: 'same-origin' };
     if (auth) { const t = await auth.token(); if (t) init.headers.authorization = `Bearer ${t}`; }
