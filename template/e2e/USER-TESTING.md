@@ -9,7 +9,7 @@ dependency: `npm install --no-save playwright && npx playwright install chromium
 | Who | What |
 |---|---|
 | Visitor | The front page shows published updates |
-| Owner | Every page; add, publish and delete an update; leave with unsaved edits; settings; Ask Exampleco |
+| Owner | Every page; add, publish and delete an update; leave with unsaved edits; settings; Ask Exampleco; the folded menu; coming back after a while |
 | Staff | Sees only their pages; the others are refused |
 | Administrator | Every console page; a new tenant; a switch |
 

@@ -3,6 +3,7 @@
 export const PLATFORM = Object.freeze({
   key: 'exampleco',
   name: 'Exampleco',
+  accent: '#0b6e77', // the platform's own colour, on its icon and any tenant's that hasn't chosen one
   tagline: 'Replace this line with what Exampleco does.',
 });
 export const ROLES = Object.freeze(/** @type {const} */ (['staff', 'manager', 'owner'])); // rising

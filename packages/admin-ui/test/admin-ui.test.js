@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkNav } from '../js/nav.js';
+import { shouldRefresh } from '../js/on-return.js';
 import { tabFromUrl } from '../js/tabs.js';
 
 const good = [
@@ -32,4 +33,12 @@ test('tabFromUrl: the named tab, else the first', () => {
   assert.equal(tabFromUrl('?tab=nope', 'tab', items), 'queue');
   assert.equal(tabFromUrl('', 'tab', items), 'queue');
   assert.equal(tabFromUrl('?view=history', 'view', items), 'history');
+});
+
+test('a page is read again after a while away, never under someone who is busy', () => {
+  const o = { hiddenAt: 1000, now: 61_000, staleMs: 60_000, busy: false };
+  assert.equal(shouldRefresh(o), true);
+  assert.equal(shouldRefresh({ ...o, now: 60_999 }), false, 'too soon');
+  assert.equal(shouldRefresh({ ...o, busy: true }), false, 'typing is never thrown away');
+  assert.equal(shouldRefresh({ ...o, hiddenAt: null }), false, 'never left');
 });

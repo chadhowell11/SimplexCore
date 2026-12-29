@@ -1,11 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import sharp from 'sharp';
+import { iconPng, iconSvg, LETTERS, manifest } from '../../lib/home-icon.js';
 import { bool, colour, email, id, oneOf, text, timezone } from '../../lib/logic/validate.js';
 import { inkOn } from '../../lib/logic/colour.js';
 import { parseArticle } from '../../lib/logic/guide.js';
 import { limiter } from '../../lib/limits.js';
 import { mayManage } from '../../lib/people.js';
-import { roleAtLeast } from '../../lib/platform.js';
+import { PLATFORM, roleAtLeast } from '../../lib/platform.js';
 import { nearlyExpired } from '../../lib/session.js';
 import { lastClosedDay } from '../../lib/telemetry.js';
 import { env, missingRequired, urlOn } from '../../lib/env.js';
@@ -66,4 +68,14 @@ test('every email has a template with a subject, text and escaped HTML', () => {
     assert.ok(m.subject && m.text.includes('https://x.test/'), k);
     assert.doesNotMatch(m.html, /<script>|<i>P/, k);
   }
+});
+test('a home-screen icon is the right size, square and solid, whatever the name', async () => {
+  for (const [name, accent] of [['North', '#ff5500'], ['Élan', null], ['7 Oaks', '#ffffff'], ['\u5317', 'red']]) {
+    const m = await sharp(await iconPng({ name, accent }, 180)).metadata();
+    assert.deepEqual([m.format, m.width, m.height, m.hasAlpha], ['png', 180, 180, false], name);
+  }
+  for (const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789') assert.ok(LETTERS[c], c);
+  assert.ok(iconSvg({ name: 'x', accent: '"><script>' }).includes(PLATFORM.accent), 'a colour that is not one is not used');
+  const m = manifest({ name: 'A Very Long Business Name' }, '/admin');
+  assert.ok(m.short_name.length <= 12 && m.start_url === '/admin' && m.icons.length === 2);
 });

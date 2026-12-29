@@ -33,6 +33,7 @@ Roles in a tenant are staff, manager and owner (`public.memberships`); there is 
 ## 4. Pages
 Signed-in pages are an empty frame plus one script each, named by the menu lists in `web/assets/js/nav.js` and `console-nav.js`. Public pages are drawn on the server
 in `routes/pages.js`. The look is the kit's `admin-ui`; a tenant's colour comes from `/brand.css`.
+Its home-screen icon is the first letter of its name on that colour (`lib/home-icon.js`); the platform's own colour is in `lib/platform.js`.
 
 ## 5. Everything else
 | What | Where |
@@ -53,5 +54,5 @@ in `routes/pages.js`. The look is the kit's `admin-ui`; a tenant's colour comes 
 - An authenticator code for the console. Its password is the only lock, so use a long one.
 - A one-time link for support staff to enter a tenant's admin.
 - A privacy page and terms.
-- Social marketing.
+- Social posts to Facebook and Instagram, and the Presence Score page (`docs/SIMPLEXCORE.md`).
 - The sign-in limit is kept in memory, so it is per server. Running more than one server needs it in the database.

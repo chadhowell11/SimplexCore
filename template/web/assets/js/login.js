@@ -2,7 +2,7 @@ import { createApi, h, withBtn } from '/kit/js/index.js';
 const { apiFetch } = createApi({ product: window.__BRAND__.name });
 const home = document.title && window.__BRAND__ && location.hostname.startsWith('console.') ? '/' : '/admin';
 // Only a path on this site: never another site's address.
-const next = new URLSearchParams(location.search).get('next') || '';
+const next = new URLSearchParams(location.search).get('redirect') || '';
 const to = /^\/(?![/\\])/.test(next) ? next : home;
 const err = h('p', { class: 'err', role: 'alert', hidden: true }), note = h('p', { class: 'notice good', role: 'status', hidden: true });
 const email = h('input', { type: 'email', name: 'email', autocomplete: 'username', required: true }), password = h('input', { type: 'password', name: 'password', autocomplete: 'current-password' });

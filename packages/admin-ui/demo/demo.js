@@ -12,14 +12,14 @@ if (problems.length) throw new Error(problems.join('; '));
 
 const shell = createShell({
   nav: NAV, groups: GROUPS, themeKey: 'kit-demo-theme',
-  brand: { name: 'Demo Bistro', mark: 'D' },
+  brand: { name: 'Demo Bistro', mark: 'D' }, area: 'Staff admin',
   me: async () => ({ name: 'Sam Example', role: 'Owner' }),
   signOut: async () => {}, accountItems: [{ icon: 'settings', label: 'My account', onclick: () => alertDialog('My account', 'Your name, email and password.') }],
   helpHref: (e) => `#help-${e.key}`,
 });
 
 const save = h('button', { class: 'btn primary', type: 'button', id: 'save' }, icon('check'), 'Save changes');
-const { body } = await shell.initPage('overview', save);
+const { body, setTabs } = await shell.initPage('overview', save);
 const status = h('p', { class: 'muted', id: 'status', role: 'status' }, 'Nothing saved yet.');
 save.addEventListener('click', (e) => withBtn(e.currentTarget, 'Saving…', async () => {
   await new Promise((r) => setTimeout(r, 300));
@@ -51,5 +51,6 @@ const draw = (key) => {
       h('button', { class: 'btn', type: 'button', id: 'tell', onclick: () => alertDialog('Heads up', 'This is a branded dialog.') }, 'Show a message'))));
 };
 const t = tabs({ items: [{ key: 'actions', label: 'Actions' }, { key: 'records', label: 'Records', count: rows.length }], onChange: draw, label: 'Overview views' });
-body.append(h('div', { class: 'notice warn' }, 'Hours are provisional until someone edits them.'), status, t.el, panel);
+body.append(h('div', { class: 'notice warn' }, 'Hours are provisional until someone edits them.'), status, panel);
+setTabs(t.el);
 draw(t.value);

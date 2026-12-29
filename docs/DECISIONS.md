@@ -543,3 +543,14 @@ platform into the ideas box for social posts, and it was drafted as a post.
 - A platform files a tenant's uploads under the tenant's id. A picture whose address has that id as a folder is what the tenant chose, so it is kept. The platform's
   own icon at any other address is still refused. Only a UUID counts, because a short id could be part of any address.
 - D51 stays: logos over 2 MB would have failed for another tenant.
+
+**D54 (2026-12-29) — The kit's frame meets the UI/UX standard, and a new platform's list covers Meta and Google.** Owner, on the template: "I just want to make sure that that is in place", and
+"are those things that we should have prepared ahead of time?"
+- It was not all in place. `admin-ui` came before the frame rules of D23, so it had no folding menu (§2.6) and no header band with the page's icon (§2.3, §2.4). Now it has both, as the
+  console does, in 0.3.0. No existing platform uses the package, so nothing live changes.
+- Also added: `onReturn`, which reads a page again after a minute away unless the person is in the middle of something (§7.1); a return address named `redirect` (§2.11); and, in the template, each
+  tenant's own home-screen icon and name (§6.7).
+- A test reads the kit's frame the way one reads the console's, and the browser checks drive it, so a rule can't be missed quietly again.
+- Meta's company check is done once and Google's key is shared, so neither holds up a launch. A platform's own Meta app and review come after it can really post. The template carries the steps, not the
+  screens: those are copied from TatamiWay when a platform wants them.
+- Still not in the template: pull to refresh (§7.2), only for an app that opens without the browser, which its staff area doesn't.

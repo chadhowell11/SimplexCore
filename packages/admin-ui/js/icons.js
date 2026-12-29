@@ -4,6 +4,8 @@
 const NS = 'http://www.w3.org/2000/svg';
 const PATHS = {
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  sideFold: '<rect x="3" y="3.5" width="18" height="17" rx="3"/><path d="M9 3.5v17M16 9.5l-2.5 2.5 2.5 2.5"/>',
+  sideUnfold: '<rect x="3" y="3.5" width="18" height="17" rx="3"/><path d="M9 3.5v17M13.5 9.5 16 12l-2.5 2.5"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   upDown: '<path d="M8 9.5l4-4 4 4M8 14.5l4 4 4-4"/>',
   theme: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
