@@ -442,11 +442,11 @@ Nothing to do until you want one. The template is ready and costs nothing while 
 ## 13. Direct access to Google Business Profile (reviews, posts and photos without Zapier)
 Google approves one Google Cloud project, once, for every platform here. Zapier keeps working meanwhile, and nothing is built until Google says yes.
 Google's rules: [who can apply](https://developers.google.com/my-business/content/prereqs), [what the API may be used for](https://developers.google.com/my-business/content/policies).
-- [ ] Make the business email a manager of a Business Profile that has been verified for 60 days or more and lists its website. A client's profile
+- [x] (29 Dec) Make the business email a manager of a Business Profile that has been verified for 60 days or more and lists its website. A client's profile
       counts; ask that client first, in writing.
-- [ ] Signed in as that email, make a Google Cloud project named **SimplexIT Business Profile** and copy its **Project number** (digits, not the project ID).
-- [ ] Send [Google's form](https://support.google.com/business/contact/api_default), choosing **Application for Basic API Access**. Claude has the answers written out.
-- [ ] *Check, within 14 days:* Google emails. In the project, a Business Profile API quota of 300 a minute means approved; 0 means not yet. Don't send a second request while you wait.
+- [x] (29 Dec) Signed in as that email, make a Google Cloud project named **SimplexIT Business Profile** and copy its **Project number** (digits, not the project ID).
+- [x] (29 Dec) Send [Google's form](https://support.google.com/business/contact/api_default), choosing **Application for Basic API Access**. Claude has the answers written out.
+- [ ] *Check, by about 13 January 2027:* Google emails (it said 7 to 10 business days). Until then, don't rename or edit the profile used to apply. In the project, a Business Profile API quota of 300 a minute means approved; 0 means not yet. Don't send a second request while you wait.
 - [ ] *After approval, before the first business connects:* a Google section in simplexit.ai's privacy policy.
 
 ## Switches, if something goes wrong
