@@ -8,4 +8,5 @@ export { icon, registerIcons, hasIcon, iconNames } from './icons.js';
 export { tabs, tabFromUrl } from './tabs.js';
 export { checkNav } from './nav.js';
 export { accountMenu, accountLetters } from './account-menu.js';
+export { onReturn, shouldRefresh } from './on-return.js';
 export { createShell, applyTheme } from './shell.js';

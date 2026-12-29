@@ -17,7 +17,8 @@ const shell = createShell({ nav: NAV, groups: GROUPS, brand: window.__BRAND__, t
 const { body } = await shell.initPage('orders', newButton);   // header from the nav entry; never a hand-built h1
 ```
 
-- **Shell**: sidebar from the nav registry, page header with actions and Help, theme (dark by default,
+- **Shell**: sidebar from the nav registry, opening with the brand row (`brand`, and `area` for the small line under the name) and folding to a
+  rail of icons on a desk; a page header band with the page's icon, its actions and Help, and its tabs on the bottom border (`setTabs`); theme (dark by default,
   remembered, set before first paint), and below 900 px a top bar with the menu as a drawer (Escape closes it).
 - **Account area** (`docs/UI-UX-STANDARD.md` §2.12): the avatar, name and role at the foot of the sidebar open a list with the theme and
   Sign out; a platform's own entries (My account, Plan and billing) go first, through `accountItems`.
