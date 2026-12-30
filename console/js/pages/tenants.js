@@ -56,6 +56,7 @@ async function load() {
 
 const part = (title, link, ...inside) => h('section', { class: 'drawer-part' }, h('div', { class: 'part-head' }, h('h3', {}, title), link ? h('a', { class: 'small', href: link[0] }, link[1]) : null), ...inside);
 const SCAN = { draft: ['note', 'Draft'], approved: ['good', 'Approved'] };
+const GOOGLE = { connected: ['good', 'Connected'], choose_location: ['note', 'Profile not chosen'], reconnect: ['warn', 'Reconnect needed'] };
 const META = { connected: ['good', 'Connected'], choose_page: ['note', 'Page not chosen'], reconnect: ['warn', 'Reconnect needed'] };
 const chip = ([c, t]) => h('span', { class: `chip ${c}` }, t);
 
@@ -83,6 +84,9 @@ function detail(d) {
           : h('p', {}, h('strong', { class: 'big' }, d.presence.score == null ? 'Too little to score' : String(d.presence.score)), ' ', chip(SCAN[d.presence.status] || ['plain', d.presence.status]), h('span', { class: 'small muted' }, ` Scanned ${day(d.presence.created_at)}`))),
     part('Facebook and Instagram', ['/meta', 'All connections'], d.meta
       ? h('div', {}, h('p', {}, chip(META[d.meta.state] || ['plain', d.meta.state])), h('p', { class: 'small muted' }, [d.meta.page_name, d.meta.ig_username ? `@${d.meta.ig_username}` : null, d.meta.problem].filter(Boolean).join(' · ')))
+      : h('p', { class: 'muted' }, 'Not connected.')),
+    part('Google Business Profile', ['/google', 'All connections'], d.google
+      ? h('div', {}, h('p', {}, chip(GOOGLE[d.google.state] || ['plain', d.google.state])), h('p', { class: 'small muted' }, [d.google.title, d.google.address, d.google.problem].filter(Boolean).join(' · ')))
       : h('p', { class: 'muted' }, 'Not connected.')),
     h('p', { class: 'small muted' }, logoLine(d.logo)),
   ];

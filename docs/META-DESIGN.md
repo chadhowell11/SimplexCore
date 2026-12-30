@@ -14,7 +14,7 @@ months old; check names and rules on the day you apply.
 - Approval of each post stays on the platform. SimplexCore only delivers what was approved.
 - **OwnHealth is out of scope** (HIPAA); it never gets a key.
 - Zapier keeps working beside this. Each tenant moves by connecting once. **Google Business Profile posts still go through
-  Zapier**: that is Google's API with its own approval, so this app alone does not end the need for Zapier.
+  Zapier**: that is Google's API with its own approval, so this app alone does not end the need for Zapier. **[D55, 2026-12-30:** SimplexCore now has its own Google connection, `docs/GOOGLE-DESIGN.md`.**]**
 
 ## 2. One app, or one per platform
 

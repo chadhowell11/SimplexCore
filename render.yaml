@@ -43,6 +43,16 @@ services:
         sync: false
       - key: SXC_META_KEY_RESTFUL
         sync: false
+      - key: SXC_GBP_CLIENT_ID
+        sync: false
+      - key: SXC_GBP_CLIENT_SECRET
+        sync: false
+      - key: SXC_GBP_SEAL_KEY
+        sync: false
+      - key: SXC_GBP_KEY_RESTFUL
+        sync: false
+      - key: SXC_GBP_KEY_TATAMIWAY
+        sync: false
       - key: SXC_READER_RESTFUL
         sync: false
       - key: SXC_READER_TATAMIWAY

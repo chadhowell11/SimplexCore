@@ -154,7 +154,7 @@ test('every page has the List / Panels switch under its own key, and tenants are
   assert.equal(has('tenants', "viewToggle('domains', 'list', draw)"), false, 'control: another page\'s key');
   assert.deepEqual(NAV.filter((n) => !has(n.key, file(n.key))).map((n) => n.key), []);
   // A tenant's name is only ever drawn by a helper that puts its logo beside it.
-  assert.deepEqual(['overview', 'tenants', 'domains', 'presence', 'traffic', 'meta'].filter((k) => !/tenantId\(/.test(file(k))), []);
+  assert.deepEqual(['overview', 'tenants', 'domains', 'presence', 'traffic', 'meta', 'google'].filter((k) => !/tenantId\(/.test(file(k))), []);
   for (const m of read(join(CONSOLE, 'js', 'logos.js')).match(/const PLATFORMS = \[([^\]]+)\]/)[1].matchAll(/'(\w+)'/g)) assert.ok(existsSync(join(CONSOLE, 'brand', 'platforms', `${m[1]}.png`)), m[1]);
 });
 

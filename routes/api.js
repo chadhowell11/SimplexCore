@@ -9,6 +9,7 @@ import { requireOperator } from '../lib/auth/session.js';
 import { attentionItems } from '../lib/logic/attention.js';
 import { readerEnvName } from '../lib/env.js';
 import { metaOverview } from '../lib/meta-store.js';
+import { googleOverview } from '../lib/google-store.js';
 import { logoIndex, logoOf } from '../lib/tenant-logos.js';
 import { siteTraffic } from '../lib/telemetry-store.js';
 import { enqueue, sendPending, alertTargets } from '../lib/alerts.js';
@@ -33,7 +34,7 @@ export function apiRoutes() {
   r.use(requireOperator);
 
   r.get('/overview', wrap(async (_req, res) => {
-    const [products, status, runs, tenantCounts, domainRows, activity, uptime, telemetry, meta, newest] = await Promise.all([
+    const [products, status, runs, tenantCounts, domainRows, activity, uptime, telemetry, meta, google, newest] = await Promise.all([
       q('select key, name, base_url, health_url, kind, data_scope, enabled, sort from core.products order by sort, key'),
       q('select * from core.product_status'),
       q('select * from core.collector_runs'),
@@ -48,10 +49,11 @@ export function apiRoutes() {
            from core.health_checks where checked_at > now() - interval '24 hours' group by product_key`),
       q('select product_key, max(closed_at) as last_closed_at from core.telemetry_days group by product_key'),
       metaOverview(),
+      googleOverview(),
       q(`select t.product_key, t.tenant_id, t.name, t.status, t.created_at, p.name as product_name from core.tenants t join core.products p on p.key = t.product_key
           where t.gone_at is null and t.created_at is not null order by t.created_at desc, t.tenant_id limit 6`),
     ]);
-    const items = attentionItems({ products, status, runs, domains: domainRows, telemetry, meta: meta.connections }, new Date());
+    const items = attentionItems({ products, status, runs, domains: domainRows, telemetry, meta: meta.connections, google: google.connections }, new Date());
     res.json({
       products: products.map((p) => ({
         ...p,
@@ -125,16 +127,17 @@ export function apiRoutes() {
     const at = [product, String(req.params.tenant)];
     const tenant = (await q(`select t.*, p.name as product_name from core.tenants t join core.products p on p.key = t.product_key where t.product_key = $1 and t.tenant_id = $2`, at))[0];
     if (!tenant) throw new HttpError(404, 'NO_SUCH_TENANT', 'SimplexCore hasn\'t read a tenant like that from this platform.');
-    const [domains, logo, presence, meta, traffic] = await Promise.all([
+    const [domains, logo, presence, meta, google, traffic] = await Promise.all([
       q('select host, is_primary, state, verified_at, last_check_at, last_check_error from core.domains where product_key = $1 and tenant_id = $2 and gone_at is null order by is_primary desc, host', at),
       q('select state, host, why, checked_at from core.tenant_logos where product_key = $1 and tenant_id = $2', at),
       q(`select c.id::text as company_id, c.name, s.id::text as scan_id, s.score, s.status, s.created_at from core.company_links l join core.companies c on c.id = l.company_id
            left join lateral (select id, score, status, created_at from core.presence_scans where company_id = c.id and status <> 'withdrawn' order by created_at desc, id desc limit 1) s on true
           where l.product_key = $1 and l.tenant_id = $2`, at),
       q('select state, page_name, ig_username, problem from core.meta_connections where product_key = $1 and tenant_id = $2', at),
+      q('select state, title, address, problem from core.google_connections where product_key = $1 and tenant_id = $2', at),
       siteTraffic(at[0], at[1], 28),
     ]);
-    res.json({ tenant, domains, logo: logo[0] || null, presence: presence[0] || null, meta: meta[0] || null,
+    res.json({ tenant, domains, logo: logo[0] || null, presence: presence[0] || null, meta: meta[0] || null, google: google[0] || null,
       traffic: { state: traffic.state, since: traffic.since, closed_through: traffic.closed_through, visits: traffic.visits, follow_through: traffic.follow_through } });
   }));
 

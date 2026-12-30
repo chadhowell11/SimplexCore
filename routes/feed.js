@@ -7,7 +7,7 @@
 import express, { Router } from 'express';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { HttpError } from '../lib/errors.js';
-import { feedKey, metaKey, metaOn, trafficKey } from '../lib/env.js';
+import { feedKey, gbpKey, gbpOn, metaKey, metaOn, trafficKey } from '../lib/env.js';
 import { feedFor } from '../lib/presence-store.js';
 import { askForScan } from '../lib/presence-requests.js';
 import { parseRequest } from '../lib/logic/presence/request.js';
@@ -52,6 +52,18 @@ export const requireMetaKey = wrap(async (req, res, next) => {
   if (auth === 'off' || !(await sendsTelemetry(product))) throw new HttpError(404, 'META_NOT_FOR_PLATFORM', 'Facebook and Instagram are not set up for this platform.');
   // Switched off, a tenant can still see its connection and still disconnect.
   if (!metaOn() && req.method !== 'GET' && !(req.method === 'DELETE' && req.path === '/connection')) throw new HttpError(503, 'META_OFF', 'SimplexIT\'s Facebook and Instagram connection is switched off just now. Nothing was sent.');
+  next();
+});
+
+/** Google Business Profile's own key (D55): connecting tenants and acting on their profiles, and nothing else. @type {import('express').RequestHandler} */
+export const requireGbpKey = wrap(async (req, res, next) => {
+  const product = String(req.params.product);
+  const auth = authorized(product, bearer(req), gbpKey);
+  if (auth === 'denied') throw new HttpError(401, 'GOOGLE_KEY', 'That isn\'t this platform\'s Google key.');
+  // OwnHealth and any other platform read for counts or health alone can never use this, even with a key set.
+  if (auth === 'off' || !(await sendsTelemetry(product))) throw new HttpError(404, 'GOOGLE_NOT_FOR_PLATFORM', 'Google Business Profile is not set up for this platform.');
+  // Switched off, a tenant can still see its connection and still disconnect.
+  if (!gbpOn() && !(['GET', 'DELETE'].includes(req.method) && req.path === '/connection')) throw new HttpError(503, 'GOOGLE_OFF', 'SimplexIT\'s Google connection is switched off just now. Nothing was sent.');
   next();
 });
 
