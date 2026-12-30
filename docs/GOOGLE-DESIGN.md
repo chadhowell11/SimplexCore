@@ -43,6 +43,7 @@ All under `https://core.simplexit.ai/gbp/v1/<platform>/<tenant id>`, from the pl
 | `POST /connect/confirm` | `{code}` | the connection |
 | `GET /locations`; `PUT /location` | `{location_id}` | `{locations: [{id, title, address, verified, chosen}]}`; the connection |
 | `GET /reviews?page_token=` | | `{reviews, total, average, next_page_token}`, 50 a page, latest change first |
+| `GET /reviews/<id>` | | `{review}` as Google has it now, for a last look before replying; 404 `GOOGLE_GONE` when the guest deleted it |
 | `PUT /reviews/<id>/reply` | `{approved, comment}` | `{reply: {comment, updated_at, state}}`; writes or replaces |
 | `DELETE /reviews/<id>/reply` | | `{reply: null}` |
 | `GET /hours`; `PUT /hours` | `{approved, regular?, special?}` | `{regular, special}` as Google has them; a part left out is left alone |

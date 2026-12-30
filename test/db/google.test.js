@@ -100,6 +100,9 @@ test('reviews pass through and are never kept; none on an unverified profile is 
   await call('GET', `${T}/reviews?page_token=page-2`); assert.equal(g.calls.at(-1).query.pageToken, 'page-2'); assert.equal(g.calls.at(-1).path, '/accounts/a1/locations/11/reviews');
   const tables = (await q(`select table_name from information_schema.tables where table_schema = 'core' and table_name like 'google%'`)).map((t) => t.table_name); assert.equal(tables.length, 3);
   for (const t of tables) assert.doesNotMatch(JSON.stringify(await q(`select * from core.${t}`)), /SECRETREVIEW|Pat Guest/);
+  const single = await call('GET', `${T}/reviews/r1`); assert.deepEqual([single.status, single.body.review.id, single.body.review.rating], [200, 'r1', 5]);
+  const gone = await call('GET', `${T}/reviews/nope`); assert.deepEqual([gone.status, gone.body.code], [404, 'GOOGLE_GONE'], 'deleted is said, not an outage');
+  g.fail = [{ on: /reviews\/r1$/, how: 'hang' }]; assert.equal((await call('GET', `${T}/reviews/r1`)).status, 502, 'an outage is not "deleted"');
   g.reviews = []; assert.deepEqual((await call('GET', `${T}/reviews`)).body, { reviews: [], total: 0, average: null, next_page_token: null });
   g.profiles.a1[0].metadata = {}; assert.equal((await call('GET', `${T}/reviews`)).body.code, 'NOT_VERIFIED');
   g.fail = [{ on: /reviews$/, how: 'hang' }]; assert.equal((await call('GET', `${T}/reviews`)).status, 502, 'a failed read says so');

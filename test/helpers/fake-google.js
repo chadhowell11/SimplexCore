@@ -57,6 +57,7 @@ export async function fakeGoogle(client) {
     if (!(x = /^\/accounts\/(\w+)\/locations\/(\w+)\/(.+)$/.exec(path)) || !g.profiles[x[1]]?.some((p) => p.name === `locations/${x[2]}`)) return no(403, 'The caller does not have permission', { status: 'PERMISSION_DENIED' });
     const parent = `accounts/${x[1]}/locations/${x[2]}`, tail = x[3];
     if (tail === 'reviews') return ok(g.reviews.length ? { reviews: g.reviews, averageRating: 4.5, totalReviewCount: 120, nextPageToken: query.pageToken ? undefined : 'page-2' } : {});
+    if ((x = /^reviews\/([\w-]+)$/.exec(tail))) { const r = g.reviews.find((y) => y.reviewId === x[1]); return r ? ok(r) : no(404, 'Requested entity was not found.'); }
     if ((x = /^reviews\/([\w-]+)\/reply$/.exec(tail))) {
       if (!g.reviews.some((r) => r.reviewId === x[1])) return no(404, 'Requested entity was not found.');
       if (req.method === 'DELETE') { g.replies.push({ id: x[1], gone: true }); return ok({}); }
