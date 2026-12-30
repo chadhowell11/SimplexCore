@@ -565,3 +565,4 @@ subsequent tenants to connect through to manage their own google profile", then,
 - Disconnecting takes Google's permission back only when no other tenant relies on the same Google account, because Google's permission is one per person for the whole project.
 - No scheduling here: a platform holds an approved post until its time.
 - No platform changes with this. It is off until the owner sets its keys, and has only been tried against a stand-in for Google.
+- **[Added 2026-12-30:** `GET /reviews/<id>` reads one review again, so a platform can look once more before a reply goes. Restful and TatamiWay are being connected, for every tenant (owner, 29 December).**]**

@@ -42,6 +42,7 @@ export function googleRoutes() {
     if (typeof page !== 'string' || page.length > 2000) throw new HttpError(400, 'VALIDATION', 'page_token must be the next_page_token of the page before.');
     res.json(await store.listReviews(...at(req), page));
   }));
+  v1.get('/reviews/:review', wrap(async (req, res) => res.json({ review: await store.getReview(...at(req), String(req.params.review)) })));
   v1.put('/reviews/:review/reply', json, approved, wrap(async (req, res) => res.json({ reply: await store.replyTo(...at(req), String(req.params.review), valid(readReply(req.body.comment)).comment) })));
   v1.delete('/reviews/:review/reply', wrap(async (req, res) => { await store.removeReply(...at(req), String(req.params.review)); res.json({ reply: null }); }));
 

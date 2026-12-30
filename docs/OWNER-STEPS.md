@@ -457,14 +457,14 @@ Do B and C signed in to Google as the business email, with **SimplexIT Business 
 
 **B. Turn on the services, and fill in the screen people see**
 - [ ] In [the API Library](https://console.cloud.google.com/apis/library), **Enable** these three: **Google My Business API**, **My Business Business Information API**, **My Business Account Management API**.
-- [ ] In [Google Auth Platform](https://console.cloud.google.com/auth/overview), press **Get started**. App name `SimplexIT`, support email the business email, audience **External**, contact email the business email.
-- [ ] **Branding:** home page `https://simplexit.ai`, privacy policy `https://simplexit.ai/privacy.html`, terms `https://simplexit.ai/terms.html`, authorized domain `simplexit.ai`. Leave the logo out for now: adding one can start a review.
-- [ ] **Data Access** > **Add or remove scopes:** `openid` and `https://www.googleapis.com/auth/business.manage` (paste the second under *Manually add scopes*), then **Update** and **Save**.
-- [ ] **Audience:** leave it in **Testing**, and under **Test users** add the Google account that manages the profile you will test with.
+- [x] (29 Dec) In [Google Auth Platform](https://console.cloud.google.com/auth/overview), press **Get started**. App name `SimplexIT`, support email the business email, audience **External**, contact email the business email.
+- [x] (29 Dec) **Branding:** home page `https://simplexit.ai`, privacy policy `https://simplexit.ai/privacy.html`, terms `https://simplexit.ai/terms.html`, authorized domain `simplexit.ai`. Leave the logo out for now: adding one can start a review.
+- [x] (29 Dec) **Data Access** > **Add or remove scopes:** `openid` and `https://www.googleapis.com/auth/business.manage` (paste the second under *Manually add scopes*), then **Update** and **Save**.
+- [x] (29 Dec) **Audience:** leave it in **Testing**, and under **Test users** add the Google account that manages the profile you will test with.
 
 **C. The sign-in details**
-- [ ] **Clients** > **Create client**: type **Web application**, name `SimplexCore`. Under **Authorized redirect URIs** add exactly `https://core.simplexit.ai/gbp/callback` (also shown on SimplexCore's **Google** page). Leave *JavaScript origins* empty.
-- [ ] Copy the **Client ID** and **Client secret** when they appear: the secret may be shown only once. Never paste the secret in a chat.
+- [x] (29 Dec) **Clients** > **Create client**: type **Web application**, name `SimplexCore`. Under **Authorized redirect URIs** add exactly `https://core.simplexit.ai/gbp/callback` (also shown on SimplexCore's **Google** page). Leave *JavaScript origins* empty.
+- [x] (29 Dec) Copy the **Client ID** and **Client secret** when they appear: the secret may be shown only once. Never paste the secret in a chat.
 
 **D. On SimplexCore's Render service > Environment**
 - [ ] `SXC_GBP_CLIENT_ID` and `SXC_GBP_CLIENT_SECRET` from step C.
@@ -475,9 +475,11 @@ Do B and C signed in to Google as the business email, with **SimplexIT Business 
 - [ ] A Google section in simplexit.ai's privacy policy.
 - [ ] **Audience** > **Publish app**, then one try from a Google account that isn't a test user. Developers have reported this permission being blocked for outside accounts (`docs/GOOGLE-DESIGN.md` §7), so don't promise it to a client before this works.
 
-**F. Each platform, when you say go** (it needs a change on that platform first)
-- [ ] The same new `openssl rand -hex 32` value on both sides: `SXC_GBP_KEY_RESTFUL` here and its partner on Restful. The first test is one of your own profiles. While the app is in Testing, that connection ends after 7 days.
-- [ ] The same for TatamiWay, with `SXC_GBP_KEY_TATAMIWAY`.
+**F. Each platform** (owner, 29 Dec: Restful and TatamiWay, for every tenant)
+For each one, run `openssl rand -hex 32` once and paste the same value on both sides. Then turn the switch on for one of your own tenants and connect it.
+- [ ] Restful: `SXC_GBP_KEY_RESTFUL` here, `TS_CORE_GOOGLE_KEY` on Restful's Render service. Switch: **Connect Google directly**.
+- [ ] TatamiWay: `SXC_GBP_KEY_TATAMIWAY` here, `TATAMI_CORE_GOOGLE_KEY` on TatamiWay's Render service. Switch: **Connect Google directly**.
+- While the app is in Testing, only the test users from step B can connect, and each connection ends after 7 days. Turn the switch on for clients after step E.
 
 ## Switches, if something goes wrong
 - `SXC_MONITOR=off` stops all polling and the monthly rescans at once.
