@@ -1,7 +1,7 @@
 // The change log in plain words. Pure: no DOM, so a unit test can hold it. An action or a detail with no words of its own
 // is shown as it was recorded, never dropped.
 const ACTIONS = {
-  'operator.mfa_enrolled': 'Set up an authenticator', 'product.update': 'Changed a platform', 'alerts.test': 'Sent a test alert', 'meta.disconnect': 'Disconnected Facebook',
+  'operator.mfa_enrolled': 'Set up an authenticator', 'product.update': 'Changed a platform', 'alerts.test': 'Sent a test alert', 'meta.disconnect': 'Disconnected Facebook', 'google.disconnect': 'Disconnected Google',
   'operator.sign_in': 'Signed in', 'operator.password_changed': 'Changed the password', 'operator.codes_changed': 'Changed sign-in codes', 'operator.devices_forgotten': 'Forgot remembered devices',
   'presence.scan': 'Scanned a business', 'presence.approve': 'Approved a scan', 'presence.withdraw': 'Withdrew a scan', 'presence.baseline': 'Set a baseline', 'presence.unbaseline': 'Cleared a baseline',
   'presence.auto_approve': 'Changed automatic approval', 'presence.schedule': 'Changed the rescan schedule', 'presence.import': 'Brought in a baseline', 'presence.link': 'Linked a tenant', 'presence.unlink': 'Unlinked a tenant',

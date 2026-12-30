@@ -35,6 +35,9 @@ remembered-device sign-in (D19).
 | `SXC_TRAFFIC_KEY_TATAMIWAY` | Set | Lets TatamiWay send its daily counts | Section 9, step B. The same value as `TATAMI_CORE_TRAFFIC_KEY` on TatamiWay. |
 | `SXC_META_APP_ID_TATAMIWAY`, `SXC_META_APP_SECRET_TATAMIWAY`, `SXC_META_CONFIG_ID_TATAMIWAY` | Set | TatamiWay's own Meta app | Section 9, step C. |
 | `SXC_META_KEY_TATAMIWAY` | Set | Lets TatamiWay connect a dojo's Facebook Page | Section 9, step D. The same value as `TATAMI_CORE_META_KEY` on TatamiWay. |
+| `SXC_GBP_CLIENT_ID`, `SXC_GBP_CLIENT_SECRET` | To do | SimplexIT's sign-in with Google, one for every platform | Section 13, step C. |
+| `SXC_GBP_SEAL_KEY` | To do | Seals Google's permissions | Section 13, step D: `openssl rand -hex 32`, made once. Never change it. |
+| `SXC_GBP_KEY_RESTFUL`, `SXC_GBP_KEY_TATAMIWAY` | Later | Lets a platform use Google for its tenants | Section 13, step F. |
 | `SXC_MONITOR`, `SXC_PRESENCE`, `SXC_AI` | Leave unset | Emergency switches: `off` stops that part | See "Switches" at the bottom. |
 | `SXC_TEST_PLACES_BASE`, `SXC_TEST_SPEED_BASE`, `SXC_TEST_AI_BASE` | Never set | Test fakes | Refused in production; the service won't scan with them. |
 
@@ -440,14 +443,41 @@ Nothing to do until you want one. The template is ready and costs nothing while 
 **C. OwnHealth's Ask button:** nothing to do. It was removed on 28 Dec 2026, because **Talk to us** already does the job (D52). OwnHealth stays out of visit tracking.
 
 ## 13. Direct access to Google Business Profile (reviews, posts and photos without Zapier)
-Google approves one Google Cloud project, once, for every platform here. Zapier keeps working meanwhile, and nothing is built until Google says yes.
+Google approves one Google Cloud project, once, for every platform here. Zapier keeps working meanwhile. SimplexCore's side is built (D55) and stays off until the keys below are set.
 Google's rules: [who can apply](https://developers.google.com/my-business/content/prereqs), [what the API may be used for](https://developers.google.com/my-business/content/policies).
+
+**A. The application**
 - [x] (29 Dec) Make the business email a manager of a Business Profile that has been verified for 60 days or more and lists its website. A client's profile
       counts; ask that client first, in writing.
 - [x] (29 Dec) Signed in as that email, make a Google Cloud project named **SimplexIT Business Profile** and copy its **Project number** (digits, not the project ID).
 - [x] (29 Dec) Send [Google's form](https://support.google.com/business/contact/api_default), choosing **Application for Basic API Access**. Claude has the answers written out.
-- [ ] *Check, by about 13 January 2027:* Google emails (it said 7 to 10 business days). Until then, don't rename or edit the profile used to apply. In the project, a Business Profile API quota of 300 a minute means approved; 0 means not yet. Don't send a second request while you wait.
-- [ ] *After approval, before the first business connects:* a Google section in simplexit.ai's privacy policy.
+- [x] (29 Dec) Approved: the project's Business Profile quota is 300 a minute. Don't send a second request.
+
+Do B and C signed in to Google as the business email, with **SimplexIT Business Profile** chosen at the top of the page. Google may word a button a little differently.
+
+**B. Turn on the services, and fill in the screen people see**
+- [ ] In [the API Library](https://console.cloud.google.com/apis/library), **Enable** these three: **Google My Business API**, **My Business Business Information API**, **My Business Account Management API**.
+- [ ] In [Google Auth Platform](https://console.cloud.google.com/auth/overview), press **Get started**. App name `SimplexIT`, support email the business email, audience **External**, contact email the business email.
+- [ ] **Branding:** home page `https://simplexit.ai`, privacy policy `https://simplexit.ai/privacy.html`, terms `https://simplexit.ai/terms.html`, authorized domain `simplexit.ai`. Leave the logo out for now: adding one can start a review.
+- [ ] **Data Access** > **Add or remove scopes:** `openid` and `https://www.googleapis.com/auth/business.manage` (paste the second under *Manually add scopes*), then **Update** and **Save**.
+- [ ] **Audience:** leave it in **Testing**, and under **Test users** add the Google account that manages the profile you will test with.
+
+**C. The sign-in details**
+- [ ] **Clients** > **Create client**: type **Web application**, name `SimplexCore`. Under **Authorized redirect URIs** add exactly `https://core.simplexit.ai/gbp/callback` (also shown on SimplexCore's **Google** page). Leave *JavaScript origins* empty.
+- [ ] Copy the **Client ID** and **Client secret** when they appear: the secret may be shown only once. Never paste the secret in a chat.
+
+**D. On SimplexCore's Render service > Environment**
+- [ ] `SXC_GBP_CLIENT_ID` and `SXC_GBP_CLIENT_SECRET` from step C.
+- [ ] `SXC_GBP_SEAL_KEY`: run `openssl rand -hex 32` in Terminal and paste the result. Keep a copy in your password manager.
+- [ ] *Check:* SimplexCore > **Google** > Setup lists only `SXC_GBP_KEY_…` as still to set.
+
+**E. Before the first client connects**
+- [ ] A Google section in simplexit.ai's privacy policy.
+- [ ] **Audience** > **Publish app**, then one try from a Google account that isn't a test user. Developers have reported this permission being blocked for outside accounts (`docs/GOOGLE-DESIGN.md` §7), so don't promise it to a client before this works.
+
+**F. Each platform, when you say go** (it needs a change on that platform first)
+- [ ] The same new `openssl rand -hex 32` value on both sides: `SXC_GBP_KEY_RESTFUL` here and its partner on Restful. The first test is one of your own profiles. While the app is in Testing, that connection ends after 7 days.
+- [ ] The same for TatamiWay, with `SXC_GBP_KEY_TATAMIWAY`.
 
 ## Switches, if something goes wrong
 - `SXC_MONITOR=off` stops all polling and the monthly rescans at once.
@@ -455,4 +485,5 @@ Google's rules: [who can apply](https://developers.google.com/my-business/conten
   without the design grade; social posts are still scored without the AI's reading).
 - `SXC_TELEMETRY=off` refuses every platform's counts. Their websites are unaffected; the counts of that time are lost.
 - `SXC_META=off` stops every call to Facebook and Instagram. Tenants can still disconnect; Meta's own deletion calls still work.
+- `SXC_GBP=off` stops every call to Google Business Profile. Tenants can still disconnect. The Presence Score is unaffected.
 - On a platform: `drop schema simplexcore cascade; drop role simplexcore_reader;`

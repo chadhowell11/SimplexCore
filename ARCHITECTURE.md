@@ -36,12 +36,14 @@ Node 22, Express 5, ESM, `pg`. No build step; the console is vanilla ES modules.
 | `routes/presence.js`, `routes/feed.js` | The Presence Score's operator API; the read-only feed platforms call (§5c) |
 | `routes/collect.js`, `routes/traffic.js`, `lib/telemetry-store.js`, `lib/logic/telemetry/` | Telemetry (§5e, D27): where platforms send counts; the operator API; the rows; the pure rules (`rows.js` what is kept, `report.js` what is said, `names.js` each platform's words) |
 | `lib/meta.js`, `lib/meta-store.js`, `lib/logic/meta-post.js`, `routes/meta.js`, `routes/meta-admin.js` | Facebook and Instagram (§5f, D31): the only file that calls Meta; connections, posts and forgetting; the pure rules; Meta's and the platforms' addresses; the operator API |
-| `lib/presence.js` | The only file that calls Google (Places API New, PageSpeed) and asks for the design grade |
+| `lib/google-business.js`, `lib/google-store.js`, `lib/logic/google-post.js`, `routes/google.js`, `routes/google-admin.js` | Google Business Profile (§5i, D55): the only file that calls it or Google's sign-in; connections, posts and forgetting; the pure rules; the platforms' addresses; the operator API |
+| `lib/return-address.js` | A tenant's own live address, for coming back from Meta or Google |
+| `lib/presence.js` | The only file that calls Google for the Presence Score (Places API New, PageSpeed) and asks for the design grade |
 | `lib/presence-store.js` | Companies, scans (draft, approved, withdrawn), baselines, tenant links, Google-detail pruning |
 | `lib/ai.js` | The only file that imports the Anthropic SDK; every call reserved against a monthly budget first |
 | `lib/site-fetch.js` | Fetches a business's home page: no private addresses, 4 redirects, 2 MB, 8 s |
 | `lib/logic/presence/` | Pure: `profiles.js` (the industry profiles), `industry.js` (detection), `site.js` (reading a page), `score.js` (the rubric), `assemble.js` (facts) |
-| `console/` | Pages: Overview, Tenants, Domains, Presence, Traffic, Meta, Activity, Platforms, sign-in; `js/` shell, nav, dialogs, icons; `js/head.js` (theme and folded sidebar before first paint); `js/shell.js` `initPage()` builds the frame: brand row with the fold button, the 64 px rail, and the page header band with its icon tile and tabs slot (D23); `manifest.webmanifest`, the black-on-black home-screen PNGs and header tile (D35, D36; the SimplexIT mark, source in `docs/brand/`) made by `scripts/make-icons.mjs` (D16); `favicon.svg` (light and dark in one) with `favicon-light.png` / `favicon-dark.png` behind it, from the same script (D26) |
+| `console/` | Pages: Overview, Tenants, Domains, Presence, Traffic, Meta, Google, Activity, Platforms, sign-in; `js/` shell, nav, dialogs, icons; `js/head.js` (theme and folded sidebar before first paint); `js/shell.js` `initPage()` builds the frame: brand row with the fold button, the 64 px rail, and the page header band with its icon tile and tabs slot (D23); `manifest.webmanifest`, the black-on-black home-screen PNGs and header tile (D35, D36; the SimplexIT mark, source in `docs/brand/`) made by `scripts/make-icons.mjs` (D16); `favicon.svg` (light and dark in one) with `favicon-light.png` / `favicon-dark.png` behind it, from the same script (D26) |
 | `setup/<platform>.sql` | What the owner runs in a platform's database to let SimplexCore read it |
 | `scripts/` | `migrate.js`, `grant-operator.js`, `dev-db.sh`, `presence-parity.mjs` (compares with Restful's engine, D12), `probe-admin-ui.mjs` (drives the kit's admin shell, D17), `package-tags.sh` (the kit's release tags, D18) |
 | `packages/` | The Core Kit (§5d, D17): `@simplexit/*` packages for the platforms. The console does not import them. |
@@ -61,6 +63,7 @@ Node 22, Express 5, ESM, `pg`. No build step; the console is vanilla ES modules.
 - `audit_log` — every operator action with `{from, to}`.
 - Migration 0008 (D31): `meta_connects` (one attempt, hashed state and code), `meta_connections` (sealed tokens, the Page),
   `meta_posts` (an outcome and a fingerprint, never words), `meta_deletions` (a code and how much, never who).
+- Migration 0016 (D55): `google_connects`, `google_connections` (a sealed permission, the profile), `google_posts` (an outcome and a fingerprint). No reviews, replies or words.
 - `alerts` (migration 0002) — the email outbox: kind (`down`, `recovered`, `read_failing`, `read_recovered`, `test`),
   state (`pending`, `sent`, `failed` after 5 tries, `not_configured`), attempts, last error. `collector_runs` gained
   `failing_since` and `alerted_at`.
@@ -110,6 +113,9 @@ Node 22, Express 5, ESM, `pg`. No build step; the console is vanilla ES modules.
 | `/meta/v1/:product/:tenant/*` | For platforms, with `SXC_META_KEY_<PRODUCT>`: connect (back to one of the tenant's live domains, or `<slug>.<platform's domain>`, D44), choose a Page, post, change, disconnect (§5f; the calls are listed in `docs/META-DESIGN.md` §4) |
 | `GET /meta/callback`, `POST /meta/deauthorize`, `POST /meta/data-deletion`, `GET /meta/deletion/:code` | Browsers back from Meta (a one-time state), and Meta's own signed calls |
 | `GET /api/meta`, `POST /api/meta/disconnect` `{product, tenant}` | Setup by name, connections, posts of 30 days that need a look; Disconnect is audited |
+| `/gbp/v1/:product/:tenant/*` | For platforms, with `SXC_GBP_KEY_<PRODUCT>`: connect, choose a profile, reviews and replies, hours, posts and photos (§5i; the calls are in `docs/GOOGLE-DESIGN.md` §4) |
+| `GET /gbp/callback` | Browsers back from Google (a one-time state) |
+| `GET /api/google`, `POST /api/google/disconnect` `{product, tenant}` | Setup by name, connections, posts that need a look; Disconnect is audited |
 | `GET /healthz` | 200 only when the database reads and writes |
 
 ## 5. How a platform is read
@@ -255,6 +261,12 @@ Shared pieces in `console/js/`: `logos.js`, `initials.js`, `view-toggle.js`, `pa
 prefix, pins each package to its released tag, copies the standards in, and writes the migration ledger. It creates nothing outside that folder. SimplexCore's own static guards skip `template/`, which
 carries its own. How to use it: `docs/NEW-PLATFORM.md`.
 
+## 5i. Google Business Profile (D55; the design is `docs/GOOGLE-DESIGN.md`)
+One Google Cloud project for every platform. A platform's server asks for a connect link, confirms who came back, lets them choose a profile, then reads reviews and sends what a person approved
+(`approved: true`, or it is refused). Permissions are sealed with `SXC_GBP_SEAL_KEY` and never leave; access tokens live in memory for an hour. Reviews, replies and hours pass through and are never kept. A
+post is claimed under the platform's own id before it is sent, and a silent answer is `unknown`, never repeated by itself. Every minute `googleTick` asks after posts Google is still
+checking; hourly `pruneGoogle` forgets unconfirmed connects, tenants gone 30 days, and what Google told us after 28 days, and checks each connection weekly.
+
 ## 6. Environment
 | Variable | What |
 |---|---|
@@ -277,6 +289,10 @@ carries its own. How to use it: `docs/NEW-PLATFORM.md`.
 | `SXC_META_KEY_<PRODUCT>` | A platform's key to connect tenants and post for them (32+ characters). Unset: off for it. Refused for OwnHealth |
 | `SXC_META` | `off` sends nothing to Meta; disconnecting still works |
 | `SXC_META_GRAPH_VERSION` | Overrides the Graph API version (default in `lib/env.js`) |
+| `SXC_GBP_CLIENT_ID`, `SXC_GBP_CLIENT_SECRET` | The one OAuth client in SimplexIT's Google Cloud project |
+| `SXC_GBP_SEAL_KEY` | 64 hex characters; seals Google's permissions. Changing it means every tenant connects again |
+| `SXC_GBP_KEY_<PRODUCT>` | A platform's key to use Google for its tenants (32+ characters). Unset: off for it. Refused for OwnHealth |
+| `SXC_GBP` | `off` sends nothing to Google Business Profile; disconnecting still works |
 | `NODE_ENV=production` | Secure cookies, HSTS |
 
 ## 7. Security
@@ -295,6 +311,7 @@ scripts/probe-presence-print.mjs` drives the printed reports in Chromium at 1280
 the kit's static rules; `npm run test:db` applies the kit's SQL twice and drives it (`test/db/core-kit.test.js`).
 Telemetry has `test/db/telemetry.test.js` (a stand-in platform end to end) and `node scripts/probe-traffic.mjs` (Chromium).
 Meta has `test/db/meta.test.js` against a stand-in (`test/helpers/fake-meta.js`) and `node scripts/probe-meta.mjs` (Chromium).
+Google Business Profile has `test/unit/google-post.test.js`, `test/db/google.test.js` against a stand-in (`test/helpers/fake-google.js`) and `node scripts/probe-google.mjs` (Chromium).
 The console's pages have `test/db/logos.test.js` and `node scripts/probe-console.mjs` (Chromium: every page as a list and as panels, both themes, 1280 and 390).
 The template has `test/static/template.test.js` and `npm run test:template` (makes a sample platform, installs it and runs its unit, static and database tests; in CI).
 

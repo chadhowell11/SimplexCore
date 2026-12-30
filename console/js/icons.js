@@ -6,6 +6,7 @@ const P = {
   activity: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
   traffic: '<path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>',
   meta: '<path d="M4 12.5V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-6l-4.5 4v-4H6a2 2 0 0 1-2-2.5z"/><path d="M8.5 9.5h7"/>',
+  google: '<path d="M12 20.5s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0c0 4.9-6.5 10.5-6.5 10.5z"/><path d="M9.5 10.2l1.800 1.800 3.200-3.600"/>',
   products: '<rect x="4" y="4" width="16" height="6" rx="2"/><rect x="4" y="14" width="16" height="6" rx="2"/><path d="M8 7h.01M8 17h.01"/>',
   presence: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4M8.5 12.5l2 -2 1.5 1.5 2.5 -3"/>',
   // The sidebar fold (UI-UX-STANDARD §2.6): a panel with its left column, and a chevron that says which way it will go.

@@ -15,7 +15,7 @@ connection, health, audit, error tracking and visit counts, on the Core Kit and 
 |---|---|---|
 | **Meta** (Facebook, Instagram) | The company, SIMPLEXIT, LLC, is verified (28 Dec 2026), once for all platforms. SimplexCore does the connecting. | Its own Meta app, and its own review by Meta. The review needs a recording of a real post, so it comes after the posting screens work. Allow about a week for Meta's answer. |
 | **Google, Presence Score** | SimplexCore's one Google key serves every platform. | Nothing at Google. One shared key, and the page here. |
-| **Google reviews and posts** | Through Zapier today. | Nothing. Direct access is applied for once for SimplexIT, and hasn't been. |
+| **Google reviews and posts** | SimplexCore's one Google Cloud project, approved 29 Dec 2026 (D55, `docs/GOOGLE-DESIGN.md`). | Nothing at Google. One shared key, `SXC_GBP_KEY_<PRODUCT>`, and the page here. |
 
 So nothing at Meta or Google holds up a launch. The steps are sections 11 and 12 of the new platform's `docs/OWNER-STEPS.md`.
 

@@ -54,3 +54,10 @@ test('an activity-only platform (D21) is asked only about activity, never tenant
   const hOnly = attentionItems({ products: [{ ...ps[0], data_scope: 'health_only' }], status: [], runs: [], domains: [] }, now);
   assert.deepEqual(hOnly, [], 'control: a health-only platform is asked about nothing');
 });
+
+test('Google: only a connection that has to be made again is raised, and never for a platform that is off (D55)', () => {
+  const g = (product_key, state) => ({ product_key, tenant_id: 't', tenant_name: 'Harbor', state });
+  const base = { products, status: [{ product_key: 'a', state: 'up', since: ago(1) }, { product_key: 'b', state: 'up', since: ago(1) }], runs: okRuns, domains: [] };
+  const items = attentionItems({ ...base, google: [g('a', 'connected'), g('a', 'choose_location'), g('a', 'reconnect'), g('c', 'reconnect')] }, now);
+  assert.deepEqual(items.map((i) => [i.kind, i.level, i.product_key]), [['google', 'warning', 'a']]);
+});

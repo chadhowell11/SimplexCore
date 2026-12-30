@@ -554,3 +554,14 @@ platform into the ideas box for social posts, and it was drafted as a post.
 - Meta's company check is done once and Google's key is shared, so neither holds up a launch. A platform's own Meta app and review come after it can really post. The template carries the steps, not the
   screens: those are copied from TatamiWay when a platform wants them.
 - Still not in the template: pull to refresh (§7.2), only for an app that opens without the browser, which its staff area doesn't.
+
+**D55 (2026-12-30) — Google Business Profile runs through SimplexCore, on one Google Cloud project.** Owner: "a centralized Google API under the SimplexIT company that allows all of my platforms and
+subsequent tenants to connect through to manage their own google profile", then, once Google had approved it, to proceed. The design is `docs/GOOGLE-DESIGN.md`.
+- Built like Meta's connection (D31): the platform's server asks, the person agrees on Google's screen, the platform confirms who came back, and the permission is sealed here and never leaves.
+- One project and one sign-in for every platform, unlike Meta's app each, because Google approves a project once and its approval is for the company.
+- Nothing shows on Google without `approved: true` from the platform. That is what the application to Google said, and what Google's policy asks.
+- Reviews and hours pass through and are never kept; the little Google tells us that is kept goes at 28 days.
+- Reviews use the established v4 API, because the newer Reviews API is v1alpha.
+- Disconnecting takes Google's permission back only when no other tenant relies on the same Google account, because Google's permission is one per person for the whole project.
+- No scheduling here: a platform holds an approved post until its time.
+- No platform changes with this. It is off until the owner sets its keys, and has only been tried against a stand-in for Google.

@@ -105,8 +105,8 @@ There is no Google account or key to make for Exampleco. SimplexCore already has
 - [ ] Ask Claude to build the **Presence Score** page here (`docs/SIMPLEXCORE.md`, "Presence Score").
 - [ ] Make one key with `openssl rand -hex 32`. Set it on SimplexCore first, then on Exampleco, under the two names Claude gives you with that page.
 - [ ] In SimplexCore, **Presence**: scan the business, read the result, approve it, and link it to its tenant.
-- [ ] *Google reviews and posts* are separate, and go through Zapier on the other platforms today. Direct access is applied for once at Google for all of SimplexIT, not for each
-      platform; SimplexCore's own `docs/OWNER-STEPS.md` says where that stands.
+- [ ] *Google reviews and posts* are separate. Google approved SimplexIT's one project on 29 December 2026, and SimplexCore does the connecting for every platform; its own
+      `docs/OWNER-STEPS.md` (section 13) says where that stands. Exampleco needs one more shared key, and Claude to build the page here.
 
 ## 12. Facebook and Instagram (after the posting screens work here)
 SIMPLEXIT, LLC was verified by Meta on 28 December 2026, once for every platform. Exampleco still needs a Meta app of its own and its own review. Meta reviews what it can see

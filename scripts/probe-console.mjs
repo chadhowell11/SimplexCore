@@ -78,9 +78,10 @@ cookie = (coded.headers.get('set-cookie') || cookie).split(';')[0];
 const [name, value] = cookie.split('=');
 
 // The pages with a switch, what must be on screen before looking, and the meta answer (its tables need no Meta to be read).
-const PAGES = [['overview', '/', '.stats'], ['tenants', '/tenants', '.ident'], ['domains', '/domains', '.ident'], ['presence', '/presence', '.ident'], ['traffic', '/traffic', '.ident'], ['meta', '/meta', '#conn-title'], ['activity', '/activity', '.ident'], ['products', '/products', '.ident']];
+const PAGES = [['overview', '/', '.stats'], ['tenants', '/tenants', '.ident'], ['domains', '/domains', '.ident'], ['presence', '/presence', '.ident'], ['traffic', '/traffic', '.ident'], ['meta', '/meta', '#conn-title'], ['google', '/google', '#conn-title'], ['activity', '/activity', '.ident'], ['products', '/products', '.ident']];
 const metaAnswer = (m) => ({ ...m, connections: [{ product_key: 'restful', product_name: 'Restful', tenant_id: 'harbor', tenant_name: 'Harbor Street Kitchen', state: 'connected', page_name: 'Harbor Street', ig_username: 'harborstreet', posted_30d: 9, connected_at: new Date() }, { product_key: 'restful', product_name: 'Restful', tenant_id: 'noodle', tenant_name: 'Corner Noodle Bar', state: 'reconnect', problem: 'The password changed on Facebook.', page_name: 'Noodle', ig_username: null, posted_30d: 0, connected_at: new Date() }],
   posts: [{ product_key: 'restful', product_name: 'Restful', tenant_id: 'noodle', tenant_name: 'Corner Noodle Bar', place: 'facebook', kind: 'post', ref: 'post-41', state: 'reconnect', detail: 'Facebook asked for a new sign-in.', updated_at: new Date() }] });
+const googleAnswer = (g) => ({ ...g, connections: metaAnswer({}).connections.map((c) => ({ ...c, title: c.tenant_name, address: '1 Dock Street, Harborview', verified: true, problem: c.problem && 'Google no longer accepts this connection.' })), posts: metaAnswer({}).posts.map((p) => ({ ...p, kind: 'update', detail: 'Google no longer accepts this connection.' })) });
 let playwright;
 try { playwright = createRequire(import.meta.url)('playwright'); } catch { playwright = await import('playwright'); }
 const browser = await playwright.chromium.launch();
@@ -93,6 +94,7 @@ async function drive(width, height, label, theme) {
   page.on('pageerror', (x) => errors.push(`pageerror: ${x.message}`));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`); });
   await page.route('**/api/meta', async (r) => { const a = await r.fetch(); await r.fulfill({ json: metaAnswer(await a.json()) }); });
+  await page.route('**/api/google', async (r) => { const a = await r.fetch(); await r.fulfill({ json: googleAnswer(await a.json()) }); });
   const shot = async (n) => { if (shots) await page.screenshot({ path: join(shots, `${n}-${label}-${theme}.png`), fullPage: true }); };
   const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
   // Every logo is a picture that loaded or a set of initials; a broken picture is neither.

@@ -72,6 +72,12 @@ Every platform has live production users. Until the owner says otherwise for a n
 - SimplexCore delivers only what a platform says a person approved. OwnHealth never gets a key.
 - What `simplexit.ai/privacy.html` promises about Facebook data is a rule for this code; change both together.
 
+## Google Business Profile (D55; `docs/GOOGLE-DESIGN.md`)
+- Only `lib/google-business.js` calls it or Google's sign-in. Permissions are stored sealed and never leave SimplexCore, not to a platform, a page or a log.
+- Nothing shows on Google without `approved: true` from the platform: a person at the business approved exactly this. SimplexCore never writes there by itself.
+- Reviews, replies, hours and a post's words are never stored; anything else Google tells us goes within 30 days. A post with no clear answer is `unknown` and never sent again by itself.
+- No reviews on an unverified profile is `NOT_VERIFIED`, never "none". OwnHealth never gets a key.
+
 ## The console's pages (D42)
 - Every page has the List / Panels switch (`viewToggle('<key>', ...)`). A tenant's name is drawn with `tenantId()` (`console/js/parts.js`), which
   puts its logo beside it; a side panel is `openDrawer()`. Account controls go in the account menu (D43, `account-menu.js`), never beside it. After a console change run `node scripts/probe-console.mjs`.

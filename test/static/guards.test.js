@@ -189,3 +189,24 @@ test('Meta: the key comes before the body, tokens are stored sealed, words are n
   assert.deepEqual(badColumns(sql), []);
   assert.doesNotMatch(read(join(ROOT, 'render.yaml')), /SXC_META\w*_OWNHEALTH/);
 });
+
+// Google Business Profile (D55): the same rules as Meta, and Google's own: reviews are never stored, and nothing shows on
+// a profile unless the platform says a person approved it.
+test('only lib/google-business.js calls Google Business Profile or Google\'s sign-in (D55)', () => {
+  const re = /mybusiness\w*\.googleapis\.com|businessprofile\w*\.googleapis\.com|oauth2\.googleapis\.com|accounts\.google\.com/;
+  assert.match("fetch('https://mybusiness.googleapis.com/v4/accounts')", re, 'control');
+  assert.deepEqual(js.filter((p) => rel(p) !== 'lib/google-business.js' && re.test(read(p))).map(rel), []);
+});
+test('Google: the key comes before the body, writes need approval, permissions are stored sealed, reviews and words are not stored, never OwnHealth (D55)', () => {
+  const routes = read(join(ROOT, 'routes', 'google.js'));
+  assert.match(routes, /r\.use\('\/v1\/:product\/:tenant', requireGbpKey,/);
+  assert.match(read(join(ROOT, 'app.js')), /app\.use\('\/gbp', googleRoutes\(\)\);/, 'no body parser in front of it');
+  const unapproved = (src) => [...src.matchAll(/v1\.(post|put|patch)\('([^']+)'(.*)/g)].filter((m) => !/^\/(connect|location)/.test(m[2]) && !/^, json, approved,/.test(m[3])).map((m) => m[2]);
+  assert.deepEqual(unapproved(routes.replace("'/hours', json, approved,", "'/hours', json,")), ['/hours'], 'control');
+  assert.deepEqual(unapproved(routes), []);
+  const badColumns = (sql) => [...sql.replace(/--[^\n]*/g, '').matchAll(/^\s+([a-z_]+)\s+(?:text|jsonb|bytea)/gm)].map((m) => m[1]).filter((c) => (/token|refresh/.test(c) && !/_enc$/.test(c)) || /message|summary|words|photo|review|comment|reply|email/.test(c));
+  const sql = read(join(ROOT, 'migrations', '0016_google_business.sql'));
+  assert.deepEqual(badColumns(sql.replace('  title        text,', '  title        text,\n  refresh      text,\n  review       text,')), ['refresh', 'review'], 'control');
+  assert.deepEqual(badColumns(sql), []);
+  assert.doesNotMatch(read(join(ROOT, 'render.yaml')), /SXC_GBP\w*_OWNHEALTH/);
+});

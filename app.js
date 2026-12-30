@@ -15,6 +15,8 @@ import { collectRoutes } from './routes/collect.js';
 import { trafficRoutes } from './routes/traffic.js';
 import { metaRoutes } from './routes/meta.js';
 import { metaAdminRoutes } from './routes/meta-admin.js';
+import { googleRoutes } from './routes/google.js';
+import { googleAdminRoutes } from './routes/google-admin.js';
 import { isProduction } from './lib/env.js';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -73,10 +75,12 @@ export function createApp(deps = {}) {
   app.use('/api/presence', presenceRoutes(deps.presence));
   app.use('/api/traffic', trafficRoutes());
   app.use('/api/meta', metaAdminRoutes());
+  app.use('/api/google', googleAdminRoutes());
   app.use('/api', apiRoutes());
   app.use('/feed', feedRoutes());
   app.use('/collect', collectRoutes());
   app.use('/meta', metaRoutes(deps.meta));
+  app.use('/gbp', googleRoutes());
   app.use(express.static(join(ROOT, 'console'), { extensions: ['html'], index: 'index.html', setHeaders: (res) => res.set('Cache-Control', 'no-cache') }));
   app.use((_req, res) => res.status(404).sendFile(join(ROOT, 'console', '404.html')));
   app.use(errorHandler);
