@@ -72,6 +72,8 @@ Read 29 December 2026: [who can apply](https://developers.google.com/my-business
 Limits checked before sending: a reply is 4,096 bytes; a post is 1,500 characters and an event's title 58. The two post limits are the commonly published ones, not from Google's
 API pages; if they are wrong, Google refuses and we say so.
 
+What [simplexit.ai's privacy policy](https://simplexit.ai/privacy.html#google) says about Google is a promise this code and both platforms keep; change them together.
+
 ## 6. Choices
 - **Reviews use Google's established API (v4), not the newer Business Profile Reviews API**, which Google marks v1alpha and says can still change. v4 has no announced end. Only
   `lib/google-business.js` changes if we move.

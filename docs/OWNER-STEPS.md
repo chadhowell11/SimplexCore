@@ -469,7 +469,7 @@ Do B and C signed in to Google as the business email, with **SimplexIT Business 
 - [ ] *Check:* SimplexCore > **Google** > Setup lists only `SXC_GBP_KEY_…` as still to set.
 
 **E. Before the first client connects**
-- [ ] A Google section in simplexit.ai's privacy policy.
+- [x] (31 Dec) A Google section in [simplexit.ai's privacy policy](https://simplexit.ai/privacy.html#google).
 - [ ] **Audience** > **Publish app**, then one try from a Google account that isn't a test user. Developers have reported this permission being blocked for outside accounts (`docs/GOOGLE-DESIGN.md` §7), so don't promise it to a client before this works.
 
 **F. Each platform** (owner, 29 Dec: Restful and TatamiWay, for every tenant)
